@@ -1,0 +1,581 @@
+// Éléments visuels du live : cœurs (éclat au double tap, cœurs qui montent,
+// combo), commentaires qui défilent puis s'effacent, feuille de commentaires,
+// colonne d'actions et scène partagée (animateur + invités).
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_webrtc/flutter_webrtc.dart' as rtc;
+
+import '../../core/session.dart';
+import 'appels.dart' show Visage;
+
+const rose = Color(0xFFFE2C55);
+const _palettes = [
+  [Color(0xFFFF7AA8), Color(0xFFFF1F5A)],
+  [Color(0xFFFFC56E), Color(0xFFFF5E62)],
+  [Color(0xFFD7A2FF), Color(0xFFFF5FCB)],
+  [Color(0xFFFFE98A), Color(0xFFFFAA3B)],
+  [Color(0xFF8BE9FF), Color(0xFF3D8BFF)],
+  [Color(0xFF9EFFC9), Color(0xFF18C99B)],
+];
+final _hasard = Random();
+
+/// Cœur dégradé avec reflet et liseré blanc.
+class CoeurDegrade extends StatelessWidget {
+  const CoeurDegrade({super.key, required this.taille, required this.palette});
+  final double taille;
+  final int palette;
+  @override
+  Widget build(BuildContext context) {
+    final p = _palettes[palette % _palettes.length];
+    return SizedBox(
+      width: taille,
+      height: taille,
+      child: Stack(alignment: Alignment.center, children: [
+        Icon(Icons.favorite, size: taille, color: Colors.white.withValues(alpha: .85)),
+        ShaderMask(
+          shaderCallback: (r) => LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: p).createShader(r),
+          child: Icon(Icons.favorite, size: taille * .9, color: Colors.white),
+        ),
+        Positioned(
+          left: taille * .24,
+          top: taille * .26,
+          child: Container(width: taille * .16, height: taille * .1, decoration: BoxDecoration(color: Colors.white.withValues(alpha: .6), borderRadius: BorderRadius.circular(taille))),
+        ),
+      ]),
+    );
+  }
+}
+
+class _Eclat {
+  _Eclat(this.position) : palette = _hasard.nextInt(_palettes.length), angle = (_hasard.nextDouble() - .5) * .6, id = UniqueKey();
+  final Offset position;
+  final int palette;
+  final double angle;
+  final Key id;
+}
+
+class _Monte {
+  _Monte()
+      : palette = _hasard.nextInt(_palettes.length),
+        taille = 22 + _hasard.nextDouble() * 14,
+        oscillation = (10 + _hasard.nextDouble() * 16) * (_hasard.nextBool() ? 1 : -1),
+        derive = -26 + _hasard.nextDouble() * 36,
+        duree = 2200 + _hasard.nextInt(1000),
+        id = UniqueKey();
+  final int palette, duree;
+  final double taille, oscillation, derive;
+  final Key id;
+}
+
+/// Pilote des cœurs : `eclat` au double tap (avec combo), `monter` pour chaque j'aime.
+class Coeurs extends ChangeNotifier {
+  final _eclats = <_Eclat>[];
+  final _montes = <_Monte>[];
+  int combo = 0;
+  Key comboId = UniqueKey();
+  DateTime _dernier = DateTime(0);
+
+  void monter() {
+    if (_montes.length > 28) _montes.removeAt(0);
+    _montes.add(_Monte());
+    notifyListeners();
+  }
+
+  void eclat([Offset? a]) {
+    final now = DateTime.now();
+    combo = now.difference(_dernier).inMilliseconds < 700 ? combo + 1 : 1;
+    _dernier = now;
+    final id = comboId = UniqueKey();
+    Future<void>.delayed(const Duration(milliseconds: 950), () {
+      if (comboId == id && combo != 0) {
+        combo = 0;
+        notifyListeners();
+      }
+    });
+    if (a != null) {
+      if (_eclats.length > 6) _eclats.removeAt(0);
+      _eclats.add(_Eclat(a));
+    }
+    monter();
+  }
+
+  void _retirer(Object o) {
+    _eclats.remove(o);
+    _montes.remove(o);
+    notifyListeners();
+  }
+}
+
+class CoucheCoeurs extends StatelessWidget {
+  const CoucheCoeurs({super.key, required this.coeurs});
+  final Coeurs coeurs;
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: ListenableBuilder(
+        listenable: coeurs,
+        builder: (_, _) => Stack(fit: StackFit.expand, children: [
+          for (final e in coeurs._eclats) _VueEclat(key: e.id, e: e, fin: () => coeurs._retirer(e)),
+          Positioned(
+            right: 66,
+            bottom: 110 + MediaQuery.paddingOf(context).bottom,
+            width: 60,
+            height: 380,
+            child: Stack(clipBehavior: Clip.none, children: [for (final m in coeurs._montes) _VueMonte(key: m.id, m: m, fin: () => coeurs._retirer(m))]),
+          ),
+          if (coeurs.combo >= 2) Positioned(right: 116, bottom: 210 + MediaQuery.paddingOf(context).bottom, child: _Combo(key: coeurs.comboId, n: coeurs.combo)),
+        ]),
+      ),
+    );
+  }
+}
+
+mixin _Anime<T extends StatefulWidget> on State<T>, SingleTickerProviderStateMixin<T> {
+  late final AnimationController a;
+  int get dureeMs;
+  VoidCallback get fin;
+  @override
+  void initState() {
+    super.initState();
+    a = AnimationController(vsync: this, duration: Duration(milliseconds: dureeMs))..forward().whenComplete(() => fin());
+  }
+
+  @override
+  void dispose() {
+    a.dispose();
+    super.dispose();
+  }
+}
+
+class _VueEclat extends StatefulWidget {
+  const _VueEclat({super.key, required this.e, required this.fin});
+  final _Eclat e;
+  final VoidCallback fin;
+  @override
+  State<_VueEclat> createState() => _VueEclatState();
+}
+
+class _VueEclatState extends State<_VueEclat> with SingleTickerProviderStateMixin, _Anime {
+  @override
+  int get dureeMs => 1000;
+  @override
+  VoidCallback get fin => widget.fin;
+  @override
+  Widget build(BuildContext context) {
+    final e = widget.e;
+    return AnimatedBuilder(
+      animation: a,
+      builder: (_, _) {
+        final t = a.value;
+        // Pop élastique, maintien, puis le cœur s'envole en rétrécissant.
+        final pop = Curves.elasticOut.transform((t / .45).clamp(0.0, 1.0));
+        final sortie = ((t - .7) / .3).clamp(0.0, 1.0);
+        final echelle = (pop * (1 - .3 * sortie)).clamp(0.0, 1.4);
+        final anneau = Curves.easeOut.transform((t / .6).clamp(0.0, 1.0));
+        final eclats = Curves.easeOutCubic.transform((t / .8).clamp(0.0, 1.0));
+        return Stack(children: [
+          Positioned(
+            left: e.position.dx - 40,
+            top: e.position.dy - 40,
+            child: Opacity(
+              opacity: (1 - anneau).clamp(0.0, 1.0),
+              child: Transform.scale(
+                scale: .3 + 1.6 * anneau,
+                child: Container(width: 80, height: 80, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: _palettes[e.palette][1], width: 3))),
+              ),
+            ),
+          ),
+          for (var i = 0; i < 8; i++)
+            Builder(builder: (_) {
+              final ang = i / 8 * 2 * pi + e.angle;
+              final d = 70 * eclats;
+              return Positioned(
+                left: e.position.dx - 7 + cos(ang) * d,
+                top: e.position.dy - 7 + sin(ang) * d,
+                child: Opacity(opacity: (1 - eclats).clamp(0.0, 1.0), child: CoeurDegrade(taille: 14, palette: e.palette + i)),
+              );
+            }),
+          Positioned(
+            left: e.position.dx - 48,
+            top: e.position.dy - 48 - 90 * sortie,
+            child: Opacity(
+              opacity: 1 - sortie,
+              child: Transform.rotate(angle: e.angle, child: Transform.scale(scale: echelle, child: CoeurDegrade(taille: 96, palette: e.palette))),
+            ),
+          ),
+        ]);
+      },
+    );
+  }
+}
+
+class _VueMonte extends StatefulWidget {
+  const _VueMonte({super.key, required this.m, required this.fin});
+  final _Monte m;
+  final VoidCallback fin;
+  @override
+  State<_VueMonte> createState() => _VueMonteState();
+}
+
+class _VueMonteState extends State<_VueMonte> with SingleTickerProviderStateMixin, _Anime {
+  @override
+  int get dureeMs => widget.m.duree;
+  @override
+  VoidCallback get fin => widget.fin;
+  @override
+  Widget build(BuildContext context) {
+    final m = widget.m;
+    return AnimatedBuilder(
+      animation: a,
+      builder: (_, _) {
+        final t = a.value;
+        final monte = Curves.easeOutCubic.transform(t);
+        final entree = (t / .1).clamp(0.0, 1.0);
+        final echelle = t < .1 ? .3 + .85 * entree : (t < .22 ? 1.15 - .15 * ((t - .1) / .12) : 1 - .2 * ((t - .22) / .78));
+        final x = sin(t * pi * 2.6) * m.oscillation * (1 - t * .4) + m.derive * t;
+        return Positioned(
+          left: 8 + x,
+          bottom: 360 * monte,
+          child: Opacity(
+            opacity: t > .8 ? (1 - t) / .2 : entree,
+            child: Transform.rotate(angle: sin(t * pi * 2.6) * .18, child: Transform.scale(scale: echelle, child: CoeurDegrade(taille: m.taille, palette: m.palette))),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _Combo extends StatefulWidget {
+  const _Combo({super.key, required this.n});
+  final int n;
+  @override
+  State<_Combo> createState() => _ComboState();
+}
+
+class _ComboState extends State<_Combo> with SingleTickerProviderStateMixin, _Anime {
+  @override
+  int get dureeMs => 900;
+  @override
+  VoidCallback get fin => () {};
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: a,
+        builder: (_, _) {
+          final t = a.value;
+          final s = Curves.elasticOut.transform((t / .4).clamp(0.0, 1.0));
+          return Opacity(
+            opacity: t > .7 ? (1 - t) / .3 : 1,
+            child: Transform.translate(
+              offset: Offset(0, -20 * ((t - .7) / .3).clamp(0.0, 1.0)),
+              child: Transform.rotate(
+                angle: -.14,
+                child: Transform.scale(
+                  scale: .4 + .6 * s,
+                  child: Text('×${widget.n}', style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic, shadows: [Shadow(color: rose, offset: Offset(0, 2)), Shadow(color: Color(0x99FF2D5E), blurRadius: 18)])),
+                ),
+              ),
+            ),
+          );
+        },
+      );
+}
+
+Map<String, dynamic> _auteur(Map<String, dynamic> c) => Map<String, dynamic>.from(c['author'] as Map? ?? {});
+
+/// Commentaires qui montent sur la vidéo et disparaissent (6,5 s chacun).
+class CommentairesFlottants extends StatelessWidget {
+  const CommentairesFlottants({super.key, required this.session, required this.items, required this.fin});
+  final Session session;
+  final List<Map<String, dynamic>> items;
+  final void Function(Map<String, dynamic>) fin;
+  @override
+  Widget build(BuildContext context) {
+    final h = MediaQuery.sizeOf(context).height;
+    return Positioned(
+      left: 12,
+      right: 84,
+      bottom: 76 + MediaQuery.paddingOf(context).bottom,
+      height: h * .4,
+      child: IgnorePointer(
+        child: ShaderMask(
+          shaderCallback: (r) => const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black], stops: [0, .3]).createShader(r),
+          blendMode: BlendMode.dstIn,
+          child: SingleChildScrollView(
+            reverse: true,
+            physics: const NeverScrollableScrollPhysics(),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              for (final c in items) _Flottant(key: ValueKey(c['id']), session: session, c: c, fin: () => fin(c)),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Flottant extends StatefulWidget {
+  const _Flottant({super.key, required this.session, required this.c, required this.fin});
+  final Session session;
+  final Map<String, dynamic> c;
+  final VoidCallback fin;
+  @override
+  State<_Flottant> createState() => _FlottantState();
+}
+
+class _FlottantState extends State<_Flottant> with SingleTickerProviderStateMixin, _Anime {
+  @override
+  int get dureeMs => 6500;
+  @override
+  VoidCallback get fin => widget.fin;
+  @override
+  Widget build(BuildContext context) {
+    final a0 = _auteur(widget.c);
+    return AnimatedBuilder(
+      animation: a,
+      builder: (_, enfant) {
+        final t = a.value;
+        final entree = Curves.easeOut.transform((t / .08).clamp(0.0, 1.0));
+        final sortie = ((t - .75) / .25).clamp(0.0, 1.0);
+        return Opacity(
+          opacity: (entree * (1 - sortie)).clamp(0.0, 1.0),
+          child: Transform.translate(offset: Offset(0, 18 * (1 - entree) - 40 * sortie), child: enfant),
+        );
+      },
+      child: Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Visage(session: widget.session, nom: '${a0['name'] ?? ''}', avatar: a0['avatar_url'] as String?, taille: 28),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              decoration: BoxDecoration(color: const Color(0x61000000), borderRadius: BorderRadius.circular(16)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${a0['name'] ?? ''}', style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
+                Text('${widget.c['text'] ?? ''}', style: const TextStyle(color: Colors.white, fontSize: 14)),
+              ]),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Feuille « Commentaires » : tout l'historique du live, du bas vers le haut.
+Future<void> ouvrirCommentaires(BuildContext context, Session s, List<Map<String, dynamic>> Function() liste, Listenable maj) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: const Color(0xF5141416),
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+    builder: (_) => SizedBox(
+      height: MediaQuery.sizeOf(context).height * .62,
+      child: ListenableBuilder(
+        listenable: maj,
+        builder: (ctx, _) {
+          final l = liste();
+          return Column(children: [
+            const SizedBox(height: 8),
+            Container(width: 36, height: 4, decoration: BoxDecoration(color: Colors.white30, borderRadius: BorderRadius.circular(2))),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+              child: Row(children: [
+                Text('Commentaires', style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600)),
+                const SizedBox(width: 6),
+                Text('${l.length}', style: const TextStyle(color: Colors.white60)),
+                const Spacer(),
+                IconButton(tooltip: 'Fermer', onPressed: () => Navigator.of(ctx).pop(), icon: const Icon(Icons.close, color: Colors.white)),
+              ]),
+            ),
+            Expanded(
+              child: l.isEmpty
+                  ? const Center(child: Text('Aucun commentaire pour l’instant.\nLancez la conversation !', textAlign: TextAlign.center, style: TextStyle(color: Colors.white60)))
+                  : ListView.builder(
+                      reverse: true,
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                      itemCount: l.length,
+                      itemBuilder: (_, i) {
+                        final c = l[l.length - 1 - i];
+                        final a0 = _auteur(c);
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Visage(session: s, nom: '${a0['name'] ?? ''}', avatar: a0['avatar_url'] as String?, taille: 34),
+                            const SizedBox(width: 10),
+                            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Text('${a0['name'] ?? ''}', style: const TextStyle(color: Colors.white60, fontSize: 13, fontWeight: FontWeight.w600)),
+                              const SizedBox(height: 2),
+                              Text('${c['text'] ?? ''}', style: const TextStyle(color: Colors.white, fontSize: 14)),
+                            ])),
+                          ]),
+                        );
+                      },
+                    ),
+            ),
+          ]);
+        },
+      ),
+    ),
+  );
+}
+
+/// Bouton rond de la colonne d'actions (droite), libellé dessous.
+class BoutonLive extends StatelessWidget {
+  const BoutonLive({super.key, required this.icone, required this.libelle, required this.texte, this.onTap, this.style = 0, this.pastille});
+  final IconData icone;
+  final String libelle, texte;
+  final VoidCallback? onTap;
+  /// 0 : verre, 1 : j'aime (blanc, cœur rose), 2 : actif (blanc), 3 : danger.
+  final int style;
+  final int? pastille;
+  @override
+  Widget build(BuildContext context) {
+    final fond = switch (style) { 1 || 2 => Colors.white, 3 => const Color(0xE6E5484D), _ => const Color(0x52000000) };
+    final couleur = switch (style) { 1 => rose, 2 => Colors.black, _ => Colors.white };
+    return Semantics(
+      button: true,
+      label: libelle,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.only(top: 14),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Stack(clipBehavior: Clip.none, children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(color: fond, shape: BoxShape.circle, boxShadow: style == 1 ? const [BoxShadow(color: Color(0x59FF2D5E), blurRadius: 20, offset: Offset(0, 6))] : null),
+                child: Icon(icone, color: couleur, size: 24),
+              ),
+              if ((pastille ?? 0) > 0)
+                Positioned(
+                  right: -2,
+                  top: -2,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                    decoration: BoxDecoration(color: rose, borderRadius: BorderRadius.circular(9)),
+                    child: Text('$pastille', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+                  ),
+                ),
+            ]),
+            const SizedBox(height: 4),
+            ExcludeSemantics(child: Text(texte, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600, shadows: [Shadow(blurRadius: 3)]))),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+String compte(int v) => v >= 10000 ? '${v ~/ 1000} k' : v >= 1000 ? '${(v / 1000).toStringAsFixed(1).replaceAll('.', ',')} k' : '$v';
+
+/// Une vignette de la scène.
+class Tuile {
+  Tuile({required this.id, required this.nom, this.avatar, this.rendu, this.miroir = false, this.hote = false, this.retirer});
+  final String id, nom;
+  final String? avatar;
+  final rtc.RTCVideoRenderer? rendu;
+  final bool miroir, hote;
+  final VoidCallback? retirer;
+}
+
+/// Scène : plein cadre seul, écran partagé à deux (haut / bas), grille 2 × 2 au-delà.
+class ScenePartagee extends StatelessWidget {
+  const ScenePartagee({super.key, required this.session, required this.tuiles});
+  final Session session;
+  final List<Tuile> tuiles;
+
+  Widget _tuile(BuildContext context, Tuile t, {bool nomEnHaut = false}) {
+    final r = t.rendu;
+    return Stack(fit: StackFit.expand, children: [
+      ColoredBox(
+        color: const Color(0xFF0D0D0F),
+        child: r != null && r.srcObject != null
+            ? rtc.RTCVideoView(r, mirror: t.miroir, objectFit: rtc.RTCVideoViewObjectFit.RTCVideoViewObjectFitCover)
+            : Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Visage(session: session, nom: t.nom, avatar: t.avatar, taille: 84),
+                const SizedBox(height: 10),
+                const Text('Connexion…', style: TextStyle(color: Colors.white60)),
+              ])),
+      ),
+      if (!t.hote)
+        Positioned(
+          left: 10,
+          top: nomEnHaut ? 10 : null,
+          bottom: nomEnHaut ? null : 10,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(color: const Color(0x73000000), borderRadius: BorderRadius.circular(99)),
+            child: Text(t.nom, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+          ),
+        ),
+      if (t.retirer != null)
+        Positioned(
+          right: 10,
+          top: 10,
+          child: Material(
+            color: const Color(0x80000000),
+            shape: const CircleBorder(),
+            child: IconButton(tooltip: 'Retirer ${t.nom} du live', iconSize: 18, onPressed: t.retirer, icon: const Icon(Icons.person_remove_outlined, color: Colors.white)),
+          ),
+        ),
+    ]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = tuiles.take(4).toList();
+    if (l.length <= 1) return l.isEmpty ? const ColoredBox(color: Colors.black) : _tuile(context, l.first);
+    const sep = SizedBox(width: 2, height: 2);
+    if (l.length == 2) {
+      return Column(children: [
+        Expanded(child: _tuile(context, l[0])),
+        sep,
+        Expanded(child: _tuile(context, l[1], nomEnHaut: true)),
+      ]);
+    }
+    return Column(children: [
+      Expanded(child: l.length == 3 ? _tuile(context, l[0]) : Row(children: [Expanded(child: _tuile(context, l[0])), sep, Expanded(child: _tuile(context, l[1]))])),
+      sep,
+      Expanded(child: Row(children: [
+        Expanded(child: _tuile(context, l.length == 3 ? l[1] : l[2], nomEnHaut: true)),
+        sep,
+        Expanded(child: _tuile(context, l.length == 3 ? l[2] : l[3], nomEnHaut: true)),
+      ])),
+    ]);
+  }
+}
+
+/// Un rendu vidéo par participant distant, tenu à jour avec le maillage.
+class Rendus {
+  final map = <String, rtc.RTCVideoRenderer>{};
+  void synchroniser(Map<String, rtc.MediaStream> flux, VoidCallback maj) {
+    for (final e in flux.entries) {
+      final r = map[e.key];
+      if (r == null) {
+        final n = map[e.key] = rtc.RTCVideoRenderer();
+        n.initialize().then((_) {
+          n.srcObject = flux[e.key];
+          maj();
+        });
+      } else if (r.textureId != null && r.srcObject != e.value) {
+        r.srcObject = e.value;
+      }
+    }
+    for (final id in [...map.keys]) {
+      if (!flux.containsKey(id)) map.remove(id)?.dispose();
+    }
+    maj();
+  }
+
+  void liberer() {
+    for (final r in map.values) {
+      r.dispose();
+    }
+    map.clear();
+  }
+}

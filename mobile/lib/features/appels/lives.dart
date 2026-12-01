@@ -7,12 +7,14 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart' as rtc;
 
+import '../../core/api.dart';
 import '../../core/session.dart';
 import '../../core/temps_reel.dart';
 import 'appels.dart' show Visage;
+import 'live_ui.dart';
 import 'rtc.dart';
 
-const _rose = Color(0xFFFE2C55);
+const _rose = rose;
 
 Widget badgeLive() => Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
@@ -169,117 +171,79 @@ class _LivesEnDirectState extends State<LivesEnDirect> {
   }
 }
 
-class _Coeur {
-  _Coeur(this.emoji) : x = Random().nextDouble() * 40 - 20, debut = DateTime.now();
-  final String emoji;
-  final double x;
-  final DateTime debut;
-}
-
-/// Commentaires, saisie et cœurs, communs au studio et à la salle.
+/// Commentaires, cœurs, saisie et colonne d'actions, communs au studio et à la salle.
 mixin _Salle<T extends StatefulWidget> on State<T> {
   final commentaires = <Map<String, dynamic>>[];
-  final coeurs = <_Coeur>[];
+  final flottants = <Map<String, dynamic>>[];
+  final coeurs = Coeurs();
+  final majCommentaires = ValueNotifier<int>(0);
   final champ = TextEditingController();
   int likes = 0, spectateurs = 0;
-  Timer? _anim;
+  DateTime _dernierJaime = DateTime(0);
 
-  void coeur([String e = '❤️']) {
-    coeurs.add(_Coeur(e));
-    _anim ??= Timer.periodic(const Duration(milliseconds: 40), (_) {
-      coeurs.removeWhere((c) => DateTime.now().difference(c.debut).inMilliseconds > 2200);
-      if (coeurs.isEmpty) {
-        _anim?.cancel();
-        _anim = null;
-      }
-      if (mounted) setState(() {});
-    });
+  void ajouterCommentaire(Map<String, dynamic> c) {
+    if (c.isEmpty || commentaires.any((x) => x['id'] == c['id'])) return;
+    commentaires.add(c);
+    if (commentaires.length > 200) commentaires.removeAt(0);
+    flottants.add(c);
+    if (flottants.length > 6) flottants.removeAt(0);
+    majCommentaires.value++;
   }
 
   void finSalle() {
-    _anim?.cancel();
     champ.dispose();
+    majCommentaires.dispose();
   }
 
-  Widget vueCoeurs() => Positioned(
-        right: 18,
-        bottom: 80,
-        width: 50,
-        height: 340,
-        child: IgnorePointer(
-          child: Stack(children: [
-            for (final c in coeurs)
-              Builder(builder: (_) {
-                final t = (DateTime.now().difference(c.debut).inMilliseconds / 2200).clamp(0.0, 1.0);
-                return Positioned(left: 10 + c.x * t, bottom: 320 * t, child: Opacity(opacity: t < .15 ? t / .15 : 1 - t, child: Text(c.emoji, style: const TextStyle(fontSize: 26))));
-              }),
-          ]),
-        ),
+  /// J'aime : éclat à l'endroit touché (double tap) ou cœur qui monte (bouton).
+  void jaime(Session s, String? liveId, [Offset? a]) {
+    coeurs.eclat(a);
+    if (liveId == null) return;
+    final now = DateTime.now();
+    if (now.difference(_dernierJaime).inMilliseconds < 250) return;
+    _dernierJaime = now;
+    s.api.post('/api/rtc/lives/$liveId/react', {'emoji': '❤️'}).catchError((_) => null);
+  }
+
+  Widget vueFlottants(Session s) => CommentairesFlottants(session: s, items: [...flottants], fin: (c) {
+        if (!mounted) return;
+        setState(() => flottants.remove(c));
+      });
+
+  void voirCommentaires(Session s) => ouvrirCommentaires(context, s, () => commentaires, majCommentaires);
+
+  Widget colonne(Session s, String? liveId, List<Widget> extra) => Positioned(
+        right: 10,
+        bottom: 76 + MediaQuery.paddingOf(context).bottom,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          BoutonLive(icone: Icons.favorite, libelle: 'J’aime ($likes)', texte: compte(likes), style: 1, onTap: () => jaime(s, liveId)),
+          BoutonLive(icone: Icons.chat_bubble_outline, libelle: 'Commentaires (${commentaires.length})', texte: compte(commentaires.length), onTap: () => voirCommentaires(s)),
+          ...extra,
+        ]),
       );
 
-  Widget vueChat(Session s, String liveId, {required VoidCallback onLike}) {
-    final liste = commentaires.length > 30 ? commentaires.sublist(commentaires.length - 30) : commentaires;
-    return Positioned(
-      left: 12,
-      right: 12,
-      bottom: 12 + MediaQuery.paddingOf(context).bottom,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .32),
-          child: ShaderMask(
-            shaderCallback: (r) => const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black], stops: [0, .25]).createShader(r),
-            blendMode: BlendMode.dstIn,
-            child: ListView(reverse: true, shrinkWrap: true, padding: const EdgeInsets.only(right: 60), children: [
-              for (final c in liste.reversed)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Visage(session: s, nom: '${(c['author'] as Map?)?['name'] ?? ''}', avatar: (c['author'] as Map?)?['avatar_url'] as String?, taille: 26),
-                    const SizedBox(width: 8),
-                    Flexible(child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(color: const Color(0x59000000), borderRadius: BorderRadius.circular(14)),
-                      child: Text.rich(TextSpan(children: [
-                        TextSpan(text: '${(c['author'] as Map?)?['name'] ?? ''}  ', style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w600)),
-                        TextSpan(text: '${c['text'] ?? ''}', style: const TextStyle(color: Colors.white)),
-                      ]), style: const TextStyle(fontSize: 14)),
-                    )),
-                  ]),
-                ),
-            ]),
+  Widget saisie(Session s, String liveId) => Positioned(
+        left: 12,
+        right: 84,
+        bottom: 12 + MediaQuery.paddingOf(context).bottom,
+        child: TextField(
+          controller: champ,
+          maxLength: 300,
+          style: const TextStyle(color: Colors.white),
+          textInputAction: TextInputAction.send,
+          onSubmitted: (_) => _envoyer(s, liveId),
+          decoration: InputDecoration(
+            counterText: '',
+            hintText: 'Ajouter un commentaire…',
+            hintStyle: const TextStyle(color: Colors.white70),
+            filled: true,
+            fillColor: const Color(0x29FFFFFF),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(99), borderSide: BorderSide.none),
+            suffixIcon: IconButton(tooltip: 'Envoyer', icon: const Icon(Icons.send, color: Colors.white), onPressed: () => _envoyer(s, liveId)),
           ),
         ),
-        const SizedBox(height: 10),
-        Row(children: [
-          Expanded(
-            child: TextField(
-              controller: champ,
-              maxLength: 300,
-              style: const TextStyle(color: Colors.white),
-              textInputAction: TextInputAction.send,
-              onSubmitted: (_) => _envoyer(s, liveId),
-              decoration: InputDecoration(
-                counterText: '',
-                hintText: 'Ajouter un commentaire…',
-                hintStyle: const TextStyle(color: Colors.white70),
-                filled: true,
-                fillColor: const Color(0x29FFFFFF),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(99), borderSide: BorderSide.none),
-                suffixIcon: IconButton(tooltip: 'Envoyer', icon: const Icon(Icons.send, color: Colors.white), onPressed: () => _envoyer(s, liveId)),
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Semantics(
-            button: true,
-            label: 'J’aime ($likes)',
-            child: Material(color: Colors.white, shape: const CircleBorder(), child: InkWell(customBorder: const CircleBorder(), onTap: onLike, child: const SizedBox(width: 46, height: 46, child: Icon(Icons.favorite, color: _rose)))),
-          ),
-        ]),
-      ]),
-    );
-  }
+      );
 
   Future<void> _envoyer(Session s, String liveId) async {
     final t = champ.text.trim();
@@ -290,17 +254,19 @@ mixin _Salle<T extends StatefulWidget> on State<T> {
     } catch (_) {}
   }
 
+  void info(String t) => ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(t), behavior: SnackBarBehavior.floating, duration: const Duration(seconds: 2)));
+
   /// Événements communs ; renvoie vrai s'il a été traité.
   bool evenementSalle(EvenementTempsReel e) {
     final d = e.donnees;
     switch (e.type) {
       case 'live:comment':
-        commentaires.add(Map<String, dynamic>.from(d['comment'] as Map? ?? {}));
+        ajouterCommentaire(Map<String, dynamic>.from(d['comment'] as Map? ?? {}));
       case 'live:count':
         spectateurs = (d['viewers'] as num?)?.toInt() ?? 0;
       case 'live:react':
         likes = (d['likes'] as num?)?.toInt() ?? likes;
-        coeur('${d['emoji'] ?? '❤️'}');
+        coeurs.monter();
       default:
         return false;
     }
@@ -308,6 +274,8 @@ mixin _Salle<T extends StatefulWidget> on State<T> {
     return true;
   }
 }
+
+List<Map<String, dynamic>> _profils(Object? l) => [for (final p in (l as List? ?? const [])) Map<String, dynamic>.from(p as Map)];
 
 Widget _ombre() => const IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x73000000), Color(0x00000000), Color(0x00000000), Color(0xB3000000)], stops: [0, .18, .55, 1]))));
 
@@ -340,7 +308,7 @@ Widget _fin(BuildContext context, {required String titre, String? texte, List<(S
       ),
     );
 
-/// Salle du spectateur.
+/// Salle du spectateur (et de l'invité monté sur le live).
 class LiveSpectateur extends StatefulWidget {
   const LiveSpectateur({super.key, required this.liveId});
   final String liveId;
@@ -352,8 +320,12 @@ class _LiveSpectateurState extends State<LiveSpectateur> with _Salle {
   late final Session _s = SessionScope.of(context);
   Map<String, dynamic>? _live;
   Maillage? _m;
-  final _rendu = rtc.RTCVideoRenderer();
-  bool _video = false, _suivi = false;
+  List<dynamic> _ice = const [];
+  String _moi = '';
+  final _rendus = Rendus();
+  final _rendLocal = rtc.RTCVideoRenderer();
+  var _invites = <Map<String, dynamic>>[];
+  bool _suivi = false, _scene = false, _demande = false, _micro = true, _camera = true;
   String? _termine;
   StreamSubscription<EvenementTempsReel>? _ecoute;
 
@@ -361,41 +333,120 @@ class _LiveSpectateurState extends State<LiveSpectateur> with _Salle {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_ecoute != null) return;
-    _rendu.initialize();
-    _ecoute = _s.tempsReel.ecouter(['live:'], (e) {
-      final d = e.donnees;
-      if ('${d['liveId']}' != widget.liveId) return;
-      if (e.type == 'live:signal') {
-        _m?.traiter('${d['from']}', Map<String, dynamic>.from(d['data'] as Map? ?? {}), reception: true);
-      } else if (e.type == 'live:ended') {
-        setState(() => _termine = 'Le live est terminé.');
-        _m?.fermer();
-      } else {
-        evenementSalle(e);
-      }
-    });
+    _rendLocal.initialize();
+    _ecoute = _s.tempsReel.ecouter(['live:'], _evenement);
     _rejoindre();
+  }
+
+  Maillage _nouveau() {
+    final m = _m = Maillage(_s.api, liveId: widget.liveId, ice: _ice);
+    m.onChange = () => _rendus.synchroniser(m.distants, () {
+          if (mounted) setState(() {});
+        });
+    return m;
+  }
+
+  void _evenement(EvenementTempsReel e) {
+    final d = e.donnees;
+    if ('${d['liveId']}' != widget.liveId) return;
+    final m = _m;
+    switch (e.type) {
+      case 'live:signal':
+        m?.traiter('${d['from']}', Map<String, dynamic>.from(d['data'] as Map? ?? {}), reception: !_scene);
+      case 'live:ended':
+        setState(() => _termine = 'Le live est terminé.');
+        m?.fermer();
+      case 'live:guest':
+        setState(() => _invites = _profils(d['guests']));
+        if ('${(d['member'] as Map?)?['id']}' == _moi) _monter([for (final x in (d['members'] as List? ?? const [])) '$x']);
+      case 'live:guest-left':
+        setState(() => _invites = _profils(d['guests']));
+        final x = '${d['memberId']}';
+        if (x == _moi) {
+          if (_scene) {
+            _descendre(prevenir: false);
+            info('Vous êtes redescendu(e) parmi les spectateurs.');
+          }
+        } else if (_scene) {
+          m?.appeler(x, reset: true);
+        } else {
+          m?.retirer(x);
+        }
+      case 'live:viewer':
+        if (_scene) m?.appeler('${(d['viewer'] as Map?)?['id']}');
+      case 'live:left':
+        if (_scene) m?.retirer('${d['viewerId']}');
+      case 'live:request-declined':
+        setState(() => _demande = false);
+        info('L’animateur n’a pas accepté votre demande pour le moment.');
+      default:
+        evenementSalle(e);
+    }
   }
 
   Future<void> _rejoindre() async {
     try {
       final r = await _s.api.post('/api/rtc/lives/${widget.liveId}/join', {}) as Map;
       final l = Map<String, dynamic>.from(r['live'] as Map);
-      final m = _m = Maillage(_s.api, liveId: widget.liveId, ice: r['iceServers'] as List? ?? const []);
-      m.onChange = () {
-        final flux = m.distants.values.isEmpty ? null : m.distants.values.first;
-        _rendu.srcObject = flux;
-        if (mounted) setState(() => _video = flux != null);
-      };
+      _ice = r['iceServers'] as List? ?? const [];
+      _moi = '${r['me'] ?? _s.id}';
+      final m = _nouveau();
       await m.hautParleur(true);
+      for (final c in _profils(r['comments'])) {
+        commentaires.add(c);
+      }
       setState(() {
         _live = l;
         spectateurs = (l['viewers'] as num?)?.toInt() ?? 0;
         likes = (l['likes'] as num?)?.toInt() ?? 0;
         _suivi = l['following'] == true;
+        _invites = _profils(l['guests']);
       });
     } catch (e) {
       if (mounted) setState(() => _termine = 'Ce live n’est plus disponible.');
+    }
+  }
+
+  /// Accepté par l'animateur : connexions neuves, j'envoie mon image et ma voix à tous.
+  Future<void> _monter(List<String> membres) async {
+    await _m?.fermer();
+    final m = _nouveau();
+    try {
+      _rendLocal.srcObject = await m.demarrerLocal(video: true);
+    } catch (_) {
+      info('Autorisez la caméra et le micro pour participer.');
+      _s.api.post('/api/rtc/lives/${widget.liveId}/guests/$_moi/leave', {}).catchError((_) => null);
+      _nouveau();
+      return;
+    }
+    await m.hautParleur(true);
+    if (!mounted) return;
+    setState(() {
+      _scene = true;
+      _demande = false;
+      _micro = true;
+      _camera = true;
+    });
+    for (final x in membres) {
+      if (x != _moi) m.appeler(x, reset: true);
+    }
+  }
+
+  Future<void> _descendre({bool prevenir = true}) async {
+    if (prevenir) _s.api.post('/api/rtc/lives/${widget.liveId}/guests/$_moi/leave', {}).catchError((_) => null);
+    await _m?.fermer();
+    _rendLocal.srcObject = null;
+    _nouveau();
+    if (mounted) setState(() => _scene = false);
+  }
+
+  Future<void> _demander() async {
+    try {
+      await _s.api.post('/api/rtc/lives/${widget.liveId}/request', {});
+      setState(() => _demande = true);
+      info('Demande envoyée à l’animateur');
+    } catch (e) {
+      info(e is ApiException ? e.message : 'Demande impossible.');
     }
   }
 
@@ -404,7 +455,8 @@ class _LiveSpectateurState extends State<LiveSpectateur> with _Salle {
     _ecoute?.cancel();
     _s.api.post('/api/rtc/lives/${widget.liveId}/leave', {}).catchError((_) => null);
     _m?.fermer();
-    _rendu.dispose();
+    _rendus.liberer();
+    _rendLocal.dispose();
     finSalle();
     super.dispose();
   }
@@ -413,71 +465,91 @@ class _LiveSpectateurState extends State<LiveSpectateur> with _Salle {
   Widget build(BuildContext context) {
     final h = Map<String, dynamic>.from(_live?['host'] as Map? ?? {});
     final nom = '${h['name'] ?? ''}';
+    final tuiles = [
+      Tuile(id: '${h['id']}', nom: nom, avatar: h['avatar_url'] as String?, rendu: _rendus.map['${h['id']}'] ?? (_invites.isEmpty && _rendus.map.length == 1 ? _rendus.map.values.first : null), hote: true),
+      for (final g in _invites)
+        '${g['id']}' == _moi
+            ? Tuile(id: _moi, nom: 'Vous', rendu: _camera ? _rendLocal : null, miroir: true)
+            : Tuile(id: '${g['id']}', nom: '${g['name'] ?? ''}', avatar: g['avatar_url'] as String?, rendu: _rendus.map['${g['id']}']),
+    ];
     return Scaffold(
       backgroundColor: Colors.black,
-      body: Stack(fit: StackFit.expand, children: [
-        if (_video)
-          rtc.RTCVideoView(_rendu, objectFit: rtc.RTCVideoViewObjectFit.RTCVideoViewObjectFitCover)
-        else
-          Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Visage(session: _s, nom: nom, avatar: h['avatar_url'] as String?, taille: 96),
-            const SizedBox(height: 12),
-            const Text('Connexion au live…', style: TextStyle(color: Colors.white70)),
-          ])),
-        _ombre(),
-        SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(children: [
-              Flexible(
-                child: Container(
-                  padding: const EdgeInsets.fromLTRB(4, 4, 6, 4),
-                  decoration: BoxDecoration(color: const Color(0x59000000), borderRadius: BorderRadius.circular(99)),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Visage(session: _s, nom: nom, avatar: h['avatar_url'] as String?, taille: 34),
-                    const SizedBox(width: 8),
-                    Flexible(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                      Text(nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-                      Text('${_live?['title'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 11)),
-                    ])),
-                    if (_live != null && !_suivi) ...[
+      resizeToAvoidBottomInset: false,
+      body: GestureDetector(
+        onDoubleTapDown: (t) => jaime(_s, widget.liveId, t.localPosition),
+        onDoubleTap: () {},
+        child: Stack(fit: StackFit.expand, children: [
+          ScenePartagee(session: _s, tuiles: tuiles),
+          _ombre(),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.fromLTRB(4, 4, 6, 4),
+                    decoration: BoxDecoration(color: const Color(0x59000000), borderRadius: BorderRadius.circular(99)),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Visage(session: _s, nom: nom, avatar: h['avatar_url'] as String?, taille: 34),
                       const SizedBox(width: 8),
-                      FilledButton(
-                        style: FilledButton.styleFrom(backgroundColor: _rose, minimumSize: const Size(0, 30), padding: const EdgeInsets.symmetric(horizontal: 12), shape: const StadiumBorder()),
-                        onPressed: () async {
-                          try {
-                            await _s.api.post('/api/social/follow', {'followerId': _s.id, 'followerType': _s.identity['userType'], 'followingId': '${h['id']}', 'followingType': 'student'});
-                            if (mounted) setState(() => _suivi = true);
-                          } catch (_) {}
-                        },
-                        child: const Text('Suivre', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                      ),
-                    ],
-                  ]),
+                      Flexible(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                        Text(nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+                        Text('${_live?['title'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 11)),
+                      ])),
+                      if (_live != null && !_suivi) ...[
+                        const SizedBox(width: 8),
+                        FilledButton(
+                          style: FilledButton.styleFrom(backgroundColor: _rose, minimumSize: const Size(0, 30), padding: const EdgeInsets.symmetric(horizontal: 12), shape: const StadiumBorder()),
+                          onPressed: () async {
+                            try {
+                              await _s.api.post('/api/social/follow', {'followerId': _s.id, 'followerType': _s.identity['userType'], 'followingId': '${h['id']}', 'followingType': 'student'});
+                              if (mounted) setState(() => _suivi = true);
+                            } catch (_) {}
+                          },
+                          child: const Text('Suivre', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                        ),
+                      ],
+                    ]),
+                  ),
                 ),
-              ),
-              const Spacer(),
-              badgeLive(),
-              const SizedBox(width: 6),
-              pastille(Icons.visibility_outlined, '$spectateurs'),
-              IconButton(tooltip: 'Quitter le live', onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.close, color: Colors.white)),
-            ]),
+                const SizedBox(width: 8),
+                Padding(padding: const EdgeInsets.only(top: 12), child: badgeLive()),
+                const SizedBox(width: 6),
+                Padding(padding: const EdgeInsets.only(top: 10), child: pastille(Icons.visibility_outlined, '$spectateurs')),
+                IconButton(tooltip: 'Quitter le live', onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.close, color: Colors.white)),
+              ]),
+            ),
           ),
-        ),
-        vueCoeurs(),
-        if (_live != null && _termine == null)
-          vueChat(_s, widget.liveId, onLike: () {
-            coeur();
-            _s.api.post('/api/rtc/lives/${widget.liveId}/react', {'emoji': '❤️'}).catchError((_) => null);
-          }),
-        if (_termine != null)
-          _fin(context, titre: _termine!, texte: nom.isEmpty ? null : 'Merci d’avoir suivi $nom.', action: 'Voir d’autres lives', visage: nom.isEmpty ? null : Visage(session: _s, nom: nom, avatar: h['avatar_url'] as String?, taille: 88)),
-      ]),
+          CoucheCoeurs(coeurs: coeurs),
+          if (_live != null && _termine == null) ...[
+            vueFlottants(_s),
+            colonne(_s, widget.liveId, _scene
+                ? [
+                    BoutonLive(icone: _micro ? Icons.mic : Icons.mic_off, libelle: _micro ? 'Couper le micro' : 'Activer le micro', texte: 'Micro', style: _micro ? 0 : 2, onTap: () {
+                      setState(() => _micro = !_micro);
+                      _m?.micro(_micro);
+                    }),
+                    BoutonLive(icone: _camera ? Icons.videocam : Icons.videocam_off, libelle: _camera ? 'Couper la caméra' : 'Activer la caméra', texte: 'Caméra', style: _camera ? 0 : 2, onTap: () {
+                      setState(() => _camera = !_camera);
+                      _m?.camera(_camera);
+                    }),
+                    BoutonLive(icone: Icons.cameraswitch_outlined, libelle: 'Retourner la caméra', texte: 'Retourner', onTap: () => _m?.retournerCamera()),
+                    BoutonLive(icone: Icons.person_remove_outlined, libelle: 'Quitter la scène', texte: 'Quitter', style: 3, onTap: _descendre),
+                  ]
+                : [
+                    BoutonLive(icone: Icons.back_hand_outlined, libelle: _demande ? 'Demande envoyée' : 'Demander à participer', texte: _demande ? 'Envoyée' : 'Participer', style: _demande ? 2 : 0, onTap: _demande ? null : _demander),
+                  ]),
+            saisie(_s, widget.liveId),
+          ],
+          if (_termine != null)
+            _fin(context, titre: _termine!, texte: nom.isEmpty ? null : 'Merci d’avoir suivi $nom.', action: 'Voir d’autres lives', visage: nom.isEmpty ? null : Visage(session: _s, nom: nom, avatar: h['avatar_url'] as String?, taille: 88)),
+        ]),
+      ),
     );
   }
 }
 
-/// Studio de l'animateur : aperçu caméra, titre, passage en direct, bilan.
+/// Studio de l'animateur : aperçu caméra, titre, passage en direct, invités, bilan.
 class LiveStudio extends StatefulWidget {
   const LiveStudio({super.key});
   @override
@@ -488,8 +560,12 @@ class _LiveStudioState extends State<LiveStudio> with _Salle {
   late final Session _s = SessionScope.of(context);
   final _titre = TextEditingController();
   final _rendu = rtc.RTCVideoRenderer();
+  final _rendus = Rendus();
   Maillage? _m;
   Map<String, dynamic>? _live;
+  var _invites = <Map<String, dynamic>>[];
+  var _demandes = <Map<String, dynamic>>[];
+  final _majInvites = ValueNotifier<int>(0);
   bool _pret = false, _micro = true, _camera = true;
   String? _erreur;
   (int, int, int)? _bilan;
@@ -510,13 +586,22 @@ class _LiveStudioState extends State<LiveStudio> with _Salle {
     });
   }
 
+  void _majListes(Map<String, dynamic> d) {
+    if (d['guests'] is List) _invites = _profils(d['guests']);
+    if (d['requests'] is List) _demandes = _profils(d['requests']);
+    _majInvites.value++;
+    if (mounted) setState(() {});
+  }
+
   Future<void> _direct() async {
     try {
       final r = await _s.api.post('/api/rtc/lives', {'title': _titre.text.trim()}) as Map;
       final l = Map<String, dynamic>.from(r['live'] as Map);
       final ancien = _m!;
       final m = _m = Maillage(_s.api, liveId: '${l['id']}', ice: r['iceServers'] as List? ?? const [])..local = ancien.local;
-      m.onChange = () {};
+      m.onChange = () => _rendus.synchroniser(m.distants, () {
+            if (mounted) setState(() {});
+          });
       _ping = Timer.periodic(const Duration(seconds: 20), (_) => _s.api.post('/api/rtc/lives/${l['id']}/ping', {}).catchError((_) => null));
       _ecoute = _s.tempsReel.ecouter(['live:'], (e) {
         final d = e.donnees;
@@ -526,8 +611,18 @@ class _LiveStudioState extends State<LiveStudio> with _Salle {
             m.appeler('${(d['viewer'] as Map?)?['id']}');
           case 'live:left':
             m.retirer('${d['viewerId']}');
+            _demandes.removeWhere((x) => '${x['id']}' == '${d['viewerId']}');
+            _majListes(const {});
           case 'live:signal':
             m.traiter('${d['from']}', Map<String, dynamic>.from(d['data'] as Map? ?? {}));
+          case 'live:request':
+            _majListes(d);
+            info('${(d['member'] as Map?)?['name'] ?? 'Un spectateur'} demande à participer');
+          case 'live:guest':
+            _majListes(d);
+          case 'live:guest-left':
+            _majListes(d);
+            m.appeler('${d['memberId']}', reset: true);
           default:
             evenementSalle(e);
             _pic = max(_pic, spectateurs);
@@ -535,9 +630,79 @@ class _LiveStudioState extends State<LiveStudio> with _Salle {
       });
       setState(() => _live = l);
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+      if (mounted) info(e is ApiException ? e.message : 'Impossible de lancer le live.');
     }
   }
+
+  Future<void> _repondre(Map<String, dynamic> p, bool accepter) async {
+    final l = _live;
+    if (l == null) return;
+    try {
+      final r = await _s.api.post('/api/rtc/lives/${l['id']}/guests/${p['id']}', {'accept': accepter}) as Map;
+      _majListes(Map<String, dynamic>.from(r));
+    } catch (e) {
+      info(e is ApiException ? e.message : 'Action impossible.');
+    }
+  }
+
+  void _retirer(Map<String, dynamic> p) {
+    final l = _live;
+    if (l != null) _s.api.post('/api/rtc/lives/${l['id']}/guests/${p['id']}/leave', {}).catchError((_) => null);
+  }
+
+  Future<void> _feuilleInvites() => showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: const Color(0xF5141416),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+        builder: (ctx) => SizedBox(
+          height: MediaQuery.sizeOf(context).height * .55,
+          child: ValueListenableBuilder<int>(
+            valueListenable: _majInvites,
+            builder: (_, _, _) => Column(children: [
+              const SizedBox(height: 8),
+              Container(width: 36, height: 4, decoration: BoxDecoration(color: Colors.white30, borderRadius: BorderRadius.circular(2))),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+                child: Row(children: [
+                  const Text('Invités', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600)),
+                  const SizedBox(width: 6),
+                  Text('${_invites.length} / 3 sur scène', style: const TextStyle(color: Colors.white60)),
+                  const Spacer(),
+                  IconButton(tooltip: 'Fermer', onPressed: () => Navigator.of(ctx).pop(), icon: const Icon(Icons.close, color: Colors.white)),
+                ]),
+              ),
+              Expanded(
+                child: _invites.isEmpty && _demandes.isEmpty
+                    ? const Center(child: Padding(padding: EdgeInsets.all(24), child: Text('Aucune demande pour l’instant.\nLes spectateurs peuvent demander à participer.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white60))))
+                    : ListView(padding: const EdgeInsets.symmetric(horizontal: 8), children: [
+                        for (final g in _invites)
+                          ListTile(
+                            leading: Visage(session: _s, nom: '${g['name'] ?? ''}', avatar: g['avatar_url'] as String?, taille: 40),
+                            title: Text('${g['name'] ?? ''}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                            subtitle: const Text('Sur scène', style: TextStyle(color: Colors.white60)),
+                            trailing: TextButton(onPressed: () => _retirer(g), child: const Text('Retirer', style: TextStyle(color: Colors.white))),
+                          ),
+                        for (final p in _demandes)
+                          ListTile(
+                            leading: Visage(session: _s, nom: '${p['name'] ?? ''}', avatar: p['avatar_url'] as String?, taille: 40),
+                            title: Text('${p['name'] ?? ''}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                            subtitle: const Text('Demande à participer', style: TextStyle(color: Colors.white60)),
+                            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                              IconButton(tooltip: 'Refuser ${p['name'] ?? ''}', onPressed: () => _repondre(p, false), icon: const Icon(Icons.close, color: Colors.white70)),
+                              FilledButton(
+                                style: FilledButton.styleFrom(backgroundColor: _rose, shape: const StadiumBorder()),
+                                onPressed: _invites.length >= 3 ? null : () => _repondre(p, true),
+                                child: const Text('Accepter'),
+                              ),
+                            ]),
+                          ),
+                      ]),
+              ),
+            ]),
+          ),
+        ),
+      );
 
   Future<void> _terminer() async {
     final l = _live;
@@ -564,7 +729,9 @@ class _LiveStudioState extends State<LiveStudio> with _Salle {
     if (l != null) _s.api.post('/api/rtc/lives/${l['id']}/end', {}).catchError((_) => null);
     _m?.fermer();
     _rendu.dispose();
+    _rendus.liberer();
     _titre.dispose();
+    _majInvites.dispose();
     finSalle();
     super.dispose();
   }
@@ -573,94 +740,101 @@ class _LiveStudioState extends State<LiveStudio> with _Salle {
   Widget build(BuildContext context) {
     final l = _live;
     final b = _bilan;
+    final tuiles = [
+      Tuile(id: 'moi', nom: 'Vous', rendu: _pret && _camera ? _rendu : null, miroir: true, hote: true),
+      if (l != null)
+        for (final g in _invites) Tuile(id: '${g['id']}', nom: '${g['name'] ?? ''}', avatar: g['avatar_url'] as String?, rendu: _rendus.map['${g['id']}'], retirer: () => _retirer(g)),
+    ];
     return Scaffold(
       backgroundColor: Colors.black,
-      resizeToAvoidBottomInset: true,
-      body: Stack(fit: StackFit.expand, children: [
-        if (_pret && _camera) rtc.RTCVideoView(_rendu, mirror: true, objectFit: rtc.RTCVideoViewObjectFit.RTCVideoViewObjectFitCover),
-        _ombre(),
-        if (b != null)
-          _fin(context, titre: 'Live terminé', chiffres: [('${b.$1} min', 'Durée'), ('${b.$2}', 'Spectateurs max.'), ('${b.$3}', 'J’aime')], action: 'Terminer')
-        else if (l != null) ...[
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(children: [
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${l['title']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-                  const Text('En direct', style: TextStyle(color: Colors.white70, fontSize: 12)),
-                ])),
-                badgeLive(),
-                const SizedBox(width: 6),
-                pastille(Icons.visibility_outlined, '$spectateurs'),
-                const SizedBox(width: 8),
-                FilledButton(
-                  style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Colors.black, minimumSize: const Size(0, 34), shape: const StadiumBorder()),
-                  onPressed: _terminer,
-                  child: const Text('Terminer', style: TextStyle(fontWeight: FontWeight.w700)),
-                ),
-              ]),
+      resizeToAvoidBottomInset: l == null,
+      body: GestureDetector(
+        onDoubleTapDown: l == null ? null : (t) => jaime(_s, null, t.localPosition),
+        onDoubleTap: l == null ? null : () {},
+        child: Stack(fit: StackFit.expand, children: [
+          if (_pret) ScenePartagee(session: _s, tuiles: tuiles),
+          _ombre(),
+          if (b != null)
+            _fin(context, titre: 'Live terminé', chiffres: [('${b.$1} min', 'Durée'), ('${b.$2}', 'Spectateurs max.'), ('${b.$3}', 'J’aime')], action: 'Terminer')
+          else if (l != null) ...[
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(children: [
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('${l['title']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                    const Text('En direct', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                  ])),
+                  badgeLive(),
+                  const SizedBox(width: 6),
+                  pastille(Icons.visibility_outlined, '$spectateurs'),
+                  const SizedBox(width: 8),
+                  FilledButton(
+                    style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Colors.black, minimumSize: const Size(0, 34), shape: const StadiumBorder()),
+                    onPressed: _terminer,
+                    child: const Text('Terminer', style: TextStyle(fontWeight: FontWeight.w700)),
+                  ),
+                ]),
+              ),
             ),
-          ),
-          Positioned(
-            right: 12,
-            top: MediaQuery.sizeOf(context).height * .3,
-            child: Column(children: [
-              for (final (i, lib, f) in [
-                (_micro ? Icons.mic : Icons.mic_off, _micro ? 'Couper le micro' : 'Activer le micro', () { setState(() => _micro = !_micro); _m?.micro(_micro); }),
-                (_camera ? Icons.videocam : Icons.videocam_off, _camera ? 'Couper la caméra' : 'Activer la caméra', () { setState(() => _camera = !_camera); _m?.camera(_camera); }),
-                (Icons.cameraswitch_outlined, 'Retourner la caméra', () => _m?.retournerCamera()),
-              ])
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Material(color: const Color(0x66000000), shape: const CircleBorder(), child: IconButton(tooltip: lib, onPressed: f, icon: Icon(i, color: Colors.white))),
-                ),
+            CoucheCoeurs(coeurs: coeurs),
+            vueFlottants(_s),
+            colonne(_s, null, [
+              BoutonLive(icone: Icons.group_outlined, libelle: 'Invités et demandes (${_demandes.length})', texte: 'Invités', pastille: _demandes.length, onTap: _feuilleInvites),
+              BoutonLive(icone: _micro ? Icons.mic : Icons.mic_off, libelle: _micro ? 'Couper le micro' : 'Activer le micro', texte: 'Micro', style: _micro ? 0 : 2, onTap: () {
+                setState(() => _micro = !_micro);
+                _m?.micro(_micro);
+              }),
+              BoutonLive(icone: _camera ? Icons.videocam : Icons.videocam_off, libelle: _camera ? 'Couper la caméra' : 'Activer la caméra', texte: 'Caméra', style: _camera ? 0 : 2, onTap: () {
+                setState(() => _camera = !_camera);
+                _m?.camera(_camera);
+              }),
+              BoutonLive(icone: Icons.cameraswitch_outlined, libelle: 'Retourner la caméra', texte: 'Retourner', onTap: () => _m?.retournerCamera()),
             ]),
-          ),
-          vueCoeurs(),
-          vueChat(_s, '${l['id']}', onLike: coeur),
-        ] else
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(children: [
-                Align(alignment: Alignment.topRight, child: IconButton(tooltip: 'Fermer le studio', onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.close, color: Colors.white))),
-                const Spacer(),
-                Container(
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(color: const Color(0xD1121214), borderRadius: BorderRadius.circular(20)),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Row(children: [badgeLive(), const SizedBox(width: 8), const Text('Studio', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700))]),
-                    const SizedBox(height: 14),
-                    TextField(
-                      controller: _titre,
-                      maxLength: 120,
-                      style: const TextStyle(color: Colors.white),
-                      decoration: InputDecoration(
-                        labelText: 'Titre du live',
-                        labelStyle: const TextStyle(color: Colors.white70),
-                        hintText: 'Ex. : Questions-réponses du soir',
-                        hintStyle: const TextStyle(color: Colors.white38),
-                        counterStyle: const TextStyle(color: Colors.white38),
-                        filled: true,
-                        fillColor: const Color(0x0FFFFFFF),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            saisie(_s, '${l['id']}'),
+          ] else
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(children: [
+                  Align(alignment: Alignment.topRight, child: IconButton(tooltip: 'Fermer le studio', onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.close, color: Colors.white))),
+                  const Spacer(),
+                  Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(color: const Color(0xD1121214), borderRadius: BorderRadius.circular(20)),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      Row(children: [badgeLive(), const SizedBox(width: 8), const Text('Studio', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700))]),
+                      const SizedBox(height: 14),
+                      TextField(
+                        controller: _titre,
+                        maxLength: 120,
+                        style: const TextStyle(color: Colors.white),
+                        decoration: InputDecoration(
+                          labelText: 'Titre du live',
+                          labelStyle: const TextStyle(color: Colors.white70),
+                          hintText: 'Ex. : Questions-réponses du soir',
+                          hintStyle: const TextStyle(color: Colors.white38),
+                          counterStyle: const TextStyle(color: Colors.white38),
+                          filled: true,
+                          fillColor: const Color(0x0FFFFFFF),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                        ),
                       ),
-                    ),
-                    Text(_erreur ?? 'Vos abonnés seront prévenus dès le début du live.', style: TextStyle(color: _erreur == null ? Colors.white60 : const Color(0xFFFF6B81), fontSize: 13)),
-                    const SizedBox(height: 14),
-                    FilledButton.icon(
-                      style: FilledButton.styleFrom(backgroundColor: _rose, minimumSize: const Size(0, 48), shape: const StadiumBorder()),
-                      onPressed: _pret ? _direct : null,
-                      icon: const Icon(Icons.sensors),
-                      label: const Text('Passer en direct', style: TextStyle(fontWeight: FontWeight.w700)),
-                    ),
-                  ]),
-                ),
-              ]),
+                      Text(_erreur ?? 'Vos abonnés seront prévenus dès le début du live.', style: TextStyle(color: _erreur == null ? Colors.white60 : const Color(0xFFFF6B81), fontSize: 13)),
+                      const SizedBox(height: 14),
+                      FilledButton.icon(
+                        style: FilledButton.styleFrom(backgroundColor: _rose, minimumSize: const Size(0, 48), shape: const StadiumBorder()),
+                        onPressed: _pret ? _direct : null,
+                        icon: const Icon(Icons.sensors),
+                        label: const Text('Passer en direct', style: TextStyle(fontWeight: FontWeight.w700)),
+                      ),
+                    ]),
+                  ),
+                ]),
+              ),
             ),
-          ),
-      ]),
+        ]),
+      ),
     );
   }
 }

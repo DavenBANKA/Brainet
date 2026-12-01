@@ -8,9 +8,15 @@ import 'package:flutter_webrtc/flutter_webrtc.dart' as rtc;
 import '../../core/api.dart';
 
 class Maillage {
-  Maillage(this.api, {this.appelId, this.liveId, this.ice = const []});
+  Maillage(this.api, {this.appelId, this.liveId, this.ice = const [], this.emplacementVideo = false});
   final YannApi api;
   final String? appelId, liveId;
+  /// Appels : chaque connexion garde une place pour la vidéo, pour pouvoir
+  /// ouvrir sa caméra en plein appel vocal sans renégocier.
+  final bool emplacementVideo;
+  /// Ce que chaque participant envoie (caméra, écran), annoncé par « state ».
+  final etats = <String, ({bool cam, bool ecran})>{};
+  bool camLocale = false;
   List<dynamic> ice;
   final pairs = <String, rtc.RTCPeerConnection>{};
   final distants = <String, rtc.MediaStream>{};
@@ -24,6 +30,7 @@ class Maillage {
       'audio': {'echoCancellation': true, 'noiseSuppression': true, 'autoGainControl': true},
       'video': video ? {'facingMode': 'user', 'width': {'ideal': 1280}, 'height': {'ideal': 720}} : false,
     });
+    camLocale = video;
     onChange();
     return local!;
   }
@@ -64,27 +71,80 @@ class Maillage {
     return pc;
   }
 
-  /// Arrivant : offre vers un participant déjà présent.
-  Future<void> appeler(String id) async {
+  /// Arrivant : offre vers un participant déjà présent. `reset` repart d'une
+  /// connexion neuve (invité qui monte sur un live, ou qui en redescend).
+  Future<void> appeler(String id, {bool reset = false}) async {
+    if (reset) retirer(id);
     final pc = await _pair(id);
+    if (emplacementVideo && (local?.getVideoTracks().isEmpty ?? true)) {
+      await pc.addTransceiver(kind: rtc.RTCRtpMediaType.RTCRtpMediaTypeVideo, init: rtc.RTCRtpTransceiverInit(direction: rtc.TransceiverDirection.SendRecv));
+    }
     final offre = await pc.createOffer({});
     await pc.setLocalDescription(offre);
-    await _envoyer(id, {'type': 'offer', 'sdp': offre.sdp});
+    await _envoyer(id, {'type': 'offer', 'sdp': offre.sdp, if (reset) 'reset': true});
+  }
+
+  Future<void> _annoncer([String? a]) async {
+    final ids = a == null ? [...pairs.keys] : [a];
+    for (final id in ids) {
+      await _envoyer(id, {'type': 'state', 'cam': camLocale, 'screen': false});
+    }
+  }
+
+  /// Ce participant envoie-t-il une image ?
+  bool aVideo(String id) {
+    final e = etats[id];
+    if (e != null) return e.cam || e.ecran;
+    return distants[id]?.getVideoTracks().isNotEmpty ?? false;
+  }
+
+  /// Ouvre (piste) ou ferme (null) sa caméra pendant l'appel, pour tout le monde.
+  Future<void> definirVideo(rtc.MediaStreamTrack? piste) async {
+    for (final pc in pairs.values) {
+      for (final t in await pc.getTransceivers()) {
+        if (t.receiver.track?.kind == 'video' || t.sender.track?.kind == 'video') {
+          await t.sender.replaceTrack(piste);
+          if (piste != null) await t.setDirection(rtc.TransceiverDirection.SendRecv);
+        }
+      }
+    }
+    final l = local;
+    if (l != null) {
+      for (final t in [...l.getVideoTracks()]) {
+        await l.removeTrack(t);
+        if (t != piste) await t.stop();
+      }
+      if (piste != null) await l.addTrack(piste);
+    }
+    camLocale = piste != null;
+    await _annoncer();
+    onChange();
   }
 
   Future<void> traiter(String de, Map<String, dynamic> s, {bool reception = false}) async {
     if (_ferme) return;
+    if (s['type'] == 'offer' && s['reset'] == true) retirer(de);
     final pc = await _pair(de, reception: reception);
     switch (s['type']) {
+      case 'state':
+        etats[de] = (cam: s['cam'] == true, ecran: s['screen'] == true);
+        onChange();
       case 'offer':
         await pc.setRemoteDescription(rtc.RTCSessionDescription('${s['sdp']}', 'offer'));
+        if (emplacementVideo) {
+          for (final t in await pc.getTransceivers()) {
+            if (t.receiver.track?.kind == 'video') await t.setDirection(rtc.TransceiverDirection.SendRecv);
+          }
+        }
         final rep = await pc.createAnswer({});
         await pc.setLocalDescription(rep);
         await _envoyer(de, {'type': 'answer', 'sdp': rep.sdp});
         await _vider(de, pc);
+        if (emplacementVideo) await _annoncer(de);
       case 'answer':
         await pc.setRemoteDescription(rtc.RTCSessionDescription('${s['sdp']}', 'answer'));
         await _vider(de, pc);
+        if (emplacementVideo) await _annoncer(de);
       case 'candidate':
         final c = s['candidate'] as Map? ?? {};
         final cand = rtc.RTCIceCandidate('${c['candidate'] ?? ''}', c['sdpMid'] as String?, (c['sdpMLineIndex'] as num?)?.toInt());
@@ -105,6 +165,8 @@ class Maillage {
   void retirer(String id) {
     pairs.remove(id)?.close();
     distants.remove(id);
+    etats.remove(id);
+    _attente.remove(id);
     onChange();
   }
 

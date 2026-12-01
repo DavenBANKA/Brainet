@@ -46,6 +46,7 @@ class CentreAppels {
     _abonnement = s.tempsReel.ecouter(['call:incoming'], (e) {
       final appel = Map<String, dynamic>.from(e.donnees['call'] as Map? ?? {});
       if (enAppel || appel.isEmpty) return;
+      if (e.donnees['invitedBy'] is Map) appel['invitedBy'] = e.donnees['invitedBy'];
       nav.currentState?.push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => AppelScreen(session: s, entrant: appel)));
     });
   }
@@ -82,6 +83,8 @@ class _AppelScreenState extends State<AppelScreen> {
   late _Phase _phase = widget.entrant != null ? _Phase.entrant : _Phase.sonnerie;
   String _fin = '';
   bool _micro = true, _camera = true, _hp = false;
+  /// Caméra ouverte en plein appel vocal.
+  rtc.MediaStreamTrack? _camAudio;
   final _membres = <String, String>{};
   final _rendus = <String, rtc.RTCVideoRenderer>{};
   final _rendLocal = rtc.RTCVideoRenderer();
@@ -116,7 +119,7 @@ class _AppelScreenState extends State<AppelScreen> {
   }
 
   Future<void> _preparer(List<dynamic> ice) async {
-    final m = _m = Maillage(_s.api, appelId: _id, ice: ice);
+    final m = _m = Maillage(_s.api, appelId: _id, ice: ice, emplacementVideo: true);
     m.onChange = _rafraichir;
     try {
       await m.demarrerLocal(video: _video);
@@ -187,18 +190,82 @@ class _AppelScreenState extends State<AppelScreen> {
         _m?.traiter('${d['from']}', Map<String, dynamic>.from(d['data'] as Map? ?? {}));
       case 'call:joined':
         final mb = d['member'] as Map? ?? {};
+        _invites.remove('${mb['id']}');
         if ('${mb['id']}' != _s.id) _membres['${mb['id']}'] = '${mb['name'] ?? 'Membre'}';
         _connecte();
       case 'call:left':
+        final nom = _membres.remove('${d['memberId']}');
         _m?.retirer('${d['memberId']}');
-        _membres.remove('${d['memberId']}');
-        if (!_groupe) _terminer('Appel terminé');
+        if (nom != null && _membres.isNotEmpty) _info('$nom a quitté l’appel');
       case 'call:declined':
-        if (!_groupe) _terminer('Appel refusé');
+        final nom = _invites.remove('${d['memberId']}');
+        if (nom != null) _info('$nom n’a pas répondu à l’invitation');
+      case 'call:invited':
+        final mb = d['member'] as Map? ?? {};
+        _invites['${mb['id']}'] = '${mb['name'] ?? 'Membre'}';
+        _info('Sonnerie chez ${mb['name'] ?? 'ce membre'}…');
+      case 'call:invite-expired':
+        final nom = _invites.remove('${d['memberId']}');
+        if (nom != null) _info('$nom n’a pas répondu');
       case 'call:ended':
         _terminer(d['reason'] == 'no-answer' ? 'Pas de réponse' : 'Appel terminé');
     }
     _rafraichir();
+  }
+
+  final _invites = <String, String>{};
+
+  void _info(String t) {
+    if (!mounted) return;
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(t), duration: const Duration(seconds: 2), behavior: SnackBarBehavior.floating));
+  }
+
+  bool get _maCamera => _video ? _camera : _camAudio != null;
+
+  /// Appel vocal : j'ouvre ma caméra (l'autre peut rester en audio).
+  Future<void> _basculerCamera() async {
+    final m = _m;
+    if (m == null) return;
+    if (_video) {
+      setState(() => _camera = !_camera);
+      m.camera(_camera);
+      return;
+    }
+    final t = _camAudio;
+    if (t != null) {
+      _camAudio = null;
+      await m.definirVideo(null);
+      await t.stop();
+      _rendLocal.srcObject = m.local;
+      if (mounted) setState(() {});
+      return;
+    }
+    try {
+      final flux = await rtc.navigator.mediaDevices.getUserMedia({'audio': false, 'video': {'facingMode': 'user', 'width': {'ideal': 1280}, 'height': {'ideal': 720}}});
+      final piste = flux.getVideoTracks().first;
+      _camAudio = piste;
+      await m.definirVideo(piste);
+      _rendLocal.srcObject = m.local;
+      if (!_hp) {
+        _hp = true;
+        await m.hautParleur(true);
+      }
+      if (mounted) setState(() {});
+    } catch (_) {
+      _info('Autorisez la caméra pour l’ouvrir pendant l’appel.');
+    }
+  }
+
+  Future<void> _inviter() async {
+    final id = _id;
+    if (id == null) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF1F2C34),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (_) => InviterFeuille(session: _s, appelId: id, dejaLa: {..._membres.keys, ..._invites.keys}),
+    );
   }
 
   void _rafraichir() {
@@ -258,7 +325,9 @@ class _AppelScreenState extends State<AppelScreen> {
 
   String get _statut => switch (_phase) {
         _Phase.sonnerie => 'Sonnerie…',
-        _Phase.entrant => _video ? 'Appel vidéo entrant' : 'Appel vocal entrant',
+        _Phase.entrant => widget.entrant?['invitedBy'] is Map
+            ? '${(widget.entrant!['invitedBy'] as Map)['name']} vous invite à rejoindre l’appel'
+            : _video ? 'Appel vidéo entrant' : 'Appel vocal entrant',
         _Phase.connexion => 'Connexion…',
         _Phase.enCours => _format(_duree),
         _Phase.fin => _fin,
@@ -292,7 +361,10 @@ class _AppelScreenState extends State<AppelScreen> {
   Widget _grille() {
     final vues = _rendus.entries.toList();
     if (vues.isEmpty) return const SizedBox.shrink();
-    if (vues.length == 1) return rtc.RTCVideoView(vues.first.value, objectFit: rtc.RTCVideoViewObjectFit.RTCVideoViewObjectFitCover);
+    Widget tuile(MapEntry<String, rtc.RTCVideoRenderer> v) => (_m?.aVideo(v.key) ?? false)
+        ? rtc.RTCVideoView(v.value, objectFit: rtc.RTCVideoViewObjectFit.RTCVideoViewObjectFitCover)
+        : ColoredBox(color: const Color(0xFF1F2C34), child: Center(child: Visage(session: _s, nom: _membres[v.key] ?? '?', taille: 88)));
+    if (vues.length == 1) return tuile(vues.first);
     final colonnes = vues.length <= 2 ? 1 : 2;
     return GridView.count(
       crossAxisCount: colonnes,
@@ -302,7 +374,7 @@ class _AppelScreenState extends State<AppelScreen> {
       children: [
         for (final v in vues)
           Stack(fit: StackFit.expand, children: [
-            rtc.RTCVideoView(v.value, objectFit: rtc.RTCVideoViewObjectFit.RTCVideoViewObjectFitCover),
+            tuile(v),
             Positioned(left: 10, bottom: 10, child: Text(_membres[v.key] ?? '', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, shadows: [Shadow(blurRadius: 6)]))),
           ]),
       ],
@@ -311,7 +383,9 @@ class _AppelScreenState extends State<AppelScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final videoActive = _video && _rendus.isNotEmpty && _phase == _Phase.enCours;
+    final m = _m;
+    final videoDistante = m != null && _rendus.keys.any(m.aVideo);
+    final videoActive = _rendus.isNotEmpty && _phase == _Phase.enCours && (_video || videoDistante || _camAudio != null || _rendus.length > 1);
     return PopScope(
       canPop: _phase == _Phase.fin,
       child: Scaffold(
@@ -366,21 +440,18 @@ class _AppelScreenState extends State<AppelScreen> {
                         setState(() => _hp = !_hp);
                         _m?.hautParleur(_hp);
                       }, actif: _hp),
-                    _rond(_camera && _video ? Icons.videocam : Icons.videocam_off, 'Caméra', () async {
-                      if (!_video) return;
-                      setState(() => _camera = !_camera);
-                      _m?.camera(_camera);
-                    }, actif: _video && !_camera),
+                    _rond(_maCamera ? Icons.videocam : Icons.videocam_off, 'Caméra', _basculerCamera, actif: _maCamera != _video),
                     _rond(_micro ? Icons.mic : Icons.mic_off, 'Micro', () {
                       setState(() => _micro = !_micro);
                       _m?.micro(_micro);
                     }, actif: !_micro),
+                    if (_phase == _Phase.enCours) _rond(Icons.person_add_alt_1, 'Inviter', _inviter),
                     _rond(Icons.call_end, 'Raccrocher', _raccrocher, fond: _rouge),
                   ]),
                 ),
             ]),
           ),
-          if (videoActive && _camera)
+          if (videoActive && _maCamera)
             Positioned(
               right: 16,
               top: MediaQuery.paddingOf(context).top + 120,
@@ -388,6 +459,109 @@ class _AppelScreenState extends State<AppelScreen> {
               height: 160,
               child: ClipRRect(borderRadius: BorderRadius.circular(14), child: rtc.RTCVideoView(_rendLocal, mirror: true, objectFit: rtc.RTCVideoViewObjectFit.RTCVideoViewObjectFitCover)),
             ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Feuille « Inviter » : mes abonnés mutuels ; un appui fait sonner la personne.
+class InviterFeuille extends StatefulWidget {
+  const InviterFeuille({super.key, required this.session, required this.appelId, required this.dejaLa});
+  final Session session;
+  final String appelId;
+  final Set<String> dejaLa;
+  @override
+  State<InviterFeuille> createState() => _InviterFeuilleState();
+}
+
+class _InviterFeuilleState extends State<InviterFeuille> {
+  List<Map<String, dynamic>>? _liste;
+  String? _erreur;
+  String _q = '';
+  final _envoyes = <String>{};
+
+  @override
+  void initState() {
+    super.initState();
+    widget.session.api.get('/api/rtc/mutuals').then((r) {
+      if (mounted) setState(() => _liste = [for (final p in (r as List? ?? const [])) Map<String, dynamic>.from(p as Map)]);
+    }).catchError((Object e) {
+      if (mounted) setState(() => _erreur = e is ApiException ? e.message : 'Liste indisponible.');
+    });
+  }
+
+  Future<void> _inviter(Map<String, dynamic> p) async {
+    final id = '${p['id']}';
+    setState(() => _envoyes.add(id));
+    try {
+      await widget.session.api.post('/api/rtc/calls/${widget.appelId}/invite', {'memberId': id});
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _envoyes.remove(id));
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(e is ApiException ? e.message : 'Invitation impossible.')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final q = _q.trim().toLowerCase();
+    final liste = (_liste ?? const <Map<String, dynamic>>[]).where((p) => q.isEmpty || '${p['name']} ${p['username'] ?? ''}'.toLowerCase().contains(q)).toList();
+    return SafeArea(
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * .62,
+        child: Column(children: [
+          const SizedBox(height: 8),
+          Container(width: 36, height: 4, decoration: BoxDecoration(color: Colors.white30, borderRadius: BorderRadius.circular(2))),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 14, 16, 4),
+            child: Align(alignment: Alignment.centerLeft, child: Text('Ajouter à l’appel', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600))),
+          ),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: Align(alignment: Alignment.centerLeft, child: Text('Vos abonnés mutuels', style: TextStyle(color: Colors.white60, fontSize: 13))),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: TextField(
+              onChanged: (v) => setState(() => _q = v),
+              style: const TextStyle(color: Colors.white),
+              decoration: InputDecoration(
+                hintText: 'Rechercher',
+                hintStyle: const TextStyle(color: Colors.white54),
+                prefixIcon: const Icon(Icons.search, color: Colors.white54),
+                filled: true,
+                fillColor: const Color(0x1AFFFFFF),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+                isDense: true,
+              ),
+            ),
+          ),
+          Expanded(
+            child: _liste == null
+                ? Center(child: _erreur != null ? Text(_erreur!, style: const TextStyle(color: Colors.white70)) : const CircularProgressIndicator(color: _vert))
+                : liste.isEmpty
+                    ? const Center(child: Padding(padding: EdgeInsets.all(24), child: Text('Aucun abonné mutuel à inviter.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white70))))
+                    : ListView.builder(
+                        itemCount: liste.length,
+                        itemBuilder: (_, i) {
+                          final p = liste[i];
+                          final id = '${p['id']}';
+                          final present = widget.dejaLa.contains(id);
+                          final envoye = _envoyes.contains(id);
+                          return ListTile(
+                            leading: Visage(session: widget.session, nom: '${p['name'] ?? ''}', avatar: p['avatar_url'] as String?, taille: 44),
+                            title: Text('${p['name'] ?? ''}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                            subtitle: p['username'] != null ? Text('@${p['username']}', style: const TextStyle(color: Colors.white54)) : null,
+                            trailing: FilledButton(
+                              style: FilledButton.styleFrom(backgroundColor: _vert, foregroundColor: Colors.black, disabledBackgroundColor: const Color(0x33FFFFFF), disabledForegroundColor: Colors.white70),
+                              onPressed: present || envoye ? null : () => _inviter(p),
+                              child: Text(present ? 'Dans l’appel' : envoye ? 'Sonnerie…' : 'Inviter'),
+                            ),
+                          );
+                        },
+                      ),
+          ),
         ]),
       ),
     );

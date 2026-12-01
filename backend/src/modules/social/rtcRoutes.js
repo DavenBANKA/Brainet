@@ -12,18 +12,28 @@
  *   GET  /api/rtc/ice                       serveurs STUN/TURN
  *   POST /api/rtc/calls                     { conversationId | groupId, kind } → sonne
  *   POST /api/rtc/calls/:id/accept|decline|leave
+ *   POST /api/rtc/calls/:id/invite          { memberId } → fait sonner un abonné mutuel
+ *   GET  /api/rtc/mutuals                   mes abonnés mutuels (invitations)
  *   POST /api/rtc/signal                    { callId | liveId, to, data }
  *   GET  /api/rtc/lives                     lives en cours (comptes suivis d'abord)
  *   POST /api/rtc/lives                     { title } → démarre un live
  *   POST /api/rtc/lives/:id/join|leave|end|comment|react
+ *   GET  /api/rtc/lives/:id/comments        commentaires du live (200 derniers)
+ *   POST /api/rtc/lives/:id/request         un spectateur demande à monter sur le live
+ *   POST /api/rtc/lives/:id/guests/:mid     { accept: true|false } l'animateur répond
+ *   POST /api/rtc/lives/:id/guests/:mid/leave  l'invité redescend (ou l'animateur le retire)
+ *
+ * Appeler quelqu'un en tête-à-tête, ou l'inviter dans un appel, demande un
+ * abonnement mutuel (chacun suit l'autre).
  */
 import express from 'express';
 import { createHmac, randomUUID } from 'node:crypto';
 import { authenticateToken } from '../../middleware/auth.js';
 import { resolveCallerIds } from '../../platform/identity.js';
 import { publish } from '../../platform/realtime.js';
-import { supabase } from '../../config/supabase.js';
-import { assertNotBlocked } from '../member/policy.js';
+import { db } from '../member/db.js';
+import { findStudent, keysOf } from '../member/context.js';
+import { assertNotBlocked, blockedPeers, follows } from '../member/policy.js';
 import { notifyStudentPush } from '../../services/pushNotificationService.js';
 
 const router = express.Router();
@@ -31,6 +41,8 @@ router.use(authenticateToken);
 
 export const MAX_APPEL = 8;
 export const MAX_SPECTATEURS = 60;
+export const MAX_INVITES_LIVE = 3;
+const MAX_COMMENTAIRES = 200;
 const SONNERIE_MS = 45_000;
 
 /** Appels et lives en cours (mémoire). */
@@ -44,7 +56,7 @@ const h = (f) => async (req, res) => {
 
 async function profil(id) {
   try {
-    const { data } = await supabase.from('students').select('id, uid, first_name, last_name, avatar_url, settings').or(`id.eq.${id},uid.eq.${id}`).limit(1);
+    const { data } = await db().from('students').select('id, uid, first_name, last_name, avatar_url, settings').or(`id.eq.${id},uid.eq.${id}`).limit(1);
     const s = data?.[0];
     if (!s) return { id: String(id), name: 'Membre' };
     return { id: String(id), name: [s.first_name, s.last_name].filter(Boolean).join(' ') || s.settings?.username || 'Membre', username: s.settings?.username || null, avatar_url: s.avatar_url || null };
@@ -52,6 +64,16 @@ async function profil(id) {
     return { id: String(id), name: 'Membre' };
   }
 }
+
+/** Chacun suit-il l'autre ? */
+export async function mutuels(aAny, bAny) {
+  const [a, b] = await Promise.all([findStudent(aAny), findStudent(bAny)]);
+  if (!a || !b) return false;
+  const [ab, ba] = await Promise.all([follows(keysOf(a), keysOf(b)), follows(keysOf(b), keysOf(a))]);
+  return ab && ba;
+}
+
+const PAS_MUTUEL = 'Pour appeler ce membre, vous devez vous suivre mutuellement.';
 
 /** Mon identifiant tel qu'il figure dans la liste (conversation, groupe). */
 const moiDans = (keys, liste) => liste.find((x) => keys.has(String(x))) || null;
@@ -82,7 +104,7 @@ export function iceServers(membre = 'invite') {
 router.get('/ice', h(async (req) => ({ iceServers: iceServers([...(await resolveCallerIds(req))][0]) })));
 
 /** Vue publique d'un appel. */
-const vueAppel = (a) => ({ id: a.id, kind: a.kind, group: a.group, from: a.from, participants: a.participants, joined: [...a.joined], startedAt: a.startedAt });
+const vueAppel = (a) => ({ id: a.id, kind: a.kind, group: a.group, from: a.from, participants: a.participants, joined: [...a.joined], startedAt: a.startedAt, invited: a.invites ? [...a.invites.keys()] : [] });
 
 function finir(a, raison) {
   if (!appels.has(a.id)) return;
@@ -93,7 +115,7 @@ function finir(a, raison) {
   if (a.conversationId) {
     const duree = a.connectedAt ? Math.round((Date.now() - a.connectedAt) / 1000) : 0;
     const texte = duree ? `${a.kind === 'video' ? 'Appel vidéo' : 'Appel audio'} · ${duree >= 60 ? `${Math.round(duree / 60)} min` : `${duree} s`}` : `${a.kind === 'video' ? 'Appel vidéo' : 'Appel audio'} manqué`;
-    supabase.from('direct_messages').insert({ conversation_id: a.conversationId, sender_id: a.from.id, sender_type: 'student', content: texte, media_type: 'call' }).then(() => {
+    db().from('direct_messages').insert({ conversation_id: a.conversationId, sender_id: a.from.id, sender_type: 'student', content: texte, media_type: 'call' }).then(() => {
       publish({ type: 'message:new', to: a.participants, data: { conversationId: a.conversationId } });
     }, () => null);
   }
@@ -107,12 +129,12 @@ router.post('/calls', h(async (req) => {
   let conversationId = null;
   if (req.body?.conversationId) {
     conversationId = String(req.body.conversationId);
-    const { data } = await supabase.from('conversation_participants').select('user_id').eq('conversation_id', conversationId);
+    const { data } = await db().from('conversation_participants').select('user_id').eq('conversation_id', conversationId);
     participants = (data || []).map((p) => String(p.user_id));
   } else if (req.body?.groupId) {
-    const { data: g } = await supabase.from('organization_groups').select('id, name, avatar_url').eq('id', req.body.groupId).maybeSingle();
+    const { data: g } = await db().from('organization_groups').select('id, name, avatar_url').eq('id', req.body.groupId).maybeSingle();
     if (!g) throw erreur(404, 'Espace introuvable.');
-    const { data } = await supabase.from('student_groups').select('student_id').eq('group_id', g.id).eq('status', 'active').limit(200);
+    const { data } = await db().from('student_groups').select('student_id').eq('group_id', g.id).eq('status', 'active').limit(200);
     participants = (data || []).map((p) => String(p.student_id));
     group = { id: String(g.id), name: g.name, avatar_url: g.avatar_url || null };
   } else {
@@ -122,7 +144,12 @@ router.post('/calls', h(async (req) => {
   if (!moi) throw erreur(403, 'Vous ne faites pas partie de cette conversation.');
   const autres = participants.filter((p) => p !== moi);
   if (!autres.length) throw erreur(400, 'Personne à appeler.');
-  if (!group) for (const o of autres) await assertNotBlocked(moi, o, 'Vous ne pouvez pas appeler ce membre.');
+  if (!group) {
+    for (const o of autres) {
+      await assertNotBlocked(moi, o, 'Vous ne pouvez pas appeler ce membre.');
+      if (autres.length === 1 && !(await mutuels(moi, o))) throw Object.assign(erreur(403, PAS_MUTUEL), { code: 'NOT_MUTUAL' });
+    }
+  }
   // Déjà en appel dans cette conversation : on rejoint l'appel existant.
   const existant = [...appels.values()].find((a) => (conversationId && a.conversationId === conversationId) || (group && a.group?.id === group.id));
   if (existant) return { call: vueAppel(existant), me: moi, iceServers: iceServers(moi), existing: true };
@@ -169,6 +196,7 @@ router.post('/calls/:id/accept', h(async (req) => {
   if (!moi) throw erreur(403, 'Vous n’êtes pas invité à cet appel.');
   if (a.joined.size >= MAX_APPEL && !a.joined.has(moi)) throw erreur(409, `Cet appel est complet (${MAX_APPEL} personnes).`);
   const deja = [...a.joined].filter((p) => p !== moi);
+  a.invites?.delete(moi);
   a.joined.add(moi);
   a.connectedAt ??= Date.now();
   publish({ type: 'call:joined', to: a.participants, data: { callId: a.id, member: await profil(moi) } });
@@ -181,9 +209,10 @@ router.post('/calls/:id/decline', h(async (req) => {
   const a = appelDe(req.params.id);
   const moi = moiDans(keys, a.participants);
   if (!moi) throw erreur(403, 'Vous n’êtes pas invité à cet appel.');
+  const invite = a.invites?.delete(moi);
   publish({ type: 'call:declined', to: a.participants, data: { callId: a.id, memberId: moi } });
-  // Tête-à-tête refusé : l'appel s'arrête.
-  if (!a.group && a.joined.size < 2) finir(a, 'declined');
+  // Tête-à-tête refusé : l'appel s'arrête (pas un invité qui décline en cours d'appel).
+  if (!a.group && !invite && a.joined.size < 2) finir(a, 'declined');
   return { ok: true };
 }));
 
@@ -197,6 +226,50 @@ router.post('/calls/:id/leave', h(async (req) => {
   publish({ type: 'call:left', to: a.participants, data: { callId: a.id, memberId: moi } });
   if (a.joined.size < 2 && (!a.group || a.joined.size === 0)) finir(a, 'hangup');
   return { ok: true };
+}));
+
+/** Mes abonnés mutuels (pour inviter dans un appel). */
+router.get('/mutuals', h(async (req) => {
+  const keys = [...(await resolveCallerIds(req))];
+  const suivis = (await db().from('social_follows').select('following_id').in('follower_id', keys).limit(3000)).data || [];
+  const ids = [...new Set(suivis.map((r) => String(r.following_id)))];
+  if (!ids.length) return [];
+  const retour = (await db().from('social_follows').select('follower_id').in('follower_id', ids).in('following_id', keys).limit(3000)).data || [];
+  const mutuelsIds = [...new Set(retour.map((r) => String(r.follower_id)))];
+  const moi = await findStudent(keys[0]);
+  const bloques = moi ? await blockedPeers(String(moi.id)) : new Set();
+  const q = String(req.query.q || '').trim().toLowerCase();
+  const profils = (await Promise.all(mutuelsIds.slice(0, 300).map(profil))).filter((p) => !bloques.has(p.id) && !keys.includes(p.id));
+  const vus = new Set();
+  return profils
+    .filter((p) => !vus.has(p.id) && vus.add(p.id))
+    .filter((p) => !q || p.name.toLowerCase().includes(q) || String(p.username || '').toLowerCase().includes(q))
+    .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+}));
+
+/** Inviter un abonné mutuel dans un appel en cours : il reçoit la sonnerie. */
+router.post('/calls/:id/invite', h(async (req) => {
+  const keys = await resolveCallerIds(req);
+  const a = appelDe(req.params.id);
+  const moi = moiDans(keys, [...a.joined]);
+  if (!moi) throw erreur(403, 'Rejoignez l’appel pour inviter quelqu’un.');
+  const cible = await findStudent(req.body?.memberId);
+  if (!cible) throw erreur(404, 'Membre introuvable.');
+  const id = String(cible.id);
+  if (a.joined.has(id) || keysOf(cible).some((k) => a.joined.has(k))) throw erreur(409, 'Cette personne est déjà dans l’appel.');
+  if (a.joined.size + (a.invites?.size || 0) >= MAX_APPEL) throw erreur(409, `Un appel compte au plus ${MAX_APPEL} personnes.`);
+  await assertNotBlocked(moi, id, 'Vous ne pouvez pas inviter ce membre.');
+  if (!(await mutuels(moi, id))) throw Object.assign(erreur(403, 'Vous ne pouvez inviter que vos abonnés mutuels.'), { code: 'NOT_MUTUAL' });
+  if (!a.participants.includes(id)) a.participants.push(id);
+  a.invites ??= new Map();
+  const hote = await profil(moi);
+  a.invites.set(id, hote);
+  // L'invitation expire si personne ne répond.
+  setTimeout(() => { if (a.invites?.get(id) === hote && !a.joined.has(id)) { a.invites.delete(id); publish({ type: 'call:invite-expired', to: [...a.joined], data: { callId: a.id, memberId: id } }); } }, SONNERIE_MS).unref?.();
+  publish({ type: 'call:incoming', to: [id], data: { call: vueAppel(a), invitedBy: hote } });
+  publish({ type: 'call:invited', to: [...a.joined], data: { callId: a.id, member: await profil(id), by: hote } });
+  notifyStudentPush({ recipientId: id, title: hote.name, body: `${hote.name} vous invite à un ${a.kind === 'video' ? 'appel vidéo' : 'appel vocal'}`, data: { type: 'call', resource_id: a.id, resource_type: 'call', conversation_id: '', group_id: a.group?.id || '' } }).catch(() => undefined);
+  return { ok: true, call: vueAppel(a) };
 }));
 
 /** Relais des offres / réponses / candidats ICE vers un participant précis. */
@@ -224,7 +297,8 @@ router.post('/signal', h(async (req) => {
 
 /* ───────────────────────── Lives ───────────────────────── */
 
-const vueLive = (l) => ({ id: l.id, title: l.title, host: l.host, viewers: l.viewers.size, startedAt: l.startedAt, likes: l.likes });
+const vueLive = (l) => ({ id: l.id, title: l.title, host: l.host, viewers: l.viewers.size, startedAt: l.startedAt, likes: l.likes, guests: [...(l.guests?.values() || [])] });
+const membresLive = (l) => [l.host.id, ...l.viewers.keys()];
 
 function liveDe(id) {
   const l = lives.get(String(id));
@@ -242,7 +316,7 @@ router.get('/lives', h(async (req) => {
   const keys = [...(await resolveCallerIds(req))];
   let suivis = new Set();
   try {
-    const { data } = await supabase.from('social_follows').select('following_id').in('follower_id', keys).limit(3000);
+    const { data } = await db().from('social_follows').select('following_id').in('follower_id', keys).limit(3000);
     suivis = new Set((data || []).map((r) => String(r.following_id)));
   } catch { /* liste sans tri social */ }
   return [...lives.values()]
@@ -260,6 +334,9 @@ router.post('/lives', h(async (req) => {
     title: String(req.body?.title || '').trim().slice(0, 120) || 'Live',
     host: await profil(moi),
     viewers: new Map(),
+    guests: new Map(),
+    requests: new Map(),
+    comments: [],
     likes: 0,
     startedAt: new Date().toISOString(),
     vuA: Date.now(),
@@ -279,10 +356,10 @@ router.post('/lives/:id/join', h(async (req) => {
   await assertNotBlocked(moi, l.host.id, 'Ce live n’est pas accessible.');
   const p = await profil(moi);
   l.viewers.set(moi, p);
-  // L'animateur envoie son flux au nouveau spectateur (offre WebRTC).
-  publish({ type: 'live:viewer', to: [l.host.id], data: { liveId: l.id, viewer: p, viewers: l.viewers.size } });
-  publish({ type: 'live:count', to: [l.host.id, ...l.viewers.keys()], data: { liveId: l.id, viewers: l.viewers.size } });
-  return { live: vueLive(l), me: moi, iceServers: iceServers(moi) };
+  // L'animateur et les invités sur scène envoient leur flux au nouveau spectateur (offres WebRTC).
+  publish({ type: 'live:viewer', to: [l.host.id, ...l.guests.keys()], data: { liveId: l.id, viewer: p, viewers: l.viewers.size } });
+  publish({ type: 'live:count', to: membresLive(l), data: { liveId: l.id, viewers: l.viewers.size } });
+  return { live: vueLive(l), me: moi, iceServers: iceServers(moi), comments: l.comments.slice(-50) };
 }));
 
 router.post('/lives/:id/leave', h(async (req) => {
@@ -290,7 +367,9 @@ router.post('/lives/:id/leave', h(async (req) => {
   if (!l) return { ok: true };
   const moi = String(req.user.userId);
   if (l.viewers.delete(moi)) {
-    publish({ type: 'live:left', to: [l.host.id], data: { liveId: l.id, viewerId: moi } });
+    l.requests.delete(moi);
+    if (l.guests.delete(moi)) publish({ type: 'live:guest-left', to: membresLive(l), data: { liveId: l.id, memberId: moi, guests: [...l.guests.values()] } });
+    publish({ type: 'live:left', to: [l.host.id, ...l.guests.keys()], data: { liveId: l.id, viewerId: moi } });
     publish({ type: 'live:count', to: [l.host.id, ...l.viewers.keys()], data: { liveId: l.id, viewers: l.viewers.size } });
   }
   return { ok: true };
@@ -321,15 +400,69 @@ router.post('/lives/:id/comment', h(async (req) => {
   if (!text) throw erreur(400, 'Commentaire vide.');
   const moi = String(req.user.userId);
   const auteur = l.viewers.get(moi) || (moi === l.host.id ? l.host : await profil(moi));
-  publish({ type: 'live:comment', to: [l.host.id, ...l.viewers.keys()], data: { liveId: l.id, comment: { id: randomUUID(), text, author: auteur, at: new Date().toISOString() } } });
-  return { ok: true };
+  const comment = { id: randomUUID(), text, author: auteur, at: new Date().toISOString() };
+  l.comments.push(comment);
+  if (l.comments.length > MAX_COMMENTAIRES) l.comments.splice(0, l.comments.length - MAX_COMMENTAIRES);
+  publish({ type: 'live:comment', to: membresLive(l), data: { liveId: l.id, comment } });
+  return { ok: true, comment };
 }));
 
 router.post('/lives/:id/react', h(async (req) => {
   const l = liveDe(req.params.id);
   l.likes += 1;
-  publish({ type: 'live:react', to: [l.host.id, ...l.viewers.keys()], data: { liveId: l.id, likes: l.likes, emoji: ['❤️', '🔥', '👏', '😂'].includes(req.body?.emoji) ? req.body.emoji : '❤️' } });
+  publish({ type: 'live:react', to: membresLive(l), data: { liveId: l.id, likes: l.likes, emoji: ['❤️', '🔥', '👏', '😂'].includes(req.body?.emoji) ? req.body.emoji : '❤️' } });
   return { likes: l.likes };
+}));
+
+router.get('/lives/:id/comments', h(async (req) => {
+  const l = liveDe(req.params.id);
+  const keys = await resolveCallerIds(req);
+  if (!moiDans(keys, membresLive(l))) throw erreur(403, 'Rejoignez le live pour voir les commentaires.');
+  return l.comments;
+}));
+
+/** Un spectateur demande à monter sur le live (écran partagé). */
+router.post('/lives/:id/request', h(async (req) => {
+  const l = liveDe(req.params.id);
+  const keys = await resolveCallerIds(req);
+  const moi = moiDans(keys, [...l.viewers.keys()]);
+  if (!moi) throw erreur(403, 'Rejoignez le live pour demander à y participer.');
+  if (l.guests.has(moi)) throw erreur(409, 'Vous êtes déjà sur le live.');
+  if (l.guests.size >= MAX_INVITES_LIVE) throw erreur(409, `Le live compte déjà ${MAX_INVITES_LIVE} invités.`);
+  const p = l.viewers.get(moi);
+  l.requests.set(moi, p);
+  publish({ type: 'live:request', to: [l.host.id], data: { liveId: l.id, member: p, requests: [...l.requests.values()] } });
+  return { ok: true };
+}));
+
+/** L'animateur accepte ou refuse une demande. */
+router.post('/lives/:id/guests/:mid', h(async (req) => {
+  const l = liveDe(req.params.id);
+  const keys = await resolveCallerIds(req);
+  if (!keys.has(l.host.id)) throw erreur(403, 'Seul l’animateur peut répondre.');
+  const mid = String(req.params.mid);
+  const p = l.requests.get(mid) || l.viewers.get(mid);
+  if (!p || !l.viewers.has(mid)) throw erreur(404, 'Ce spectateur a quitté le live.');
+  l.requests.delete(mid);
+  if (req.body?.accept === false) {
+    publish({ type: 'live:request-declined', to: [mid], data: { liveId: l.id } });
+    return { ok: true, requests: [...l.requests.values()] };
+  }
+  if (l.guests.size >= MAX_INVITES_LIVE && !l.guests.has(mid)) throw erreur(409, `Le live compte déjà ${MAX_INVITES_LIVE} invités.`);
+  l.guests.set(mid, p);
+  // L'invité envoie maintenant son flux à tout le monde ; chacun l'affiche à côté de l'animateur.
+  publish({ type: 'live:guest', to: membresLive(l), data: { liveId: l.id, member: p, guests: [...l.guests.values()], members: membresLive(l) } });
+  return { ok: true, requests: [...l.requests.values()], guests: [...l.guests.values()] };
+}));
+
+/** L'invité quitte la scène (ou l'animateur le retire) : il redevient spectateur. */
+router.post('/lives/:id/guests/:mid/leave', h(async (req) => {
+  const l = liveDe(req.params.id);
+  const keys = await resolveCallerIds(req);
+  const mid = String(req.params.mid);
+  if (!keys.has(l.host.id) && !keys.has(mid)) throw erreur(403, 'Action réservée à l’animateur ou à l’invité.');
+  if (l.guests.delete(mid)) publish({ type: 'live:guest-left', to: membresLive(l), data: { liveId: l.id, memberId: mid, guests: [...l.guests.values()] } });
+  return { ok: true, guests: [...l.guests.values()] };
 }));
 
 export default router;

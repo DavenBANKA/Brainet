@@ -83,7 +83,7 @@ class PanneauLecture extends StatelessWidget {
       return Container(
         alignment: Alignment.topCenter,
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-        decoration: BoxDecoration(color: c.surface, border: Border.all(color: c.bordure)),
+        decoration: BoxDecoration(color: c.surface, border: Border.all(color: c.bordure), borderRadius: const BorderRadius.vertical(top: Radius.circular(20))),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           for (final (i, w) in items.indexed) ...[if (i > 0) const SizedBox(height: 12), w],
         ]),
@@ -167,7 +167,13 @@ class LectureCombineScreen extends StatelessWidget {
     this.onPrecedente,
     this.onSuivante,
     this.onSommaire,
+    this.actionsGlobales = false,
+    this.defilement = 0,
   });
+  /// Défilement initial du contenu (captures).
+  final double defilement;
+  /// Ligne « Commenter · Partager · Enregistrer » sous la navigation (fin de lecture).
+  final bool actionsGlobales;
   final VoidCallback? onRetour, onOptions, onPrecedente, onSuivante, onSommaire;
   /// Fond d'un panneau ouvert sur la couverture : seul le titre, atténué (opacité 0,25).
   final String? arrierePlan;
@@ -225,7 +231,7 @@ class LectureCombineScreen extends StatelessWidget {
           ? Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               _tap(onPrecedente, 'Précédent', Opacity(opacity: partie <= 1 ? 0.6 : 1, child: Text('Précédent', style: BrainetText.regular12.copyWith(color: partie <= 1 ? c.texteSecondaire : c.texte)))),
               _tap(onSommaire, 'Sommaire', Text('Sommaire', style: BrainetText.regular13.copyWith(color: c.texte))),
-              _tap(onSuivante, 'Suivant', Text('Suivant', style: BrainetText.regular12.copyWith(color: c.texte))),
+              _tap(onSuivante, 'Suivant', Opacity(opacity: partie >= total ? 0.6 : 1, child: Text('Suivant', style: BrainetText.regular12.copyWith(color: partie >= total ? c.texteSecondaire : c.texte)))),
             ])
           : Row(children: [
               _tap(onPrecedente, 'Partie précédente', BrainetIcon(BrainetIcons.chevronGauche, taille: 22, couleur: c.texte)),
@@ -247,7 +253,7 @@ class LectureCombineScreen extends StatelessWidget {
                       ),
                     )
                   : null) ??
-              ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 16), children: [
+              ListView(controller: defilement == 0 ? null : ScrollController(initialScrollOffset: defilement), padding: const EdgeInsets.fromLTRB(16, 16, 16, 16), children: [
                 for (final (i, b) in blocs.indexed) ...[if (i > 0) SizedBox(height: espacement), _bloc(context, b)],
               ]),
         ),
@@ -275,6 +281,18 @@ class LectureCombineScreen extends StatelessWidget {
                 segments,
                 const SizedBox(height: 8),
                 navigation,
+                if (actionsGlobales) ...[
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: 19,
+                    child: Row(children: [
+                      for (final (i, t) in ['Commenter', 'Partager', 'Enregistrer'].indexed) ...[
+                        if (i > 0) const SizedBox(width: 16),
+                        Expanded(child: Text(t, style: BrainetText.regular13h189.copyWith(color: c.texte))),
+                      ],
+                    ]),
+                  ),
+                ],
               ],
             ]),
           ),

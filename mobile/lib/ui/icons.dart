@@ -151,6 +151,8 @@ abstract final class BrainetIcons {
     'm15 9-6 6',
     'M15 15h.01',
   ]);
+  /// lucide « list »
+  static const liste = BrainetIconData(['M3 12h.01', 'M3 18h.01', 'M3 6h.01', 'M8 12h13', 'M8 18h13', 'M8 6h13']);
   /// lucide « arrow-left »
   static const retour = BrainetIconData([
     'm12 19-7-7 7-7',

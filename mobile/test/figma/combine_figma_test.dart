@@ -13,6 +13,9 @@ import 'package:brainet_app/features/creation/partie_post.dart';
 import 'package:brainet_app/ui/icons.dart';
 import 'package:brainet_app/ui/tokens.dart';
 import 'package:brainet_app/features/creation/presentation.dart';
+import 'package:brainet_app/features/fil/commentaires.dart' show CommentaireVue, LigneCommentaire;
+import 'package:brainet_app/features/fil/partage.dart' show DestinataireVue, PanneauPartage;
+import 'package:brainet_app/ui/social_kit.dart' show AvatarBrainet;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -137,6 +140,188 @@ List<BlocLecture> _partie(String type, String numero, List<BlocLecture> corps, {
         BlocWidget(InteractionsCombine(jaime: jaime, commentaires: commentaires, republications: 0, enregistre: enregistre)),
       ],
     ];
+
+
+// --- 86 : Combinés « Posts uniquement », « Mémos uniquement », « Long Combiné » -----------------
+
+/// « Numéro et type » (36) : filet de continuité 1 + libellé 13 Semi Bold.
+Widget _numero36(String texte) => Builder(builder: (ctx) {
+      final k = BrainetColors.of(ctx);
+      return SizedBox(
+        height: 36,
+        child: Row(children: [
+          Container(width: 1, color: k.bordure),
+          const SizedBox(width: 8),
+          Text(texte, style: BrainetText.semi13h189.copyWith(color: k.texte)),
+        ]),
+      );
+    });
+
+/// « Aperçu Post » (fond, marge 16) : média 180 arrondi 8, légende 15/21,8, texte 13/18,9.
+Widget _apercuPost(ImageProvider image, String legende, String texte) => Builder(builder: (ctx) {
+      final k = BrainetColors.of(ctx);
+      return Container(
+        color: k.fond,
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          ClipRRect(borderRadius: BorderRadius.circular(8), child: Image(image: image, height: 180, fit: BoxFit.cover)),
+          const SizedBox(height: 12),
+          Text(legende, style: BrainetText.texte15h218.copyWith(color: k.texte)),
+          const SizedBox(height: 12),
+          Text(texte, style: BrainetText.regular13h189.copyWith(color: k.texte)),
+        ]),
+      );
+    });
+
+/// « Partie » : numéro, aperçu, lieu (espacement 8).
+BlocLecture _partieLue(String numero, Widget apercu) => BlocWidget(Builder(builder: (ctx) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _numero36(numero),
+          const SizedBox(height: 8),
+          apercu,
+          const SizedBox(height: 8),
+          Text('Porto, Portugal', style: BrainetText.regular13h189.copyWith(color: BrainetColors.of(ctx).texteSecondaire)),
+        ])));
+
+BlocLecture _formatCombine(int n) => BlocWidget(Builder(builder: (ctx) => SizedBox(
+          height: 24,
+          child: Row(children: [
+            const SymboleCombine(),
+            const SizedBox(width: 8),
+            Text('Combiné · $n parties', style: BrainetText.regular13h189.copyWith(color: BrainetColors.of(ctx).texteSecondaire)),
+          ]),
+        )));
+
+List<BlocLecture> _couvertureCourte(bool c) => [
+      BlocWidget(Builder(builder: (ctx) => Container(
+            color: BrainetColors.of(ctx).fond,
+            padding: const EdgeInsets.all(16),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              ApercuPartie(_f('l_couv2', c), hauteur: 148),
+              const SizedBox(height: 12),
+              Text('Porto, au fil des ruelles', style: BrainetText.titre26.copyWith(color: BrainetColors.of(ctx).texte)),
+            ]),
+          ))),
+      const BlocTexte('Un carnet de promenade, entre photos et notes. Suivre la lumière, s’arrêter, puis repartir.'),
+      BlocWidget(auteurLecture(_f('l_avatar', c))),
+    ];
+
+const _memoTemps = 'Partir tôt, suivre les pavés et s’arrêter là où la lumière entre. Mon meilleur itinéraire : ne pas en avoir.';
+const _memoGarde = 'Je garde la lumière sur les murs, les conversations au détour d’une porte et les gestes d’Inès. Voyager, c’est aussi apprendre à faire une pause. @ines.cree #Porto';
+
+List<BlocLecture> _postsUniquement(bool c) => [
+      _formatCombine(3),
+      ..._couvertureCourte(c),
+      _partieLue('Partie 1 · Post', _apercuPost(_f('u_p1', c), 'Lumière des ruelles · Photo · Avec légende', 'Ce matin, j’ai suivi la lumière dans les ruelles de Porto. @ines.cree #Porto')),
+    ];
+
+List<BlocLecture> _memosUniquement(bool c) => [
+      _formatCombine(3),
+      ..._couvertureCourte(c),
+      _partieLue('Partie 1 · Mémo', const ApercuMemo(numero: 1, titre: 'Prendre le temps', texte: _memoTemps)),
+      _partieLue('Partie 2 · Mémo', const ApercuMemo(numero: 2, titre: 'Ce que je garde', texte: _memoGarde)),
+    ];
+
+List<BlocLecture> _longCombine(bool c) => [
+      _formatCombine(10),
+      BlocWidget(Builder(builder: (ctx) => Text('Porto, au fil des ruelles', style: BrainetText.titre22.copyWith(height: 31.9 / 22, color: BrainetColors.of(ctx).texte)))),
+      BlocWidget(auteurLecture(_f('l_avatar', c))),
+      BlocWidget(Builder(builder: (ctx) {
+        final k = BrainetColors.of(ctx);
+        return Container(
+          height: 58,
+          padding: const EdgeInsets.only(top: 12),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: k.bordure))),
+          alignment: Alignment.topLeft,
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: Text('Sommaire · 10 parties\nPosts et Mémos, dans l’ordre', style: BrainetText.semi15.copyWith(color: k.texte))),
+            const SizedBox(width: 12),
+            Padding(padding: const EdgeInsets.only(top: 6), child: BrainetIcon(BrainetIcons.liste, taille: 22, couleur: k.texte)),
+          ]),
+        );
+      })),
+      _partieLue('Partie 1 · Post', _apercuPost(_f('g_p1', c), 'Lumière des ruelles · Photo · Avec légende', 'Ce matin, j’ai suivi la lumière dans les ruelles de Porto. @ines.cree #Porto')),
+    ];
+
+
+/// 87 — Commentaires d'une partie : lien vers les commentaires du Combiné (56), panneau (poignée,
+/// titre 17 + compteur, filet, liste, rédaction fixe 72, zone sûre).
+Widget _commentairesPartie() => Builder(builder: (ctx) {
+      final k = BrainetColors.of(ctx);
+      const liste = [
+        CommentaireVue(id: '1', pseudo: 'claire.photo', initiales: 'CL', texte: 'Cette lumière est magnifique. Tu étais dans quel quartier ?', moment: '2 h', jaime: 8),
+        CommentaireVue(id: '2', pseudo: 'leo.vagabond', initiales: 'LV', texte: 'On dirait que la ville se réveille.', moment: '1 h', jaime: 3),
+        CommentaireVue(id: '3', pseudo: 'ines.cree', initiales: 'IC', texte: 'Ces façades, quelle inspiration pour l’atelier !', moment: '48 min', jaime: 5),
+        CommentaireVue(id: '4', pseudo: 'claire.photo', initiales: 'CL', texte: 'J’adore les petits détails sur les balcons.', moment: '32 min', jaime: 2),
+      ];
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Container(
+          height: 56,
+          color: k.surface,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          alignment: Alignment.centerLeft,
+          child: Text('Voir les commentaires du Combiné', style: BrainetText.regular13h189.copyWith(color: k.texte)),
+        ),
+        Expanded(
+          child: Container(
+            decoration: BoxDecoration(color: k.surface, border: Border.all(color: k.bordure)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              SizedBox(height: 24, child: Center(child: Container(width: 36, height: 4, decoration: BoxDecoration(color: k.texteSecondaire, borderRadius: BorderRadius.circular(2))))),
+              SizedBox(
+                height: 44,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(children: [
+                    Text('Commentaires de la partie 3', style: BrainetText.semi15.copyWith(fontSize: 17, height: 24.7 / 17, color: k.texte)),
+                    const SizedBox(width: 8),
+                    Text('4', style: BrainetText.regular13.copyWith(color: k.texteSecondaire)),
+                  ]),
+                ),
+              ),
+              Container(height: 1, color: k.bordure),
+              Expanded(
+                child: ClipRect(
+                  child: OverflowBox(
+                    alignment: Alignment.topCenter,
+                    maxHeight: double.infinity,
+                    child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final c in liste) LigneCommentaire(c)]),
+                  ),
+                ),
+              ),
+              Container(
+                height: 72,
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                decoration: BoxDecoration(color: k.surface, border: Border(top: BorderSide(color: k.bordure))),
+                child: Row(children: [
+                  AvatarBrainet(taille: 28, initiales: 'CM', styleInitiales: BrainetText.initiales10),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Container(
+                      height: 52,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      alignment: Alignment.centerLeft,
+                      decoration: BoxDecoration(color: k.surfaceTertiaire, border: Border.all(color: k.bordure), borderRadius: BorderRadius.circular(12)),
+                      child: Text('Ajouter un commentaire à cette partie…', maxLines: 1, overflow: TextOverflow.clip, softWrap: false, style: BrainetText.regular15.copyWith(color: k.texteSecondaire)),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Opacity(
+                    opacity: 0.32,
+                    child: Container(
+                      width: 96,
+                      height: 52,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: k.actionFond, borderRadius: BorderRadius.circular(12)),
+                      child: Text('Envoyer', style: BrainetText.semi15.copyWith(color: k.actionTexte)),
+                    ),
+                  ),
+                ]),
+              ),
+              const SizedBox(height: 34),
+            ]),
+          ),
+        ),
+      ]);
+    });
 
 const _porto76 = 'Ce matin, j’ai suivi la lumière dans les ruelles de Porto. @ines.cree #Porto';
 
@@ -340,15 +525,13 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
           );
         }),
       ),
-  ('258-46499', '258-46577'): (c) => LectureCombineScreen(
+  ('258-46499', '258-46577'): (c) => const LectureCombineScreen(
         arrierePlan: 'Porto, au fil des ruelles',
-        hautPanneau: 180,
-        panneau: const PanneauLecture(titre: 'Partager', fermer: false, actions: [
-          ActionLecture('Claire · @claire.photo', BrainetIcons.utilisateur),
-          ActionLecture('Léo · @leo.vagabond', BrainetIcons.utilisateur),
-          ActionLecture('Inès · @ines.cree', BrainetIcons.utilisateur),
-          ActionLecture('Copier le lien', BrainetIcons.lien),
-          ActionLecture('Partager via…', BrainetIcons.partage),
+        hautPanneau: 0,
+        panneau: PanneauPartage(opaciteVoile: 0, postId: 'porto', recents: [
+          DestinataireVue(id: 'claire', nom: 'Claire', pseudo: 'claire.photo', initiales: 'CL'),
+          DestinataireVue(id: 'leo', nom: 'Léo', pseudo: 'leo.vagabond', initiales: 'LV'),
+          DestinataireVue(id: 'ines', nom: 'Inès', pseudo: 'ines.cree', initiales: 'IC'),
         ]),
       ),
   ('258-46656', '258-46685'): (c) => LectureCombineScreen(
@@ -404,34 +587,45 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
         BlocMedia(_f('l_p4b', c), hauteur: 170, indication: '▶  00:24'),
         const BlocTexte('La Ribeira en mouvement, au bord du Douro. #Porto'),
       ]),
-  for (final (k, n) in [(('283-167119', '289-70546'), 3), (('283-167257', '289-70423'), 2), (('283-167554', '289-70048'), 10)])
-    k: (c) => LectureCombineScreen(partie: 1, total: n, navigationTexte: true, favori: false, blocs: [
-          BlocWidget(Builder(builder: (ctx) => SizedBox(
-                height: 24,
-                child: Row(children: [
-                  const SymboleCombine(),
-                  const SizedBox(width: 8),
-                  Text('Combiné · $n parties', style: BrainetText.regular13h189.copyWith(color: BrainetColors.of(ctx).texteSecondaire)),
-                ]),
-              ))),
-          BlocWidget(Builder(builder: (ctx) => Container(
-                color: BrainetColors.of(ctx).fond,
-                padding: const EdgeInsets.all(16),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  ApercuPartie(_f('l_couv2', c), hauteur: 148),
-                  const SizedBox(height: 12),
-                  Text('Porto, au fil des ruelles', style: BrainetText.titre26.copyWith(color: BrainetColors.of(ctx).texte)),
-                ]),
-              ))),
-          const BlocTexte('Un carnet de promenade, entre photos et notes. Suivre la lumière, s’arrêter, puis repartir.'),
-          BlocWidget(auteurLecture(_f('l_avatar', c))),
-        ]),
-  ('283-167388', '289-70261'): (c) => LectureCombineScreen(partie: 3, navigationTexte: true, favori: false, blocs: [
-        const BlocTexte('lumière entre. Mon meilleur itinéraire : ne pas en avoir.'),
-        const BlocTexte('Porto, Portugal', secondaire: true),
-        const BlocEtiquette('Partie 3 · Post'),
-        BlocMedia(_f('l_p3', c), hauteur: 180, indication: '00:24'),
-        const BlocTexte('Une pause à l’atelier avec @ines.cree. Des gestes précis, une lumière douce. #Porto'),
+  ('283-167119', '289-70546'): (c) => LectureCombineScreen(partie: 1, total: 3, navigationTexte: true, favori: false, blocs: _postsUniquement(c)),
+  ('283-167257', '289-70423'): (c) => LectureCombineScreen(partie: 1, total: 3, navigationTexte: true, favori: false, blocs: _memosUniquement(c)),
+  ('283-167554', '289-70048'): (c) => LectureCombineScreen(partie: 1, total: 10, navigationTexte: true, favori: false, blocs: _longCombine(c)),
+  ('283-167388', '289-70261'): (c) => LectureCombineScreen(partie: 3, navigationTexte: true, favori: false, defilement: 706, blocs: [
+        _formatCombine(6),
+        BlocWidget(Builder(builder: (ctx) => Text('Porto, au fil des ruelles', style: BrainetText.titre22.copyWith(height: 31.9 / 22, color: BrainetColors.of(ctx).texte)))),
+        BlocWidget(auteurLecture(_f('l_avatar', c))),
+        _partieLue('Partie 1 · Post', _apercuPost(_f('g_p1', c), 'Lumière des ruelles · Photo · Avec légende', 'Ce matin, j’ai suivi la lumière dans les ruelles de Porto. @ines.cree #Porto')),
+        _partieLue('Partie 2 · Mémo', const ApercuMemo(numero: 2, titre: 'Prendre le temps', texte: _memoTemps)),
+        BlocWidget(Builder(builder: (ctx) {
+          final k = BrainetColors.of(ctx);
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            _numero36('Partie 3 · Post'),
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                ApercuPartie(_f('v_p3', c), hauteur: 182, indication: '00:24'),
+                Container(
+                  height: 48,
+                  color: BrainetColors.mediaNoir,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Row(children: [
+                    BrainetIcon(BrainetIcons.pause, taille: 22, couleur: k.texte),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text('00:08 / 00:24', style: BrainetText.regular13h189.copyWith(color: k.texte))),
+                    const SizedBox(width: 12),
+                    BrainetIcon(BrainetIcons.volume, taille: 22, couleur: k.texte),
+                  ]),
+                ),
+              ]),
+            ),
+            const SizedBox(height: 8),
+            Text('Une pause à l’atelier avec @ines.cree. Des gestes précis, une lumière douce. #Porto', style: BrainetText.texte15h218.copyWith(color: k.texte)),
+            const SizedBox(height: 8),
+            Text('Porto, Portugal', style: BrainetText.regular13h189.copyWith(color: k.texteSecondaire)),
+          ]);
+        })),
+        _partieLue('Partie 4 · Post', _apercuPost(_f('v_p4', c), 'Ribeira en mouvement · Vidéo · 00:18', 'Le long du Douro, la ville continue sa journée. #Porto #Ribeira')),
       ]),
   ('283-167772', '289-70020'): (c) => LectureCombineScreen(
         pied: false,
@@ -447,19 +641,30 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
               ),
             )),
       ),
-  ('283-167801', '289-69943'): (c) => LectureCombineScreen(partie: 6, navigationTexte: true, favori: false, blocs: [
-        const BlocTitre('Porto, au fil des ruelles'),
+  ('283-167801', '289-69943'): (c) => LectureCombineScreen(partie: 6, navigationTexte: true, favori: false, actionsGlobales: true, blocs: [
+        _formatCombine(6),
+        BlocWidget(Builder(builder: (ctx) => Text('Porto, au fil des ruelles', style: BrainetText.titre22.copyWith(height: 31.9 / 22, color: BrainetColors.of(ctx).texte)))),
         const BlocWidget(AvisPartie('Vous avez lu les 6 parties du Combiné.', icone: BrainetIcons.coche)),
         BlocWidget(auteurLecture(_f('l_avatar', c))),
         const BlocWidget(BoutonCombine('Suivre Claire Martin', principal: true)),
         const BlocWidget(BoutonCombine('Voir le profil')),
-        const BlocEtiquette('D’autres Combinés à découvrir'),
-        BlocMedia(_f('l_couv2', c), hauteur: 100),
+        BlocWidget(Builder(builder: (ctx) => Text('D’autres Combinés à découvrir', style: BrainetText.semi15.copyWith(height: 21.8 / 15, color: BrainetColors.of(ctx).texte)))),
+        for (final (titre, sous) in [('Au rythme de l’atelier', 'Inès · 4 parties'), ('Promenades au bord du Douro', 'Claire Martin · 3 parties')])
+          BlocWidget(Builder(builder: (ctx) {
+            final k = BrainetColors.of(ctx);
+            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              ClipRRect(borderRadius: BorderRadius.circular(8), child: Image(image: _f('fin_sugg', c), height: 96, fit: BoxFit.cover)),
+              const SizedBox(height: 8),
+              Text(titre, style: BrainetText.semi15.copyWith(height: 21.8 / 15, color: k.texte)),
+              const SizedBox(height: 8),
+              Text(sous, style: BrainetText.regular13h189.copyWith(color: k.texteSecondaire)),
+            ]);
+          })),
       ]),
   ('283-167883', '289-69753'): (c) => LectureCombineScreen(
         navigationTexte: true,
         favori: false,
-        blocs: _couverture(c),
+        blocs: [_formatCombine(6), ..._couvertureCourte(c), _partieLue('Partie 1 · Post', _apercuPost(_f('u_p1', c), 'Lumière des ruelles · Photo · Avec légende', 'Ce matin, j’ai suivi la lumière dans les ruelles de Porto. @ines.cree #Porto'))],
         hautPanneau: 393,
         panneau: const PanneauLecture(titre: 'Combiné enregistré', simple: true, contenu: [
           OptionPartie('Retirer des favoris', icone: BrainetIcons.favori),
@@ -497,12 +702,9 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
       ])),
   ('283-168336', '289-69330'): (c) => LectureCombineScreen(
         titre: 'Partie 3 sur 6', gauche: 'Retour Combiné', favori: false, voirCombine: true, navigationTexte: true, partie: 3,
-        blocs: _partie('Post', 'Partie 3 · Post', [BlocMedia(_f('p_video', c), hauteur: 210, indication: '00:24')]),
-        panneau: const PanneauLecture(titre: 'Commentaires de la partie 3', sousTitre: '4', fermer: false, actions: [
-          ActionLecture('@claire.photo — Cette lumière est magnifique.', BrainetIcons.coeur, aDroite: true),
-          ActionLecture('@leo.vagabond — On dirait que la ville se réveille.', BrainetIcons.coeur, aDroite: true),
-          ActionLecture('@ines.cree — Ces façades, quelle inspiration pour l’atelier !', BrainetIcons.coeur, aDroite: true),
-        ]),
+        blocs: _partie('Post', 'Partie 3 · Post', [BlocMedia(_f('p_video', c), hauteur: 180, indication: '00:24')]),
+        hautPanneau: 264,
+        panneau: _commentairesPartie(),
       ),
   ('283-168498', '289-69207'): (c) => LectureCombineScreen(
         titre: 'Partie 3 sur 6', gauche: 'Retour Combiné', favori: false, voirCombine: true, navigationTexte: true, partie: 3,
@@ -543,7 +745,7 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
       blocs: _partie('Post', 'Partie 6 · Post', [BlocMedia(_f('p_derniere', c), hauteur: 210, indication: '1 / 3'), const BlocTexte('Une dernière promenade : la ruelle, la façade et l’atelier. Merci @ines.cree. #Porto')])),
   ('283-168989', '289-68806'): (c) => LectureCombineScreen(
         titre: 'Partie 1 sur 6', gauche: 'Retour Combiné', favori: false, voirCombine: true, navigationTexte: true, partie: 1,
-        blocs: _partie('Post', 'Partie 1 · Post', [BlocMedia(_f('p_porto', c), hauteur: 210), const BlocTexte(_porto76)]),
+        blocs: _partie('Post', 'Partie 1 · Post', [BlocMedia(_f('p_porto', c), hauteur: 180), const BlocTexte(_porto76)]),
         hautPanneau: 613,
         panneau: const PanneauLecture(titre: 'Enregistrer dans les favoris', simple: true, contenu: [
           OptionPartie('Enregistrer cette partie', precision: 'Partie 1 · Post', icone: BrainetIcons.favori),

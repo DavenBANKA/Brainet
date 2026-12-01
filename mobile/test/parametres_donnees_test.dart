@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:brainet_app/core/api.dart';
 import 'package:brainet_app/core/session.dart';
+import 'package:brainet_app/features/parametres/badge_en_direct.dart';
 import 'package:brainet_app/features/parametres/parametres_donnees.dart';
 import 'package:brainet_app/ui/theme.dart';
 import 'package:flutter/material.dart';
@@ -339,7 +340,7 @@ void main() {
       }),
     ));
     await tester.pumpAndSettle();
-    expect(find.text('Le badge Brainet sera bientôt disponible.'), findsOneWidget);
+    expect(find.textContaining('Le badge Brainet sera bientôt disponible.'), findsOneWidget);
     await tester.tap(find.text('Me prévenir à l’ouverture'));
     await tester.pumpAndSettle();
     expect(inscrit, isTrue);
@@ -365,6 +366,7 @@ void main() {
             ],
           });
         }
+        if (r.url.path.endsWith('/rewards')) return _r([]);
         if (r.url.path.endsWith('/checkout')) {
           commande = jsonDecode(r.body);
           return _r({'checkoutUrl': null}, 201);
@@ -373,11 +375,17 @@ void main() {
       }),
     ));
     await tester.pumpAndSettle();
-    expect(find.text('○ Annuel · 25 000 FCFA par an'), findsOneWidget);
-    await tester.tap(find.text('○ Annuel · 25 000 FCFA par an'));
+    await tester.tap(find.text('Voir les offres'));
+    await tester.pumpAndSettle();
+    expect(find.text('Annuelle'), findsOneWidget);
+    await tester.tap(find.text('Annuelle'));
     await tester.pump();
     await tester.tap(find.text('Continuer'));
     await tester.pumpAndSettle();
+    expect(find.text('Aucune remise disponible'), findsOneWidget);
+    await tester.tap(find.textContaining('Payer'));
+    await tester.pumpAndSettle();
     expect(commande, {'offerCode': 'annual'});
+    expect(find.text('Le paiement n’a pas pu être lancé.'), findsOneWidget);
   });
 }

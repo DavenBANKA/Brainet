@@ -454,8 +454,8 @@ class _ConversationEnDirectState extends State<ConversationEnDirect> {
     }
   }
 
-  Future<void> _piece() async {
-    final choix = await _panneau<String>(
+  Future<void> _piece([String? direct]) async {
+    final choix = direct ?? await _panneau<String>(
       context,
       (c) => PanneauLignes(titre: 'Ajouter', lignes: [
         LigneAction('Photo de la galerie', YannIcons.image, onTap: () => Navigator.pop(c, 'galerie')),
@@ -543,6 +543,8 @@ class _ConversationEnDirectState extends State<ConversationEnDirect> {
         _envoyer();
       case 'piece':
         _piece();
+      case 'camera':
+        _piece('camera');
       case 'vocal':
         _vocal();
       case 'menu':

@@ -3,7 +3,7 @@ import '../core/api.dart';
 import '../core/session.dart';
 import '../ui/social_kit.dart';
 import 'auth/auth_common.dart' show ouvrirDocument;
-import 'creation/creation_screen.dart';
+import 'creation/creer.dart';
 import 'explorer/explorer_screen.dart';
 import 'fil/fil_screen.dart';
 import 'fil/commentaires.dart';
@@ -70,7 +70,7 @@ class _HomeScreenState extends State<HomeScreen> {
         child: switch (tab) {
           0 => FilScreen(
               navigation: NavigationFil(
-                creer: (_) => _ouvrir(const Scaffold(body: CreationScreen()), rafraichir: true),
+                creer: (f) => _ouvrir(CreerScreen(format: f), rafraichir: true),
                 notifications: () => _ouvrir(const NotificationsScreen()),
                 parametres: () => _ouvrir(ParcoursParametres(onVoirProfil: _voirProfil)),
                 favoris: () => _ouvrir(const Scaffold(body: FavorisEnDirect())),
@@ -92,7 +92,7 @@ class _HomeScreenState extends State<HomeScreen> {
           2 => const ReelsEnDirect(),
           3 => const MessagesEnDirect(),
           _ => ProfilScreen(
-              onCreer: () => _ouvrir(const Scaffold(body: CreationScreen()), rafraichir: true),
+              onCreer: () => _ouvrir(const CreerScreen(), rafraichir: true),
               onNotifications: () => _ouvrir(const ActiviteScreen()),
               onParametres: () => _ouvrir(Scaffold(body: ApercuParametresEnDirect(onVoirProfil: _voirProfil))),
             ),

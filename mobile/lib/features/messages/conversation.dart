@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../ui/icons.dart';
 import '../../ui/social_kit.dart';
 import '../../ui/tokens.dart';
+import 'composeur.dart';
 import 'messages_screen.dart';
 import 'nouveau_message.dart';
 import 'vocal.dart';
@@ -317,6 +318,23 @@ class ConversationScreen extends StatelessWidget {
           decoration: BoxDecoration(color: c.fond, border: Border(top: BorderSide(color: c.bordure))),
           padding: EdgeInsets.fromLTRB(12, 12, 12, 12 + (clavier == null ? bas : 0)),
           child: const EncadreInfo('Vous ne pouvez plus envoyer de messages dans cette conversation.'),
+        ),
+      // Conversation réelle : barre façon WhatsApp avec clavier d'émojis.
+      _ when controleur != null => ColoredBox(
+          color: c.fond,
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (composeur == Composeur.reponse && reponseA != null)
+              Container(
+                margin: const EdgeInsets.fromLTRB(8, 6, 8, 0),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(12), border: Border(left: BorderSide(color: c.texte, width: 3))),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Répondre à ${reponseA!.$1}', style: YannText.apercu12.copyWith(fontWeight: FontWeight.w600, fontVariations: const [FontVariation('wght', 600)], color: c.texte)),
+                  Text(reponseA!.$2, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.apercu12.copyWith(color: c.texteSecondaire)),
+                ]),
+              ),
+            ComposeurMessage(controleur: controleur!, enregistrement: enregistrement, bas: clavier == null ? bas : 0, onAction: (a) => onAction?.call(a)),
+          ]),
         ),
       _ => Container(
           decoration: BoxDecoration(color: c.fond, border: Border(top: BorderSide(color: c.bordure))),

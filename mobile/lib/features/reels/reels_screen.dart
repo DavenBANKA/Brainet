@@ -268,7 +268,7 @@ class LecteurReel extends StatelessWidget {
                       Expanded(child: Text(r.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.nom14.copyWith(fontWeight: FontWeight.w600, fontVariations: const [FontVariation('wght', 600)], color: c.texte))),
                       if (r.officiel) ...[
                         const SizedBox(width: 6),
-                        Semantics(label: 'Compte officiel', child: const SizedBox.square(dimension: 18, child: Center(child: Pictogramme(picBadgeOfficiel, taille: Size(14, 14))))),
+                        Semantics(label: 'Compte officiel', child: const SizedBox.square(dimension: 18, child: Center(child: Pictogramme(picBadgeOfficiel, taille: Size(17, 17))))),
                       ],
                     ]),
                     const SizedBox(height: 4),

@@ -438,7 +438,7 @@ class FilScreenState extends State<FilScreen> {
             children: [
               SizedBox(height: MediaQuery.paddingOf(context).top),
               EnTeteFil(
-                onCreer: () => setState(() => superposition = superposition == SuperpositionFil.creation ? SuperpositionFil.aucune : SuperpositionFil.creation),
+                onCreer: () => _creer('publication'),
                 onYann: () => setState(() => superposition = superposition == SuperpositionFil.menuYann ? SuperpositionFil.aucune : SuperpositionFil.menuYann),
                 onNotifications: nav.notifications,
                 onParametres: nav.parametres,
@@ -724,6 +724,7 @@ PublicationVue? publicationDepuisApi(Map<String, dynamic> p, String Function(Str
     republie: p['is_reposted'] == true,
     enregistre: p['is_bookmarked'] == true || p['is_favorited'] == true,
     source: p,
+    videoUrl: estVideo && urls.isNotEmpty ? absolue(urls.first) : null,
   );
 }
 

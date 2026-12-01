@@ -29,8 +29,11 @@ class MomentScreen extends StatefulWidget {
     this.audience = 'Tous les abonnés autorisés',
     this.clavier,
     this.onPartager,
+    this.media,
   });
   final FormatMoment format;
+  /// Média déjà choisi (page Créer).
+  final MediaGalerie? media;
   /// Média plein écran (photo ou image de la vidéo).
   final ImageProvider? fond;
   final CalqueMoment calque;
@@ -51,7 +54,7 @@ class _MomentScreenState extends State<MomentScreen> {
   final focus = FocusNode();
   bool lecture = false, son = true;
   late ImageProvider? fond = widget.fond;
-  MediaGalerie? media;
+  late MediaGalerie? media = widget.media;
 
   /// Photo ou vidéo : choix dans la galerie de l'appareil.
   Future<void> _choisirMedia(FormatMoment f) async {

@@ -167,6 +167,9 @@ class LectureCombineScreen extends StatelessWidget {
     this.onPrecedente,
     this.onSuivante,
     this.onSommaire,
+    this.pages,
+    this.controleurPages,
+    this.onPage,
   });
   final VoidCallback? onRetour, onOptions, onPrecedente, onSuivante, onSommaire;
   /// Fond d'un panneau ouvert sur la couverture : seul le titre, atténué (opacité 0,25).
@@ -191,6 +194,10 @@ class LectureCombineScreen extends StatelessWidget {
   final Widget? panneau, dialogue;
   /// Contenu centré à la place des blocs (erreur, indisponible).
   final Widget? centre;
+  /// Lecture réelle : toutes les parties, feuilletées d'un glissement horizontal.
+  final List<List<BlocLecture>>? pages;
+  final PageController? controleurPages;
+  final ValueChanged<int>? onPage;
   final bool pied;
   final double espacement;
 
@@ -247,9 +254,18 @@ class LectureCombineScreen extends StatelessWidget {
                       ),
                     )
                   : null) ??
-              ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 16), children: [
-                for (final (i, b) in blocs.indexed) ...[if (i > 0) SizedBox(height: espacement), _bloc(context, b)],
-              ]),
+              (pages != null
+                  ? PageView.builder(
+                      controller: controleurPages,
+                      onPageChanged: onPage,
+                      itemCount: pages!.length,
+                      itemBuilder: (context, k) => ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 16), children: [
+                        for (final (i, b) in pages![k].indexed) ...[if (i > 0) SizedBox(height: espacement), _bloc(context, b)],
+                      ]),
+                    )
+                  : ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 16), children: [
+                      for (final (i, b) in blocs.indexed) ...[if (i > 0) SizedBox(height: espacement), _bloc(context, b)],
+                    ])),
         ),
         if (pied)
           Container(

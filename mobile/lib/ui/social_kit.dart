@@ -7,6 +7,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'icons.dart';
+import 'lecteur_fil.dart';
+export 'lecteur_fil.dart' show VideoFil;
 import 'pictos.dart';
 import 'tokens.dart';
 
@@ -104,11 +106,15 @@ class EnTeteFil extends StatelessWidget {
           Positioned(
             right: 0,
             top: 6,
-            child: Row(children: [
-              Touche(libelle: 'Notifications', onTap: onNotifications, child: const Pictogramme(picCloche)),
-              Touche(libelle: 'Paramètres', onTap: onParametres, child: const Pictogramme(picReglages)),
-              Touche(libelle: 'Informations', onTap: onInformations, child: const Pictogramme(picInfo)),
-            ]),
+            // Icônes un peu plus petites et serrées vers le bord : plus d'air autour du logo.
+            child: Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: Row(children: [
+                Touche(libelle: 'Notifications', onTap: onNotifications, taille: 36, child: const Pictogramme(picCloche, taille: Size(19, 19))),
+                Touche(libelle: 'Paramètres', onTap: onParametres, taille: 36, child: const Pictogramme(picReglages, taille: Size(19, 19))),
+                Touche(libelle: 'Informations', onTap: onInformations, taille: 36, child: const Pictogramme(picInfo, taille: Size(19, 19))),
+              ]),
+            ),
           ),
         ],
       ),
@@ -242,10 +248,13 @@ class PublicationVue {
     this.traduisible = true,
     this.source,
     this.introGras = false,
+    this.videoUrl,
   });
 
   /// Communautés : texte introductif en Semi Bold, jusqu'à 3 lignes.
   final bool introGras;
+  /// Adresse de la vidéo (lecture automatique, sans son, dans le fil).
+  final String? videoUrl;
   final String id, nom, pseudo, date, initiales, texte, dateLongue;
   final FormatPublication format;
   final bool officiel;
@@ -296,6 +305,7 @@ class PublicationVue {
         traduisible: traduisible,
         source: source,
         introGras: introGras,
+        videoUrl: videoUrl,
       );
 }
 
@@ -361,7 +371,7 @@ class AuteurPublication extends StatelessWidget {
                           const SizedBox(width: 6),
                           Semantics(
                             label: 'Compte officiel',
-                            child: const SizedBox.square(dimension: 18, child: Center(child: Pictogramme(picBadgeOfficiel, taille: Size(14, 14)))),
+                            child: const SizedBox.square(dimension: 18, child: Center(child: Pictogramme(picBadgeOfficiel, taille: Size(17, 17)))),
                           ),
                         ],
                       ]),
@@ -515,33 +525,104 @@ class ActionsSociales extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = YannColors.of(context);
-    final compteur = YannText.medium13.copyWith(color: c.texte);
-    Widget action(String libelle, YannPictogramme pic, int? n, VoidCallback? onTap) => Semantics(
-          button: true,
-          label: n == null ? libelle : '$libelle, $n',
-          excludeSemantics: true,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onTap,
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              SizedBox.square(dimension: 44, child: Center(child: Pictogramme(pic))),
-              if (n != null) ...[const SizedBox(width: 4), Text(formatCompteur(n), style: compteur)],
-            ]),
-          ),
-        );
+    final compteur = YannText.semi13.copyWith(color: c.texte, letterSpacing: -.1);
+    Widget action(String libelle, YannPictogramme pic, int? n, VoidCallback? onTap, {bool actif = false, bool coeur = false}) =>
+        _ActionSociale(libelle: libelle, pic: pic, n: n, onTap: onTap, actif: actif, coeur: coeur, compteur: compteur);
     return SizedBox(
       height: 44,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Row(children: [
           ..._gap(8, [
-            action(p.aime ? 'Je n’aime plus' : 'J’aime', p.aime ? picJaimeActif : picJaime, p.jaime, onJaime),
+            action(p.aime ? 'Je n’aime plus' : 'J’aime', p.aime ? picJaimeActif : picJaime, p.jaime, onJaime, actif: p.aime, coeur: true),
             action('Commenter', picCommenter, p.commentaires, onCommenter),
-            action(p.republie ? 'Annuler la republication' : 'Republier', p.republie ? picRepublierActif : picRepublier, p.republications, onRepublier),
+            action(p.republie ? 'Annuler la republication' : 'Republier', p.republie ? picRepublierActif : picRepublier, p.republications, onRepublier, actif: p.republie),
             action('Partager', picPartager, null, onPartager),
           ]),
           const Spacer(),
-          action(p.enregistre ? 'Retirer des favoris' : 'Enregistrer', p.enregistre ? picFavoriActif : picFavori, null, onEnregistrer),
+          action(p.enregistre ? 'Retirer des favoris' : 'Enregistrer', p.enregistre ? picFavoriActif : picFavori, null, onEnregistrer, actif: p.enregistre),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Bouton d'action : mêmes pictogrammes, tracés un peu plus grands et nets,
+/// rebond à l'appui, « pop » du cœur quand on aime, compteur qui glisse.
+class _ActionSociale extends StatefulWidget {
+  const _ActionSociale({required this.libelle, required this.pic, required this.n, required this.onTap, required this.actif, required this.coeur, required this.compteur});
+  final String libelle;
+  final YannPictogramme pic;
+  final int? n;
+  final VoidCallback? onTap;
+  final bool actif, coeur;
+  final TextStyle compteur;
+  @override
+  State<_ActionSociale> createState() => _ActionSocialeState();
+}
+
+class _ActionSocialeState extends State<_ActionSociale> with SingleTickerProviderStateMixin {
+  late final AnimationController _a = AnimationController(vsync: this, duration: const Duration(milliseconds: 420));
+  late final Animation<double> _echelle = TweenSequence<double>([
+    TweenSequenceItem(tween: Tween(begin: 1, end: .78).chain(CurveTween(curve: Curves.easeOut)), weight: 25),
+    TweenSequenceItem(tween: Tween(begin: .78, end: 1.22).chain(CurveTween(curve: Curves.easeOut)), weight: 35),
+    TweenSequenceItem(tween: Tween(begin: 1.22, end: 1).chain(CurveTween(curve: Curves.elasticOut)), weight: 40),
+  ]).animate(_a);
+
+  @override
+  void didUpdateWidget(_ActionSociale old) {
+    super.didUpdateWidget(old);
+    if (!old.actif && widget.actif) _a.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final n = widget.n;
+    return Semantics(
+      button: true,
+      label: n == null ? widget.libelle : '${widget.libelle}, $n',
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (_) => _a.animateTo(.25, duration: const Duration(milliseconds: 90)),
+        onTapCancel: () => _a.reverse(),
+        onTap: () {
+          if (!(widget.coeur && !widget.actif)) _a.forward(from: .25);
+          widget.onTap?.call();
+        },
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          SizedBox.square(
+            dimension: 44,
+            child: Center(
+              child: ScaleTransition(
+                scale: _echelle,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 160),
+                  transitionBuilder: (enfant, a) => ScaleTransition(scale: a, child: enfant),
+                  child: Pictogramme(widget.pic, key: ValueKey(widget.pic), taille: const Size(24, 24)),
+                ),
+              ),
+            ),
+          ),
+          if (n != null)
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              transitionBuilder: (enfant, a) => FadeTransition(
+                opacity: a,
+                child: SlideTransition(position: Tween(begin: const Offset(0, .4), end: Offset.zero).animate(a), child: enfant),
+              ),
+              child: Padding(
+                key: ValueKey(n),
+                padding: const EdgeInsets.only(left: 2, right: 2),
+                child: Text(formatCompteur(n), style: widget.compteur),
+              ),
+            ),
         ]),
       ),
     );
@@ -684,13 +765,21 @@ class _MediaCarrouselState extends State<MediaCarrousel> {
 
 /// Vidéo paysage 16:9 (358 × 201,4, rayon 14) : couverture, commande centrale, son.
 class MediaVideo extends StatelessWidget {
-  const MediaVideo({super.key, this.couverture, this.etat = EtatVideo.lecture, this.sonActif = false, this.onTap, this.onSon});
+  const MediaVideo({super.key, this.couverture, this.etat = EtatVideo.lecture, this.sonActif = false, this.onTap, this.onSon, this.url, this.id});
+  /// Vidéo réelle : lue automatiquement sans son quand elle est visible (façon Instagram).
+  final String? url, id;
   final ImageProvider? couverture;
   final EtatVideo etat;
   final bool sonActif;
   final VoidCallback? onTap, onSon;
   @override
   Widget build(BuildContext context) {
+    if (url != null && etat == EtatVideo.lecture) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: ClipRRect(borderRadius: BorderRadius.circular(14), child: VideoFil(url: url!, id: id ?? url!, couverture: couverture, onOuvrir: onTap)),
+      );
+    }
     Widget rond(Widget enfant) => Container(
           width: 44,
           height: 44,
@@ -721,7 +810,7 @@ class MediaVideo extends StatelessWidget {
                 liveRegion: message != null,
                 label: message ?? 'Mettre en pause',
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  rond(Pictogramme(
+                  if (etat != EtatVideo.lecture) rond(Pictogramme(
                     switch (etat) {
                       EtatVideo.lecture => picPause,
                       EtatVideo.chargement => picChargementVideo,
@@ -866,7 +955,7 @@ class CartePublication extends StatelessWidget {
           FormatPublication.photo when p.media != null || p.mediaPleineLargeur =>
             MediaPublication(image: p.media, pleineLargeur: p.mediaPleineLargeur, onTap: onMedia),
           FormatPublication.carrousel => MediaCarrousel(images: p.medias.isEmpty && p.media != null ? [p.media!] : p.medias, onTap: onMedia),
-          FormatPublication.video => MediaVideo(couverture: p.media, etat: p.etatVideo, sonActif: p.sonActif, onTap: onMedia, onSon: onSon),
+          FormatPublication.video => MediaVideo(couverture: p.media, etat: p.etatVideo, sonActif: p.sonActif, onTap: onMedia, onSon: onSon, url: p.videoUrl, id: p.id),
           FormatPublication.combine => ApercuCombine(p: p, onOuvrir: onOuvrir),
           _ => const SizedBox.shrink(),
         },

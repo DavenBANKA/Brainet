@@ -605,13 +605,8 @@ class EnTeteProfil extends StatelessWidget {
                 const SizedBox(width: 8),
                 Semantics(
                   label: 'Badge Yann',
-                  child: Container(
-                    width: 22,
-                    height: 22,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(color: c.texte, shape: BoxShape.circle),
-                    child: ExcludeSemantics(child: Text('✓', style: YannText.regular15.copyWith(fontSize: 14, height: 16.9 / 14, color: c.fond))),
-                  ),
+                  // Même badge que sur le web (« badge-check » au trait).
+                  child: const ExcludeSemantics(child: Pictogramme(picBadgeOfficiel, taille: Size(19, 19))),
                 ),
               ]),
             ),
@@ -754,8 +749,9 @@ class OngletsProfil extends StatelessWidget {
       foregroundDecoration: BoxDecoration(border: Border(top: BorderSide(color: c.bordure), bottom: BorderSide(color: c.bordure))),
       child: Row(children: [
         for (final o in OngletProfil.values)
-          SizedBox(
-            width: encadre ? (o == actif ? 100.5 : 96.5) : 97.5,
+          // Largeurs proportionnelles (390 px dans le Figma) : jamais de débordement.
+          Expanded(
+            flex: encadre ? (o == actif ? 1005 : 965) : 1,
             child: Semantics(
               selected: o == actif,
               button: true,
@@ -784,6 +780,8 @@ class OngletsProfil extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       libelles[o.index],
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: ((encadre ? o == OngletProfil.publications : o == actif) ? YannText.legende10Actif : YannText.legende10)
                           .copyWith(color: o == actif ? c.texte : c.texteSecondaire),
                     ),

@@ -398,7 +398,7 @@ class LignePersonne extends StatelessWidget {
                       Flexible(child: Text(p.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.semi14.copyWith(height: 20 / 14, color: c.texte))),
                       if (p.officiel) ...[
                         const SizedBox(width: 6),
-                        const SizedBox.square(dimension: 18, child: Center(child: Pictogramme(picBadgeOfficiel, taille: Size(14, 14)))),
+                        const SizedBox.square(dimension: 18, child: Center(child: Pictogramme(picBadgeOfficiel, taille: Size(17, 17)))),
                       ],
                     ]),
                   ),

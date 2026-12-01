@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import '../../core/api.dart';
 import '../../core/session.dart';
 import '../../ui/icons.dart';
-import '../creation/creation_screen.dart';
+import '../creation/creer.dart';
 import '../fil/commentaires.dart';
 import '../fil/fil_screen.dart' show publicationDepuisApi;
 import '../fil/partage.dart';
@@ -264,7 +264,7 @@ class _ReelsEnDirectState extends State<ReelsEnDirect> {
   }
 
   Future<void> _camera() async {
-    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: CreationScreen())));
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CreerScreen(format: 'reel')));
     if (mounted) _charger();
   }
 }

@@ -15,6 +15,9 @@ import '../../ui/social_kit.dart';
 import '../../ui/tokens.dart';
 import '../messages/messages_en_direct.dart' show CommunauteEnDirect, CommunautesEnDirect;
 import '../profil/profil_screen.dart' show ProfilScreen;
+import '../appels/lives.dart' show LiveSpectateur;
+import 'detail.dart' show partiesDepuisApi;
+import 'lecture_combine.dart';
 import 'moments_visionneuse.dart';
 import 'suggestions.dart';
 import 'visionneuse.dart';
@@ -206,6 +209,13 @@ class FilScreenState extends State<FilScreen> {
         onVoirTout: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => Scaffold(body: ToutesLesSuggestions(reco: r, onProfil: _ouvrirProfil)))),
       );
     }
+    if (apres == 4 && r.lives.isNotEmpty) {
+      return CarrouselLives(
+        lives: r.lives,
+        session: _s,
+        onOuvrir: (id) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LiveSpectateur(liveId: id))),
+      );
+    }
     if (apres == 7 && r.communautes.isNotEmpty) {
       return CarrouselCommunautes(
         communautes: r.communautes,
@@ -222,6 +232,16 @@ class FilScreenState extends State<FilScreen> {
   }
 
   Session get _s => SessionScope.of(context);
+
+  /// Combiné : un appui ouvre directement la lecture, partie par partie (glissement).
+  void _lireCombine(PublicationVue p) {
+    final parties = partiesDepuisApi(p.source, _s.api.mediaUrl);
+    if (parties.isEmpty) {
+      nav.publication?.call(p);
+      return;
+    }
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => Scaffold(body: LectureCombineEnDirect(parties: parties, titre: p.titre.isEmpty ? 'Combiné' : p.titre))));
+  }
 
   Future<void> charger() async {
     setState(() => etat = EtatFil.chargement);
@@ -414,7 +434,9 @@ class FilScreenState extends State<FilScreen> {
               onOptions: () => ouvrirOptions(i),
               onSon: () => _maj(i, publications[i].copie(sonActif: !publications[i].sonActif)),
               onAuteur: () => nav.profil?.call(publications[i]),
-              onOuvrir: () => nav.publication?.call(publications[i]),
+              onOuvrir: () => publications[i].format == FormatPublication.combine && publications[i].source != null
+                  ? _lireCombine(publications[i])
+                  : nav.publication?.call(publications[i]),
               onMedia: () => ouvrirMedia(i),
               onJaime: () => jaime(i),
               onCommenter: () => nav.commentaires?.call(publications[i]),

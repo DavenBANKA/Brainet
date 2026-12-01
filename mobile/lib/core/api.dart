@@ -117,6 +117,7 @@ class YannApi {
     String type = 'post',
     String? mime,
     Map<String, String> fields = const {},
+    void Function(double)? progression,
   }) async {
     if (refreshToken != null) token = await refreshToken!();
     final route = type == 'avatar'
@@ -124,7 +125,7 @@ class YannApi {
         : type == 'audio'
         ? 'audio'
         : 'media';
-    final req = http.MultipartRequest('POST', uri('/api/upload/$route'));
+    final req = _EnvoiSuivi('POST', uri('/api/upload/$route'), progression);
     if (token != null) req.headers['Authorization'] = 'Bearer $token';
     req.fields.addAll(fields);
     final extension = filename.split('.').last.toLowerCase();
@@ -182,3 +183,23 @@ List<Map<String, dynamic>> rows(dynamic data, [String? key]) {
 String displayName(Map<String, dynamic> data) =>
     '${data['name'] ?? data['displayName'] ?? [data['first_name'] ?? data['firstName'], data['last_name'] ?? data['lastName']].where((v) => v != null && '$v'.isNotEmpty).join(' ')}'
         .trim();
+
+/// Envoi multipart qui signale sa progression (0 → 1) octet par octet.
+class _EnvoiSuivi extends http.MultipartRequest {
+  _EnvoiSuivi(super.method, super.url, this.progression);
+  final void Function(double)? progression;
+
+  @override
+  http.ByteStream finalize() {
+    final flux = super.finalize();
+    final p = progression;
+    if (p == null) return flux;
+    final total = contentLength;
+    var envoye = 0;
+    return http.ByteStream(flux.transform(StreamTransformer<List<int>, List<int>>.fromHandlers(handleData: (d, sink) {
+      envoye += d.length;
+      if (total > 0) p((envoye / total).clamp(0, 1).toDouble());
+      sink.add(d);
+    })));
+  }
+}

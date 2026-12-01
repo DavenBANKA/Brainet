@@ -92,7 +92,7 @@ class ChampPartie extends StatelessWidget {
           onChanged: onChanged,
           style: style,
           cursorColor: c.texte,
-          decoration: InputDecoration.collapsed(hintText: indication, hintStyle: style),
+          decoration: InputDecoration(isCollapsed: true, contentPadding: EdgeInsets.zero, filled: false, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, disabledBorder: InputBorder.none, hintText: indication, hintStyle: style),
         ),
       ),
     ]);

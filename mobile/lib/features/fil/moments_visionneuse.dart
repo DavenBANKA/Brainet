@@ -322,7 +322,7 @@ class _VisionneuseMomentsState extends State<VisionneuseMoments> with SingleTick
                           textInputAction: TextInputAction.send,
                           style: YannText.regular15.copyWith(color: blanc),
                           cursorColor: blanc,
-                          decoration: InputDecoration.collapsed(
+                          decoration: InputDecoration(isCollapsed: true, contentPadding: EdgeInsets.zero, filled: false, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, disabledBorder: InputBorder.none, 
                             hintText: 'Répondre à ${_histoire.nom}…',
                             hintStyle: YannText.regular15.copyWith(color: blanc.withValues(alpha: .8)),
                           ),

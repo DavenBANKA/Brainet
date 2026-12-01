@@ -669,3 +669,19 @@
 .bn-wa-moment { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; padding: 6px; border-radius: 10px; background: rgba(127,127,127,.12); font-size: 12px; color: var(--texte-secondaire); max-width: 260px; }
 .bn-wa-moment img, .bn-wa-moment__ph { width: 44px; height: 64px; border-radius: 8px; object-fit: cover; flex: none; background: var(--contour-36); }
 .bn-wa-moment em { display: block; font-style: normal; color: var(--texte-principal); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 180px; }
+
+/* Apparition d'un nouveau message (WhatsApp) */
+.bn-wa-msg.is-new .bn-wa-bubble { animation: bn-wa-pop .26s cubic-bezier(.2,.8,.2,1); transform-origin: bottom left; }
+.bn-wa-msg.is-mine.is-new .bn-wa-bubble { transform-origin: bottom right; }
+@keyframes bn-wa-pop { from { opacity: 0; transform: translateY(14px) scale(.94); } to { opacity: 1; transform: none; } }
+.bn-wa-bubble.is-pending { opacity: .85; }
+.bn-wa-bubble__meta svg { vertical-align: -3px; margin-left: 3px; }
+.bn-wa-bubble__meta .is-read { color: #53bdeb; opacity: 1; }
+.bn-wa-bubble__meta .is-failed { color: #ff6b6b; opacity: 1; }
+/* Menu de l'appui long / clic droit sur un message */
+.bn-wa-menu-voile { position: fixed; inset: 0; z-index: 60; }
+.bn-wa-menu { position: fixed; min-width: 190px; padding: 6px; border-radius: 14px; background: var(--fond-surface, #1f1f1f); box-shadow: 0 10px 40px rgba(0,0,0,.35); border: 1px solid var(--etat-selection, rgba(255,255,255,.08)); animation: bn-wa-pop .16s ease-out; }
+.bn-wa-menu button { display: flex; width: 100%; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; font-size: 14px; cursor: pointer; text-align: left; }
+.bn-wa-menu button:hover, .bn-wa-menu button:focus-visible { background: rgba(127,127,127,.14); }
+.bn-wa-menu button.is-danger { color: #ff6b6b; }
+@media (prefers-reduced-motion: reduce) { .bn-wa-msg.is-new .bn-wa-bubble, .bn-wa-menu { animation: none; } }

@@ -445,7 +445,7 @@ class _ChampPrecisions extends StatelessWidget {
           maxLines: 1,
           style: YannText.texte14.copyWith(color: c.texte),
           cursorColor: c.texte,
-          decoration: InputDecoration.collapsed(hintText: 'Précisions facultatives', hintStyle: YannText.texte14.copyWith(color: c.texte)).copyWith(isDense: true, filled: false),
+          decoration: InputDecoration(isCollapsed: true, contentPadding: EdgeInsets.zero, filled: false, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, disabledBorder: InputBorder.none, hintText: 'Précisions facultatives', hintStyle: YannText.texte14.copyWith(color: c.texte)).copyWith(isDense: true, filled: false),
         ),
       ),
     );

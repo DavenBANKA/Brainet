@@ -339,7 +339,7 @@ class _Champ extends StatelessWidget {
           textInputAction: action,
           style: YannText.regular15.copyWith(color: c.texteSecondaire),
           cursorColor: c.texte,
-          decoration: InputDecoration.collapsed(hintText: indication, hintStyle: YannText.regular15.copyWith(color: c.texteSecondaire)).copyWith(isDense: true, filled: false),
+          decoration: InputDecoration(isCollapsed: true, contentPadding: EdgeInsets.zero, filled: false, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, disabledBorder: InputBorder.none, hintText: indication, hintStyle: YannText.regular15.copyWith(color: c.texteSecondaire)).copyWith(isDense: true, filled: false),
         ),
       ),
     );

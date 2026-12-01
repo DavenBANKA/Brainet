@@ -28,19 +28,40 @@ class MessageVue {
     this.initiales = '',
     this.reactions,
     this.source,
+    this.id,
+    this.statut = 0,
+    this.progression,
+    this.anime = false,
+    this.video,
   });
+
+  /// Identifiant API (appui long : partager, supprimer).
+  final String? id;
+
+  /// Accusé façon WhatsApp (messages envoyés) : 0 aucun, -1 envoi en cours, -2 échec,
+  /// 1 envoyé (✓), 2 distribué (✓✓ gris), 3 vu (✓✓ bleu).
+  final int statut;
+
+  /// Transfert en cours d'une pièce jointe (0 → 1).
+  final double? progression;
+
+  /// Nouveau message : apparition animée.
+  final bool anime;
+
+  /// Adresse d'une vidéo (bulle vidéo).
+  final String? video;
 
   /// Adresse du fichier audio d'un vocal (lecture réelle) ; null dans les captures.
   final String? source;
 
   /// Séparateur ou événement centré (11, secondaire).
   const MessageVue.date(String texte) : this._(TypeMessage.date, texte: texte);
-  const MessageVue.texte(String texte, {required String heure, bool moi = false, bool? droite, String? contexte, String? auteur})
-      : this._(TypeMessage.texte, texte: texte, heure: heure, moi: moi, droite: droite ?? moi, contexte: contexte, auteur: auteur);
-  const MessageVue.photo(ImageProvider image, {required String texte, required String heure, bool moi = false, double hauteur = 148})
-      : this._(TypeMessage.photo, image: image, texte: texte, heure: heure, moi: moi, hauteurImage: hauteur);
-  const MessageVue.vocal({required String heure, bool moi = true, String? auteur, String vitesse = '1×', String ecoute = 'Non écouté', String? source})
-      : this._(TypeMessage.vocal, heure: heure, moi: moi, droite: moi, auteur: auteur, vitesse: vitesse, ecoute: ecoute, source: source);
+  const MessageVue.texte(String texte, {required String heure, bool moi = false, bool? droite, String? contexte, String? auteur, String? id, int statut = 0, bool anime = false})
+      : this._(TypeMessage.texte, texte: texte, heure: heure, moi: moi, droite: droite ?? moi, contexte: contexte, auteur: auteur, id: id, statut: statut, anime: anime);
+  const MessageVue.photo(ImageProvider image, {required String texte, required String heure, bool moi = false, double hauteur = 148, String? id, int statut = 0, double? progression, bool anime = false, String? video})
+      : this._(TypeMessage.photo, image: image, texte: texte, heure: heure, moi: moi, hauteurImage: hauteur, id: id, statut: statut, progression: progression, anime: anime, video: video);
+  const MessageVue.vocal({required String heure, bool moi = true, String? auteur, String vitesse = '1×', String ecoute = 'Non écouté', String? source, String? id, int statut = 0, double? progression, bool anime = false})
+      : this._(TypeMessage.vocal, heure: heure, moi: moi, droite: moi, auteur: auteur, vitesse: vitesse, ecoute: ecoute, source: source, id: id, statut: statut, progression: progression, anime: anime);
 
   /// Série d'un membre (groupe) : avatar 28 + bulles, réactions facultatives.
   const MessageVue.serie(List<MessageVue> serie, {ImageProvider? avatar, String initiales = '', String? reactions})
@@ -83,36 +104,77 @@ class SerieMessages extends StatelessWidget {
 
 /// Bulle de message (rayon 16, marge 12) : à moi = surface tertiaire, à droite encadrée.
 class BulleMessage extends StatelessWidget {
-  const BulleMessage(this.m, {super.key, this.onAppuiLong});
+  const BulleMessage(this.m, {super.key, this.onAppuiLong, this.onOuvrir});
   final MessageVue m;
   final VoidCallback? onAppuiLong;
+  /// Appui sur une photo ou une vidéo (plein écran).
+  final VoidCallback? onOuvrir;
   @override
   Widget build(BuildContext context) {
     final c = YannColors.of(context);
-    final heure = Text(m.heure, textAlign: TextAlign.right, style: YannText.regular10.copyWith(color: c.texteSecondaire));
+    // Heure + accusé (coches façon WhatsApp) en bas à droite de la bulle.
+    final heure = Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.end, children: [
+      Text(m.heure, style: YannText.regular10.copyWith(color: c.texteSecondaire)),
+      if (m.statut != 0) ...[const SizedBox(width: 3), CochesMessage(m.statut)],
+    ]);
+    final piedHeure = Align(alignment: Alignment.centerRight, child: heure);
     final auteur = m.auteur == null
         ? null
         : Text(m.auteur!, style: YannText.regular11h16.copyWith(fontWeight: FontWeight.w600, fontVariations: const [FontVariation('wght', 600)], color: c.texte));
+    final transfert = m.progression;
     final Widget contenu;
     if (m.type == TypeMessage.vocal) {
       contenu = SizedBox(
         width: 262,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (auteur != null) ...[auteur, const SizedBox(height: 8)],
-          m.source == null ? LecteurVocal(largeur: 262, vitesse: m.vitesse, ecoute: m.ecoute) : LecteurVocalEnDirect(m.source!, largeur: 262, moi: m.moi),
-          const SizedBox(height: 8),
-          heure,
+          if (transfert != null)
+            Row(children: [
+              SizedBox.square(dimension: 34, child: CircularProgressIndicator(value: transfert > 0 && transfert < 1 ? transfert : null, strokeWidth: 2.5, color: c.texte)),
+              const SizedBox(width: 10),
+              Expanded(child: Text('Envoi du vocal… ${transfert > 0 ? '${(transfert * 100).round()} %' : ''}', style: YannText.apercu12.copyWith(color: c.texte))),
+            ])
+          else
+            m.source == null ? LecteurVocal(largeur: 262, vitesse: m.vitesse, ecoute: m.ecoute) : LecteurVocalEnDirect(m.source!, largeur: 262, moi: m.moi),
+          const SizedBox(height: 6),
+          piedHeure,
         ]),
       );
     } else if (m.type == TypeMessage.photo) {
       contenu = SizedBox(
         width: 262,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          ClipRRect(borderRadius: BorderRadius.circular(8), child: Image(image: m.image!, width: 262, height: m.hauteurImage, fit: BoxFit.cover)),
-          const SizedBox(height: 8),
-          Text(m.texte, style: YannText.apercu12.copyWith(color: c.texte)),
-          const SizedBox(height: 8),
-          heure,
+          GestureDetector(
+            onTap: transfert == null ? onOuvrir : null,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: SizedBox(
+                width: 262,
+                height: m.hauteurImage,
+                child: Stack(fit: StackFit.expand, children: [
+                  Image(image: m.image!, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, _, _) => ColoredBox(color: c.surfaceSecondaire)),
+                  if (m.video != null && transfert == null)
+                    const Center(child: CircleAvatar(radius: 24, backgroundColor: Color(0x8C000000), child: Icon(Icons.play_arrow_rounded, color: Colors.white, size: 32))),
+                  // Transfert : voile sombre et anneau de progression, comme WhatsApp.
+                  if (transfert != null) ...[
+                    const ColoredBox(color: Color(0x66000000)),
+                    Center(
+                      child: Container(
+                        width: 52,
+                        height: 52,
+                        padding: const EdgeInsets.all(6),
+                        decoration: const BoxDecoration(color: Color(0x8C000000), shape: BoxShape.circle),
+                        child: CircularProgressIndicator(value: transfert > 0 && transfert < 1 ? transfert : null, strokeWidth: 3, color: Colors.white),
+                      ),
+                    ),
+                  ],
+                ]),
+              ),
+            ),
+          ),
+          if (m.texte.isNotEmpty) ...[const SizedBox(height: 8), Text(m.texte, style: YannText.apercu12.copyWith(color: c.texte))],
+          const SizedBox(height: 6),
+          piedHeure,
         ]),
       );
     } else {
@@ -124,19 +186,19 @@ class BulleMessage extends StatelessWidget {
             const SizedBox(height: 8),
           ],
           Text(m.texte, style: YannText.regular13.copyWith(fontSize: 14, height: 1.45, color: c.texte)),
-          const SizedBox(height: 8),
-          heure,
+          const SizedBox(height: 4),
+          piedHeure,
         ]),
       );
     }
-    return LayoutBuilder(
+    final bulle = LayoutBuilder(
       builder: (_, cs) => Align(
         alignment: m.droite ? Alignment.centerRight : Alignment.centerLeft,
         child: GestureDetector(
           onLongPress: onAppuiLong,
           child: Container(
             constraints: BoxConstraints(maxWidth: m.type != TypeMessage.texte ? 286 : (cs.maxWidth >= 358 ? 268.8 : cs.maxWidth * 0.7566)),
-            padding: const EdgeInsets.all(12),
+            padding: EdgeInsets.fromLTRB(m.type == TypeMessage.photo ? 4 : 12, m.type == TypeMessage.photo ? 4 : 9, m.type == TypeMessage.photo ? 4 : 10, 7),
             decoration: BoxDecoration(color: m.moi ? c.surfaceTertiaire : c.surface, borderRadius: BorderRadius.circular(16)),
             foregroundDecoration: m.droite ? BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: c.bordure)) : null,
             child: contenu,
@@ -144,7 +206,54 @@ class BulleMessage extends StatelessWidget {
         ),
       ),
     );
+    return m.anime ? _Apparition(droite: m.droite, child: bulle) : bulle;
   }
+}
+
+/// Coches façon WhatsApp : horloge (envoi), ✓ envoyé, ✓✓ distribué, ✓✓ bleu vu, ! échec.
+class CochesMessage extends StatelessWidget {
+  const CochesMessage(this.statut, {super.key});
+  final int statut;
+  @override
+  Widget build(BuildContext context) {
+    final c = YannColors.of(context);
+    final (IconData icone, Color couleur, String libelle) = switch (statut) {
+      -1 => (Icons.schedule_rounded, c.texteSecondaire, 'Envoi en cours'),
+      -2 => (Icons.error_outline_rounded, c.erreur, 'Échec de l’envoi'),
+      1 => (Icons.done_rounded, c.texteSecondaire, 'Envoyé'),
+      2 => (Icons.done_all_rounded, c.texteSecondaire, 'Distribué'),
+      _ => (Icons.done_all_rounded, const Color(0xFF53BDEB), 'Vu'),
+    };
+    return Semantics(label: libelle, child: Icon(icone, size: statut == -1 ? 13 : 16, color: couleur));
+  }
+}
+
+/// Apparition d'un nouveau message : glisse depuis le bas, léger zoom et fondu (WhatsApp).
+class _Apparition extends StatefulWidget {
+  const _Apparition({required this.child, required this.droite});
+  final Widget child;
+  final bool droite;
+  @override
+  State<_Apparition> createState() => _ApparitionState();
+}
+
+class _ApparitionState extends State<_Apparition> with SingleTickerProviderStateMixin {
+  late final AnimationController _a = AnimationController(vsync: this, duration: const Duration(milliseconds: 260))..forward();
+  late final Animation<double> _c = CurvedAnimation(parent: _a, curve: Curves.easeOutCubic);
+  @override
+  void dispose() {
+    _a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FadeTransition(
+        opacity: _c,
+        child: SlideTransition(
+          position: Tween(begin: const Offset(0, .35), end: Offset.zero).animate(_c),
+          child: ScaleTransition(alignment: widget.droite ? Alignment.bottomRight : Alignment.bottomLeft, scale: Tween<double>(begin: .92, end: 1).animate(_c), child: widget.child),
+        ),
+      );
 }
 
 enum Composeur { normal, saisie, reponse, bloque, consigne, aucun }
@@ -182,7 +291,14 @@ class ConversationScreen extends StatelessWidget {
     this.defilement,
     this.enregistrement = false,
     this.appels,
+    this.onAppuiLongMessage,
+    this.onOuvrirMedia,
   });
+
+  /// Appui long sur une bulle : menu (copier, partager, supprimer).
+  final ValueChanged<MessageVue>? onAppuiLongMessage;
+  /// Appui sur une photo / vidéo.
+  final ValueChanged<MessageVue>? onOuvrirMedia;
 
   /// Boutons d'appel dans l'en-tête ; par défaut seulement en tête-à-tête (Figma).
   final bool? appels;
@@ -297,7 +413,7 @@ class ConversationScreen extends StatelessWidget {
             switch (messages[i].type) {
               TypeMessage.date => Text(messages[i].texte, textAlign: TextAlign.center, style: YannText.regular11.copyWith(color: c.texteSecondaire)),
               TypeMessage.serie => SerieMessages(messages[i]),
-              _ => BulleMessage(messages[i]),
+              _ => BulleMessage(messages[i], onAppuiLong: onAppuiLongMessage == null ? null : () => onAppuiLongMessage!(messages[i]), onOuvrir: onOuvrirMedia == null ? null : () => onOuvrirMedia!(messages[i])),
             },
           ],
         ],

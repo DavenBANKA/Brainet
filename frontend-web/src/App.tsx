@@ -225,6 +225,7 @@ export default function App() {
       <Route path="/help/assistance" element={<Private><Help view="assist" /></Private>} />
       <Route path="/help/a-propos" element={<Private><Help view="about" /></Private>} />
       <Route path="/help/conditions" element={<Private><Help view="terms" /></Private>} />
+      <Route path="/help/licences" element={<Private><Help view="licences" /></Private>} />
       <Route path="/help/regles" element={<Private><Help view="terms" /></Private>} />
       <Route path="/help/confidentialite" element={<Private><Help view="privacy" /></Private>} />
 

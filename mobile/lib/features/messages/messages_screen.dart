@@ -78,7 +78,7 @@ class ChampMessages extends StatelessWidget {
                         textCapitalization: TextCapitalization.sentences,
                         style: YannText.regular15.copyWith(color: c.texte),
                         cursorColor: c.texte,
-                        decoration: InputDecoration.collapsed(hintText: texte, hintStyle: YannText.regular15.copyWith(color: c.texteSecondaire)),
+                        decoration: InputDecoration(isCollapsed: true, contentPadding: EdgeInsets.zero, filled: false, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, disabledBorder: InputBorder.none, hintText: texte, hintStyle: YannText.regular15.copyWith(color: c.texteSecondaire)),
                       ),
                     ),
             ),

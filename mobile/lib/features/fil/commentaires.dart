@@ -455,7 +455,7 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
                   onSubmitted: (_) => envoyer(),
                   style: YannText.regular15.copyWith(color: !focus.hasFocus && saisie.text.isNotEmpty ? Colors.transparent : c.texteSecondaire),
                   cursorColor: c.texte,
-                  decoration: InputDecoration.collapsed(
+                  decoration: InputDecoration(isCollapsed: true, contentPadding: EdgeInsets.zero, filled: false, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, disabledBorder: InputBorder.none, 
                     hintText: 'Ajouter un commentaire…',
                     hintStyle: YannText.regular15.copyWith(color: c.texteSecondaire),
                   ).copyWith(isDense: true, filled: false),

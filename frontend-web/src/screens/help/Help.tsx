@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Btn, Field, SettingRow, Tabs, Title, Workspace } from '../../features/profile/ProfileParts'
 import '../../features/profile/profile.css'
 import '../../features/settings/settings.css'
@@ -11,7 +11,7 @@ import { uploadFile } from '../../lib/yann'
 import { figStates } from '../../data/figStates'
 import { FigStateBlock } from '../../features/states/FigState'
 
-export type HelpView = 'home' | 'feedback' | 'assist' | 'about' | 'terms' | 'privacy'
+export type HelpView = 'home' | 'feedback' | 'assist' | 'about' | 'terms' | 'privacy' | 'licences'
 
 const titles: Record<HelpView, string> = {
   home: 'Centre d’aide',
@@ -20,6 +20,7 @@ const titles: Record<HelpView, string> = {
   about: 'À propos de Yann',
   terms: 'Conditions d’utilisation',
   privacy: 'Politique de confidentialité',
+  licences: 'Licences',
 }
 
 const asides: Record<HelpView, string> = {
@@ -29,6 +30,7 @@ const asides: Record<HelpView, string> = {
   about: 'Les informations de version et le site officiel sont renseignés depuis les données officielles.',
   terms: 'Document officiel. Aucun texte juridique de remplacement n’est proposé dans cette maquette.',
   privacy: 'Les rubriques indiquent la structure à compléter avec la politique officielle, sans inventer de paragraphes juridiques.',
+  licences: 'Yann est édité par Horyzons. Les composants open source restent régis par leurs propres licences.',
 }
 
 /** Catégories du Centre d’aide (W-117) et rubrique de l’application où se trouve la réponse. */
@@ -214,10 +216,37 @@ function About() {
         <SettingRow label="Règles de la communauté" to="/help/conditions" />
         <SettingRow label="Conditions d’utilisation" to="/help/conditions" />
         <SettingRow label="Politique de confidentialité" to="/help/confidentialite" />
-        <SettingRow label="Licences" value="[LICENCES_OFFICIELLES]" onClick={() => toast('Liste des licences : [LICENCES_OFFICIELLES]')} />
+        <SettingRow label="Licences" to="/help/licences" />
       </section>
       <button type="button" className="bn-help-link" onClick={() => navigate('/help/feedback')}>Envoyer un feedback</button>
     </>
+  )
+}
+
+/** Licences et mentions : éditeur, propriété intellectuelle, licence d'utilisation, open source. */
+function Licences() {
+  const annee = new Date().getFullYear()
+  return (
+    <div className="bn-help-licences">
+      <div className="bn-help-licences__hero">
+        <img src="/brand/yann-mark.png" alt="" width={56} height={56} className="bn-help-licences__mark" />
+        <p className="bn-help-licences__name">Yann</p>
+        <p className="bn-help-licences__by">Powered by <strong>Horyzons</strong></p>
+        <p className="bn-pro-note">© {annee} Horyzons. Tous droits réservés.</p>
+      </div>
+      <h2 className="bn-set-group__title">Éditeur</h2>
+      <p className="bn-help-legal">Yann est un réseau social conçu, développé et exploité par Horyzons, à Lomé (Togo). Horyzons est responsable du site web, de l’application mobile et des services associés.</p>
+      <h2 className="bn-set-group__title">Propriété intellectuelle</h2>
+      <p className="bn-help-legal">La marque Yann, son logo, son symbole, son identité visuelle, ses formats (dont le Combiné, les Mémos et les Moments) et l’ensemble des éléments du service sont la propriété exclusive de Horyzons. Toute reproduction, représentation ou adaptation, totale ou partielle, sans autorisation écrite préalable est interdite.</p>
+      <h2 className="bn-set-group__title">Licence d’utilisation</h2>
+      <p className="bn-help-legal">Horyzons vous accorde un droit personnel, non exclusif, non transférable et révocable d’utiliser Yann à des fins privées, conformément aux Conditions d’utilisation. Il est interdit de copier, modifier, décompiler ou extraire le code du service, de le revendre, de le louer ou de l’utiliser pour développer un service concurrent.</p>
+      <h2 className="bn-set-group__title">Vos contenus</h2>
+      <p className="bn-help-legal">Vous restez propriétaire des contenus que vous publiez. Vous accordez à Horyzons le droit de les héberger, de les afficher et de les diffuser dans Yann selon vos réglages d’audience, le temps nécessaire au fonctionnement du service.</p>
+      <h2 className="bn-set-group__title">Composants open source</h2>
+      <p className="bn-help-legal">Yann s’appuie sur des logiciels libres, notamment React, React Router, Vite, Lucide (ISC), Flutter et Dart (BSD), ainsi que d’autres bibliothèques de la communauté publiées sous licences MIT, BSD, ISC ou Apache 2.0. Leurs avis de droits d’auteur sont conservés dans le code distribué.</p>
+      <h2 className="bn-set-group__title">Contact</h2>
+      <p className="bn-help-legal">Pour toute question sur ces mentions ou pour une demande d’autorisation, écrivez-nous depuis <Link to="/help/assistance">Contacter l’assistance</Link>.</p>
+    </div>
   )
 }
 
@@ -242,7 +271,7 @@ function Legal({ privacy }: { privacy?: boolean }) {
 }
 
 /** Aide & légal (W-117 → W-122). */
-const helpScreen: Record<HelpView, number> = { home: 117, feedback: 118, assist: 119, about: 120, terms: 121, privacy: 122 }
+const helpScreen: Record<HelpView, number> = { home: 117, feedback: 118, assist: 119, about: 120, terms: 121, privacy: 122, licences: 120 }
 
 export function Help({ view = 'home', state }: { view?: HelpView; state?: string }) {
   const fs = state ? figStates[helpScreen[view]]?.[state] : undefined
@@ -255,6 +284,7 @@ export function Help({ view = 'home', state }: { view?: HelpView; state?: string
           {view === 'feedback' || view === 'assist' ? <RequestForm kind={view} filled={view === 'feedback' && state === 'envoi'} /> : null}
           {view === 'about' ? <About /> : null}
           {view === 'terms' || view === 'privacy' ? <Legal privacy={view === 'privacy'} /> : null}
+          {view === 'licences' ? <Licences /> : null}
         </div>}
       </Workspace>
     </AppLayout>

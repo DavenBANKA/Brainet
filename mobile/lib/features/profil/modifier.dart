@@ -502,7 +502,7 @@ class _Champ extends StatelessWidget {
           minLines: 1,
           style: YannText.regular15.copyWith(color: c.texte),
           cursorColor: c.texte,
-          decoration: const InputDecoration.collapsed(hintText: null).copyWith(isDense: true, filled: false),
+          decoration: const InputDecoration(isCollapsed: true, contentPadding: EdgeInsets.zero, filled: false, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, disabledBorder: InputBorder.none, hintText: null).copyWith(isDense: true, filled: false),
         ),
       ),
     ]);
@@ -532,7 +532,7 @@ class _ChampSimple extends StatelessWidget {
           maxLines: 1,
           style: YannText.texte14.copyWith(color: c.texte),
           cursorColor: c.texte,
-          decoration: const InputDecoration.collapsed(hintText: null).copyWith(isDense: true, filled: false),
+          decoration: const InputDecoration(isCollapsed: true, contentPadding: EdgeInsets.zero, filled: false, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, disabledBorder: InputBorder.none, hintText: null).copyWith(isDense: true, filled: false),
         ),
       ),
     ]);

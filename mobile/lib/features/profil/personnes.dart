@@ -245,7 +245,7 @@ class _ListePersonnesState extends State<ListePersonnes> {
                       textInputAction: TextInputAction.search,
                       style: YannText.regular15.copyWith(color: c.texte),
                       cursorColor: c.texte,
-                      decoration: InputDecoration.collapsed(
+                      decoration: InputDecoration(isCollapsed: true, contentPadding: EdgeInsets.zero, filled: false, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, disabledBorder: InputBorder.none, 
                         hintText: 'Rechercher',
                         hintStyle: YannText.regular15.copyWith(color: c.texte),
                       ).copyWith(isDense: true, filled: false),

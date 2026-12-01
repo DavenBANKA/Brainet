@@ -523,14 +523,11 @@ class EnTeteMonProfil extends StatelessWidget {
         const SizedBox(width: 16),
         Expanded(child: Semantics(header: true, child: Text(titre, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.semi16.copyWith(color: c.texte)))),
         const SizedBox(width: 4),
-        if (creer) ...[
-          Touche(libelle: 'Créer', onTap: onCreer, child: const Pictogramme(picPlus)),
-          const SizedBox(width: 4),
-        ],
-        Touche(libelle: 'Notifications', onTap: onNotifications, child: const Pictogramme(picCloche)),
-        const SizedBox(width: 4),
-        Touche(libelle: 'Paramètres', onTap: onParametres, child: const Pictogramme(picReglages)),
-        const SizedBox(width: 16),
+        // Même gabarit que l'en-tête du fil : zones 36-38, pictogrammes 17-19.
+        if (creer) Touche(libelle: 'Créer', onTap: onCreer, taille: 38, child: const Pictogramme(picPlus, taille: Size(17, 17))),
+        Touche(libelle: 'Notifications', onTap: onNotifications, taille: 36, child: const Pictogramme(picCloche, taille: Size(19, 19))),
+        Touche(libelle: 'Paramètres', onTap: onParametres, taille: 36, child: const Pictogramme(picReglages, taille: Size(19, 19))),
+        const SizedBox(width: 10),
       ]),
     );
   }
@@ -554,10 +551,11 @@ class EnTeteProfil extends StatelessWidget {
             excludeSemantics: true,
             child: GestureDetector(
               onTap: onTap,
+              // Comme Instagram : chiffre 17 en gras, libellé 13.
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Text(milliers(v), style: YannText.compteur18.copyWith(color: c.texte)),
-                const SizedBox(height: 4),
-                Text(l, style: YannText.legende10.copyWith(color: c.texteSecondaire)),
+                Text(milliers(v), style: YannText.compteur18.copyWith(color: c.texte, fontSize: 18, fontWeight: FontWeight.w700, fontVariations: const [FontVariation('wght', 700)])),
+                const SizedBox(height: 2),
+                FittedBox(fit: BoxFit.scaleDown, child: Text(l, maxLines: 1, style: YannText.regular13.copyWith(color: c.texte, fontSize: 13.5))),
               ]),
             ),
           ),

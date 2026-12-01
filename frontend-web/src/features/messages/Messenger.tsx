@@ -6,7 +6,7 @@
  */
 import { locale } from '../../lib/i18n'
 import { PageLoader } from '../../ui/PageLoader'
-import { ArrowLeft, Check, CheckCheck, Compass, MessageSquarePlus, Paperclip, Plus, Search, SendHorizontal, Smile, Users, X } from 'lucide-react'
+import { ArrowLeft, Check, CheckCheck, Clock3, Compass, Copy, MessageSquarePlus, Paperclip, Plus, Search, SendHorizontal, Share2, Smile, Trash2, Users, X } from 'lucide-react'
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { fetchMyGroups } from '../../lib/groups'
@@ -171,7 +171,7 @@ export function PaneScroll({ title, back, children, actions }: { title: string; 
   )
 }
 
-export type ChatMessage = { id: string; mine: boolean; text?: string | null; time: string; author?: Person; mediaUrl?: string | null; mediaType?: string | null; read?: boolean; pending?: boolean; moment?: { thumb?: string | null; text?: string } | null }
+export type ChatMessage = { id: string; mine: boolean; text?: string | null; time: string; author?: Person; mediaUrl?: string | null; mediaType?: string | null; read?: boolean; delivered?: boolean; pending?: boolean; failed?: boolean; moment?: { thumb?: string | null; text?: string } | null }
 
 /** Rappel du Moment auquel le message répond (miniature + libellé), comme Instagram. */
 function MomentRef({ mine, moment }: { mine: boolean; moment: { thumb?: string | null; text?: string } }) {
@@ -201,7 +201,7 @@ const dayLabel = (iso: string) => {
 
 /** Discussion : en-tête, messages (seule zone qui défile), barre de saisie. */
 export function ChatPane({
-  back, person, title, subtitle, onTitle, actions, messages, loading, error, onRetry, onSend, onAttach, footer, group,
+  back, person, title, subtitle, onTitle, actions, messages, loading, error, onRetry, onSend, onAttach, footer, group, onDeleteMessage,
 }: {
   back: string
   person: Person
@@ -219,7 +219,21 @@ export function ChatPane({
   footer?: ReactNode
   /** Discussion de groupe : nom de l’auteur au-dessus des bulles reçues. */
   group?: boolean
+  /** Suppression d'un de ses messages (menu de l'appui long / clic droit). */
+  onDeleteMessage?: (id: string) => Promise<void>
 }) {
+  const [menu, setMenu] = useState<{ m: ChatMessage; x: number; y: number } | null>(null)
+  const appui = useRef<number | undefined>(undefined)
+  // Messages déjà affichés : seuls les nouveaux apparaissent avec une animation.
+  const connus = useRef<Set<string> | null>(null)
+  const nouveaux = useMemo(() => {
+    if (loading) return new Set<string>()
+    if (!connus.current) { connus.current = new Set(messages.map((m) => m.id)); return new Set<string>() }
+    const n = new Set(messages.filter((m) => !connus.current!.has(m.id)).map((m) => m.id))
+    n.forEach((id) => connus.current!.add(id))
+    return n
+  }, [messages, loading])
+  const ouvrirMenu = (m: ChatMessage, x: number, y: number) => { if (!m.pending) setMenu({ m, x, y }) }
   const navigate = useNavigate()
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
@@ -256,7 +270,11 @@ export function ChatPane({
       const prev = messages[i - 1]
       const first = !prev || prev.mine !== m.mine || prev.author?.id !== m.author?.id || new Date(prev.time).toDateString() !== day
       out.push(
-        <div key={m.id} className={'bn-wa-msg' + (m.mine ? ' is-mine' : '') + (first ? ' is-first' : '')}>
+        <div key={m.id} className={'bn-wa-msg' + (m.mine ? ' is-mine' : '') + (first ? ' is-first' : '') + (nouveaux.has(m.id) ? ' is-new' : '')}
+          onContextMenu={(e) => { e.preventDefault(); ouvrirMenu(m, e.clientX, e.clientY) }}
+          onTouchStart={(e) => { const t = e.touches[0]; window.clearTimeout(appui.current); appui.current = window.setTimeout(() => ouvrirMenu(m, t.clientX, t.clientY), 480) }}
+          onTouchEnd={() => window.clearTimeout(appui.current)}
+          onTouchMove={() => window.clearTimeout(appui.current)}>
           {group && !m.mine && first && m.author ? <Avatar person={m.author} size={28} className="bn-wa-msg__avatar" /> : group && !m.mine ? <span className="bn-wa-msg__spacer" /> : null}
           <div className={'bn-wa-bubble' + (m.pending ? ' is-pending' : '')}>
             {group && !m.mine && first && m.author ? <p className="bn-wa-bubble__author">{m.author.name}<VerifiedMark show={m.author.verified} /></p> : null}
@@ -264,16 +282,34 @@ export function ChatPane({
             {m.text ? <p className="bn-wa-bubble__text">{m.text}</p> : null}
             <span className="bn-wa-bubble__meta">
               {new Date(m.time).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}
-              {m.mine ? (m.read ? <CheckCheck size={14} className="is-read" aria-label="Lu" /> : <Check size={14} aria-label="Envoyé" />) : null}
+              {m.mine ? (m.failed ? <X size={14} className="is-failed" aria-label="Échec de l’envoi" />
+                : m.pending ? <Clock3 size={12} aria-label="Envoi en cours" />
+                : m.read ? <CheckCheck size={15} className="is-read" aria-label="Vu" />
+                : m.delivered ? <CheckCheck size={15} aria-label="Distribué" />
+                : <Check size={15} aria-label="Envoyé" />) : null}
             </span>
           </div>
         </div>,
       )
     })
     return out
-  }, [messages, group])
+  }, [messages, group, nouveaux])
+  const texteMenu = (m: ChatMessage) => m.text || m.mediaUrl || ''
   return (
     <div className="bn-wa-chat">
+      {menu ? (
+        <div className="bn-wa-menu-voile" onClick={() => setMenu(null)} onContextMenu={(e) => { e.preventDefault(); setMenu(null) }}>
+          <div role="menu" className="bn-wa-menu" style={{ left: Math.min(menu.x, window.innerWidth - 220), top: Math.min(menu.y, window.innerHeight - 170) }} onClick={(e) => e.stopPropagation()}>
+            {menu.m.text ? <button type="button" role="menuitem" onClick={async () => { await navigator.clipboard?.writeText(menu.m.text || ''); setMenu(null) }}><Copy size={17} /> Copier</button> : null}
+            <button type="button" role="menuitem" onClick={async () => {
+              const t = texteMenu(menu.m)
+              setMenu(null)
+              try { if (navigator.share) await navigator.share({ text: t }); else await navigator.clipboard?.writeText(t) } catch { /* partage annulé */ }
+            }}><Share2 size={17} /> Partager</button>
+            {menu.m.mine && onDeleteMessage ? <button type="button" role="menuitem" className="is-danger" onClick={async () => { const id = menu.m.id; setMenu(null); await onDeleteMessage(id) }}><Trash2 size={17} /> Supprimer</button> : null}
+          </div>
+        </div>
+      ) : null}
       <header className="bn-wa-chat__head">
         <button type="button" className="bn-wa-icon bn-wa-back" aria-label="Retour aux discussions" title="Retour" onClick={() => navigate(back)}><ArrowLeft size={20} /></button>
         <button type="button" className="bn-wa-chat__who" onClick={onTitle} disabled={!onTitle}>

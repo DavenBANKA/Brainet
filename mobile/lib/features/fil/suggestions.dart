@@ -58,36 +58,32 @@ class CommunauteSuggeree {
 
 String _membres(int n) => n >= 1000 ? '${(n / 1000).toStringAsFixed(n >= 10000 ? 0 : 1).replaceAll('.', ',')} k membres' : '$n membre${n > 1 ? 's' : ''}';
 
-/// En-tête d'un encart : titre, sous-titre, « Voir tout ».
+const _bleu = Color(0xFF0095F6);
+
+/// En-tête d'un encart, façon Instagram : titre à gauche, « Voir tout » bleu à droite.
 class _EnTeteEncart extends StatelessWidget {
-  const _EnTeteEncart(this.titre, this.sousTitre, {this.onVoirTout});
-  final String titre, sousTitre;
+  const _EnTeteEncart(this.titre, {this.onVoirTout});
+  final String titre;
   final VoidCallback? onVoirTout;
   @override
   Widget build(BuildContext context) {
     final c = YannColors.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 8, 12),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Semantics(header: true, child: Text(titre, style: YannText.semi16.copyWith(color: c.texte))),
-            const SizedBox(height: 2),
-            Text(sousTitre, style: YannText.regular13.copyWith(color: c.texteSecondaire)),
-          ]),
-        ),
+      padding: const EdgeInsets.fromLTRB(16, 0, 4, 6),
+      child: Row(children: [
+        Expanded(child: Semantics(header: true, child: Text(titre, style: YannText.semi14.copyWith(color: c.texte, fontSize: 15)))),
         if (onVoirTout != null)
           TextButton(
             onPressed: onVoirTout,
-            style: TextButton.styleFrom(foregroundColor: c.texte, minimumSize: const Size(44, 44)),
-            child: Text('Voir tout', style: YannText.semi13.copyWith(color: c.texte)),
+            style: TextButton.styleFrom(foregroundColor: _bleu, minimumSize: const Size(44, 40), padding: const EdgeInsets.symmetric(horizontal: 12)),
+            child: Text('Voir tout', style: YannText.semi14.copyWith(color: _bleu)),
           ),
       ]),
     );
   }
 }
 
-/// Bouton compact plein (action) ou contour (état acquis).
+/// Bouton Instagram : bleu plein (action) ou gris (acquis), 32 px, rayon 8.
 class _BoutonEncart extends StatelessWidget {
   const _BoutonEncart(this.libelle, {required this.plein, this.onTap});
   final String libelle;
@@ -99,14 +95,14 @@ class _BoutonEncart extends StatelessWidget {
     return Semantics(
       button: true,
       child: Material(
-        color: plein ? c.actionFond : Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: plein ? BorderSide.none : BorderSide(color: c.bordure)),
+        color: plein ? _bleu : c.surfaceSecondaire,
+        borderRadius: BorderRadius.circular(8),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           child: SizedBox(
-            height: 36,
-            child: Center(child: Text(libelle, maxLines: 1, style: YannText.semi13.copyWith(color: plein ? c.actionTexte : c.texte))),
+            height: 32,
+            child: Center(child: Text(libelle, maxLines: 1, style: YannText.semi14.copyWith(color: plein ? Colors.white : c.texte))),
           ),
         ),
       ),
@@ -114,7 +110,7 @@ class _BoutonEncart extends StatelessWidget {
   }
 }
 
-/// Encart « Suggestions pour vous » : cartes de comptes défilant horizontalement.
+/// Encart « Suggestions pour vous » (Instagram) : cartes de comptes défilant horizontalement.
 class CarrouselComptes extends StatelessWidget {
   const CarrouselComptes({super.key, required this.comptes, this.onSuivre, this.onRetirer, this.onProfil, this.onVoirTout, this.titre = 'Suggestions pour vous'});
   final List<CompteSuggere> comptes;
@@ -124,20 +120,18 @@ class CarrouselComptes extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = YannColors.of(context);
     if (comptes.isEmpty) return const SizedBox.shrink();
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      decoration: BoxDecoration(border: Border.symmetric(horizontal: BorderSide(color: c.bordure))),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        _EnTeteEncart(titre, 'Des personnes que vous pourriez connaître', onVoirTout: onVoirTout),
+        _EnTeteEncart(titre, onVoirTout: onVoirTout),
         SizedBox(
-          height: 228,
+          height: 236,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             itemCount: comptes.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 10),
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
             itemBuilder: (context, i) => _CarteCompte(comptes[i], onSuivre: onSuivre, onRetirer: onRetirer, onProfil: onProfil),
           ),
         ),
@@ -154,28 +148,25 @@ class _CarteCompte extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = YannColors.of(context);
     return Container(
-      width: 164,
-      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: c.bordure)),
+      width: 156,
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), border: Border.all(color: c.bordure, width: .6)),
       child: Stack(children: [
         Material(
           type: MaterialType.transparency,
           child: InkWell(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(6),
             onTap: onProfil == null ? null : () => onProfil!(p),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 20, 12, 12),
+              padding: const EdgeInsets.fromLTRB(10, 18, 10, 12),
               child: Column(children: [
-                AvatarYann(taille: 76, image: p.avatar, initiales: p.initiales, styleInitiales: YannText.titre20.copyWith(color: c.texte)),
+                AvatarYann(taille: 88, image: p.avatar, initiales: p.initiales, styleInitiales: YannText.titre20.copyWith(color: c.texte)),
                 const SizedBox(height: 12),
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   Flexible(child: Text(p.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.semi14.copyWith(color: c.texte))),
-                  if (p.certifie) ...[const SizedBox(width: 4), YannIcon(YannIcons.badgeCoche, taille: 14, couleur: c.texte)],
+                  if (p.certifie) ...[const SizedBox(width: 3), YannIcon(YannIcons.badgeCoche, taille: 13, couleur: c.texte)],
                 ]),
-                const SizedBox(height: 4),
-                SizedBox(
-                  height: 32,
-                  child: Text(p.raison, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: YannText.meta12.copyWith(height: 1.33, color: c.texteSecondaire)),
-                ),
+                const SizedBox(height: 2),
+                Text(p.raison, maxLines: 1, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: YannText.meta12.copyWith(color: c.texteSecondaire)),
                 const Spacer(),
                 _BoutonEncart(p.suivi ? 'Abonné' : 'Suivre', plein: !p.suivi, onTap: onSuivre == null ? null : () => onSuivre!(p)),
               ]),
@@ -186,8 +177,90 @@ class _CarteCompte extends StatelessWidget {
           Positioned(
             right: 0,
             top: 0,
-            child: Touche(libelle: 'Masquer la suggestion ${p.nom}', taille: 36, onTap: () => onRetirer!(p), child: YannIcon(YannIcons.fermer, taille: 16, couleur: c.texteSecondaire)),
+            child: Touche(libelle: 'Masquer la suggestion ${p.nom}', taille: 34, onTap: () => onRetirer!(p), child: YannIcon(YannIcons.fermer, taille: 14, couleur: c.texteSecondaire)),
           ),
+      ]),
+    );
+  }
+}
+
+/// Encart « Lives en cours » : cartes verticales (animateur, LIVE, spectateurs).
+class CarrouselLives extends StatelessWidget {
+  const CarrouselLives({super.key, required this.lives, required this.session, this.onOuvrir});
+  final List<Map<String, dynamic>> lives;
+  final Session session;
+  final ValueChanged<String>? onOuvrir;
+  @override
+  Widget build(BuildContext context) {
+    final c = YannColors.of(context);
+    if (lives.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const _EnTeteEncart('En direct maintenant'),
+        SizedBox(
+          height: 200,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            itemCount: lives.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
+            itemBuilder: (context, i) {
+              final l = lives[i];
+              final h = Map<String, dynamic>.from(l['host'] as Map? ?? {});
+              final av = '${h['avatar_url'] ?? ''}';
+              return Semantics(
+                button: true,
+                label: 'Live de ${h['name'] ?? ''}',
+                excludeSemantics: true,
+                child: GestureDetector(
+                  onTap: () => onOuvrir?.call('${l['id']}'),
+                  child: Container(
+                    width: 124,
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: c.surface),
+                    child: Stack(fit: StackFit.expand, children: [
+                      if (av.isNotEmpty) Image.network(session.api.mediaUrl(av), fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox()),
+                      const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x33000000), Color(0x00000000), Color(0xB3000000)]))),
+                      Positioned(
+                        left: 8,
+                        top: 8,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(color: const Color(0xFFFE2C55), borderRadius: BorderRadius.circular(4)),
+                          child: const Text('LIVE', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: .6)),
+                        ),
+                      ),
+                      Positioned(
+                        right: 8,
+                        top: 8,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(color: const Color(0x80000000), borderRadius: BorderRadius.circular(4)),
+                          child: Row(mainAxisSize: MainAxisSize.min, children: [
+                            const Icon(Icons.visibility_outlined, size: 11, color: Colors.white),
+                            const SizedBox(width: 3),
+                            Text('${l['viewers'] ?? 0}', style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w600)),
+                          ]),
+                        ),
+                      ),
+                      Positioned(
+                        left: 8,
+                        right: 8,
+                        bottom: 8,
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                          Text('${h['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+                          if ('${l['title'] ?? ''}'.isNotEmpty)
+                            Text('${l['title']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 11.5)),
+                        ]),
+                      ),
+                    ]),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
       ]),
     );
   }
@@ -202,20 +275,18 @@ class CarrouselCommunautes extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = YannColors.of(context);
     if (communautes.isEmpty) return const SizedBox.shrink();
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      decoration: BoxDecoration(border: Border.symmetric(horizontal: BorderSide(color: c.bordure))),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        _EnTeteEncart('Communautés pour vous', 'Rejoignez des espaces autour de vos centres d’intérêt', onVoirTout: onVoirTout),
+        _EnTeteEncart('Communautés pour vous', onVoirTout: onVoirTout),
         SizedBox(
           height: 244,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             itemCount: communautes.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 10),
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
             itemBuilder: (context, i) => _CarteCommunaute(communautes[i], onRejoindre: onRejoindre, onOuvrir: onOuvrir),
           ),
         ),
@@ -239,7 +310,7 @@ class _CarteCommunaute extends StatelessWidget {
     return Container(
       width: 252,
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: c.bordure)),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), border: Border.all(color: c.bordure, width: .6)),
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
@@ -298,13 +369,16 @@ class RecommandationsFil extends ChangeNotifier {
   final Session _s;
   List<CompteSuggere> comptes = [];
   List<CommunauteSuggeree> communautes = [];
+  List<Map<String, dynamic>> lives = [];
   final _masques = <String>{};
 
   Future<void> charger() async {
     final r = await Future.wait([
       _s.api.get('/api/social/search/suggestions', {'limit': 15}).catchError((_) => const []),
       _s.api.get('/api/social/search/suggestions/communities', {'limit': 8}).catchError((_) => const []),
+      _s.api.get('/api/rtc/lives').catchError((_) => const []),
     ]);
+    lives = [for (final m in rows(r[2])) Map<String, dynamic>.from(m)];
     comptes = [for (final m in rows(r[0])) CompteSuggere.depuisApi(m, _s.api.mediaUrl)].where((p) => !_masques.contains(p.id)).toList();
     communautes = [for (final m in rows(r[1])) CommunauteSuggeree.depuisApi(m, _s.api.mediaUrl)];
     notifyListeners();

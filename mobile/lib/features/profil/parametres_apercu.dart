@@ -29,11 +29,13 @@ class ApercuParametres extends StatelessWidget {
         [
           EntreeParametres(YannIcons.utilisateur, 'Compte', onTap: () => ouvrir?.call('compte')),
           EntreeParametres(YannIcons.cadenas, 'Confidentialité', onTap: () => ouvrir?.call('confidentialite')),
+          EntreeParametres(YannIcons.utilisateurRetire, 'Comptes bloqués', onTap: () => ouvrir?.call('bloques')),
           EntreeParametres(YannIcons.bouclier, 'Sécurité', onTap: () => ouvrir?.call('securite')),
         ],
         [
           EntreeParametres(YannIcons.cloche, 'Notifications', onTap: () => ouvrir?.call('notifications')),
           EntreeParametres(YannIcons.contraste, 'Apparence', onTap: () => ouvrir?.call('apparence')),
+          EntreeParametres(YannIcons.langues, 'Langue', onTap: () => ouvrir?.call('langue')),
         ],
         [
           EntreeParametres(YannIcons.etoile, 'Favoris', onTap: () => ouvrir?.call('favoris')),

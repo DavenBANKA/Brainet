@@ -95,9 +95,18 @@ export const messagingService = {
     },
 
     async markConversationRead(conversationId, userId) {
-        const { error } = await supabase.from('direct_messages').update({ read: true })
-            .eq('conversation_id', conversationId).neq('sender_id', userId).eq('read', false);
+        const { data, error } = await supabase.from('direct_messages').update({ read: true })
+            .eq('conversation_id', conversationId).neq('sender_id', userId).eq('read', false).select('id');
         if (error) throw error;
+        // Accusé « vu » (coches bleues) en direct chez les autres participants.
+        if (data?.length) {
+            supabase.from('conversation_participants').select('user_id').eq('conversation_id', conversationId)
+                .then(({ data: p }) => publish({
+                    type: 'message:read',
+                    to: (p || []).map((x) => String(x.user_id)).filter((id) => id !== String(userId)),
+                    data: { conversationId, by: String(userId), ids: data.map((m) => String(m.id)) },
+                }), () => null);
+        }
     },
     // Récupérer toutes les conversations d'un utilisateur
     async getConversations(userId) {
@@ -343,6 +352,13 @@ export const messagingService = {
             .eq('id', messageId);
 
         if (delErr) throw delErr;
+        // Disparition en direct chez tous les participants.
+        supabase.from('conversation_participants').select('user_id').eq('conversation_id', msg.conversation_id)
+            .then(({ data: p }) => publish({
+                type: 'message:deleted',
+                to: (p || []).map((x) => String(x.user_id)),
+                data: { conversationId: msg.conversation_id, id: String(messageId) },
+            }), () => null);
 
         const { data: lastRemaining } = await supabase
             .from('direct_messages')

@@ -222,3 +222,20 @@ const picCombine = YannPictogramme(Size(24, 24), [
 const picIdentifications = YannPictogramme(Size(20, 20), [
     YannForme('M 13.383,1.666 L 13.383,3.3328 M 14.979,18.334 C 14.979,17.0078 14.452,15.736 13.515,14.7982 C 12.577,13.8604 11.305,13.3336 9.979,13.3336 C 8.653,13.3336 7.381,13.8604 6.444,14.7982 C 5.506,15.736 4.979,17.0078 4.979,18.334 M 6.717,1.666 L 6.717,3.3328 M 13.383,10 C 13.383,11.8411 11.891,13.3336 10.05,13.3336 C 8.209,13.3336 6.717,11.8411 6.717,10 C 6.717,8.1589 8.209,6.6664 10.05,6.6664 C 11.891,6.6664 13.383,8.1589 13.383,10 Z M 4.217,3.3328 L 15.883,3.3328 C 16.804,3.3328 17.55,4.0791 17.55,4.9996 L 17.55,16.6672 C 17.55,17.5878 16.804,18.334 15.883,18.334 L 4.217,18.334 C 3.296,18.334 2.55,17.5878 2.55,16.6672 L 2.55,4.9996 C 2.55,4.0791 3.296,3.3328 4.217,3.3328 Z', trait: YannRole.secondaire, epaisseur: 1.5),
 ]);
+
+// ── Actions des publications, façon Instagram (tracés au trait, 24 × 24) ──
+const _igCoeur = 'M16.792 3.904A4.989 4.989 0 0 1 21.5 9.122c0 3.072-2.652 4.959-5.197 7.222-2.512 2.243-3.865 3.469-4.303 3.752-.477-.309-2.143-1.823-4.303-3.752C5.141 14.072 2.5 12.167 2.5 9.122a4.989 4.989 0 0 1 4.708-5.218 4.21 4.21 0 0 1 3.675 1.941c.84 1.175.98 1.763 1.12 1.763s.278-.588 1.11-1.766a4.17 4.17 0 0 1 3.679-1.938Z';
+const picIgJaime = YannPictogramme(Size(24, 24), [YannForme(_igCoeur, trait: YannRole.texte, epaisseur: 2)]);
+const picIgJaimeActif = YannPictogramme(Size(24, 24), [YannForme(_igCoeur, remplissage: YannRole.jaime, trait: YannRole.jaime, epaisseur: 2)]);
+const picIgCommenter = YannPictogramme(Size(24, 24), [
+  YannForme('M20.656 17.008a9.993 9.993 0 1 0-3.59 3.615L22 22Z', trait: YannRole.texte, epaisseur: 2),
+]);
+const picIgRepublier = YannPictogramme(Size(24, 24), [YannForme('M19.998 9.497a1 1 0 0 0-1 1v4.228a3.274 3.274 0 0 1-3.27 3.27h-5.313l1.791-1.787a1 1 0 0 0-1.412-1.416L7.29 18.287a1.004 1.004 0 0 0-.294.707v.001c0 .023.012.042.013.065a.923.923 0 0 0 .281.643l3.502 3.504a1 1 0 0 0 1.414-1.414l-1.797-1.798h5.318a5.276 5.276 0 0 0 5.27-5.27v-4.228a1 1 0 0 0-1-1Zm-6.41-3.496-1.795 1.795a1 1 0 1 0 1.414 1.414l3.5-3.5a1.003 1.003 0 0 0 0-1.417l-3.5-3.5a1 1 0 0 0-1.414 1.414l1.794 1.794H8.27A5.277 5.277 0 0 0 3 9.271V13.5a1 1 0 0 0 2 0V9.271a3.275 3.275 0 0 1 3.271-3.27Z', remplissage: YannRole.texte)]);
+const picIgRepublierActif = YannPictogramme(Size(24, 24), [YannForme('M19.998 9.497a1 1 0 0 0-1 1v4.228a3.274 3.274 0 0 1-3.27 3.27h-5.313l1.791-1.787a1 1 0 0 0-1.412-1.416L7.29 18.287a1.004 1.004 0 0 0-.294.707v.001c0 .023.012.042.013.065a.923.923 0 0 0 .281.643l3.502 3.504a1 1 0 0 0 1.414-1.414l-1.797-1.798h5.318a5.276 5.276 0 0 0 5.27-5.27v-4.228a1 1 0 0 0-1-1Zm-6.41-3.496-1.795 1.795a1 1 0 1 0 1.414 1.414l3.5-3.5a1.003 1.003 0 0 0 0-1.417l-3.5-3.5a1 1 0 0 0-1.414 1.414l1.794 1.794H8.27A5.277 5.277 0 0 0 3 9.271V13.5a1 1 0 0 0 2 0V9.271a3.275 3.275 0 0 1 3.271-3.27Z', remplissage: YannRole.fixe(Color(0xFF00BA7C)))]);
+const picIgPartager = YannPictogramme(Size(24, 24), [
+  YannForme('M22 3 9.218 10.083', trait: YannRole.texte, epaisseur: 2),
+  YannForme('M11.698 20.334 22 3.001H2l7.218 7.083 2.48 10.25z', trait: YannRole.texte, epaisseur: 2),
+]);
+const _igSignet = 'M20 21 12 13.44 4 21V3h16v18z';
+const picIgEnregistrer = YannPictogramme(Size(24, 24), [YannForme(_igSignet, trait: YannRole.texte, epaisseur: 2)]);
+const picIgEnregistrerActif = YannPictogramme(Size(24, 24), [YannForme(_igSignet, remplissage: YannRole.texte, trait: YannRole.texte, epaisseur: 2)]);

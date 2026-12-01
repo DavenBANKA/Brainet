@@ -59,6 +59,15 @@ img {
   outline-offset: 2px;
 }
 
+/* Champs de saisie : pas de second cadre autour du champ au focus ; c'est le
+   contour du champ lui-même qui s'éclaire (sinon « un cadre dans le cadre »). */
+:where(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']), textarea, select):focus-visible {
+  outline: none;
+}
+:where(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']), textarea, select):focus {
+  border-color: var(--texte-principal);
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

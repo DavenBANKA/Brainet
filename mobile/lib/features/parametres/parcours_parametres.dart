@@ -11,6 +11,7 @@ import 'deconnexion.dart';
 import '../auth/auth_common.dart' show ouvrirDocument, siteYann;
 import 'documents.dart';
 import 'parametres_donnees.dart';
+import 'licences.dart';
 import 'parametres_screen.dart';
 
 /// Écran des paramètres branché : chaque entrée ouvre sa section.
@@ -80,6 +81,8 @@ class ApercuParametresEnDirect extends StatelessWidget {
     'securite': 'Sécurité',
     'notifications': 'Notifications',
     'apparence': 'Apparence',
+    'langue': 'Langue',
+    'bloques': 'Comptes bloqués',
     'favoris': 'Favoris',
     'badge': 'Badge Yann',
     'parrainage': 'Parrainage',
@@ -140,7 +143,7 @@ class _APropos extends StatelessWidget {
         onLigne: (l) => switch (l) {
           'Site officiel' => ouvrirDocument('/'),
           'Centre d’aide' => ParcoursParametres.ouvrir(context, const _Aide()),
-          'Licences' => showLicensePage(context: context, applicationName: 'Yann', applicationVersion: versionApplication),
+          'Licences' => ParcoursParametres.ouvrir(context, const LicencesScreen(version: versionApplication)),
           _ => documentsWeb[l] == null ? null : ouvrirDocument(documentsWeb[l]!),
         },
       );

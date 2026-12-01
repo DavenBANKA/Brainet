@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'traduction.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'api.dart';
@@ -127,6 +128,8 @@ class Session extends ChangeNotifier {
     final result = await api.get('/api/auth/me');
     user = Map<String, dynamic>.from(result['user']);
     role = result['role'] ?? 'student';
+    final langue = user?['settings']?['language'];
+    if (langue is String && langue.isNotEmpty) unawaited(Traduction.instance.definir(langue));
     final actives = user?['settings']?['notifications']?['enabled'] != false;
     unawaited(
       notifications

@@ -529,18 +529,18 @@ class ActionsSociales extends StatelessWidget {
     Widget action(String libelle, YannPictogramme pic, int? n, VoidCallback? onTap, {bool actif = false, bool coeur = false}) =>
         _ActionSociale(libelle: libelle, pic: pic, n: n, onTap: onTap, actif: actif, coeur: coeur, compteur: compteur);
     return SizedBox(
-      height: 44,
+      height: 42,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 6),
         child: Row(children: [
-          ..._gap(8, [
-            action(p.aime ? 'Je n’aime plus' : 'J’aime', p.aime ? picJaimeActif : picJaime, p.jaime, onJaime, actif: p.aime, coeur: true),
-            action('Commenter', picCommenter, p.commentaires, onCommenter),
-            action(p.republie ? 'Annuler la republication' : 'Republier', p.republie ? picRepublierActif : picRepublier, p.republications, onRepublier, actif: p.republie),
-            action('Partager', picPartager, null, onPartager),
+          ..._gap(0, [
+            action(p.aime ? 'Je n’aime plus' : 'J’aime', p.aime ? picIgJaimeActif : picIgJaime, p.jaime, onJaime, actif: p.aime, coeur: true),
+            action('Commenter', picIgCommenter, p.commentaires, onCommenter),
+            action(p.republie ? 'Annuler la republication' : 'Republier', p.republie ? picIgRepublierActif : picIgRepublier, p.republications, onRepublier, actif: p.republie),
+            action('Partager', picIgPartager, null, onPartager),
           ]),
           const Spacer(),
-          action(p.enregistre ? 'Retirer des favoris' : 'Enregistrer', p.enregistre ? picFavoriActif : picFavori, null, onEnregistrer, actif: p.enregistre),
+          action(p.enregistre ? 'Retirer des favoris' : 'Enregistrer', p.enregistre ? picIgEnregistrerActif : picIgEnregistrer, null, onEnregistrer, actif: p.enregistre),
         ]),
       ),
     );
@@ -598,14 +598,14 @@ class _ActionSocialeState extends State<_ActionSociale> with SingleTickerProvide
         },
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           SizedBox.square(
-            dimension: 44,
+            dimension: 40,
             child: Center(
               child: ScaleTransition(
                 scale: _echelle,
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 160),
                   transitionBuilder: (enfant, a) => ScaleTransition(scale: a, child: enfant),
-                  child: Pictogramme(widget.pic, key: ValueKey(widget.pic), taille: const Size(24, 24)),
+                  child: Pictogramme(widget.pic, key: ValueKey(widget.pic), taille: const Size(22, 22)),
                 ),
               ),
             ),
@@ -619,7 +619,7 @@ class _ActionSocialeState extends State<_ActionSociale> with SingleTickerProvide
               ),
               child: Padding(
                 key: ValueKey(n),
-                padding: const EdgeInsets.only(left: 2, right: 2),
+                padding: const EdgeInsets.only(right: 6),
                 child: Text(formatCompteur(n), style: widget.compteur),
               ),
             ),
@@ -849,32 +849,58 @@ class ApercuCombine extends StatelessWidget {
   const ApercuCombine({super.key, required this.p, this.onOuvrir});
   final PublicationVue p;
   final VoidCallback? onOuvrir;
+
+  /// Comme le web : carte 16:10 bord à bord (dégradé ou couverture), compteur 1/N,
+  /// « COMBINÉ · N PARTIES », titre et bouton blanc « Faites défiler → ».
   @override
   Widget build(BuildContext context) {
-    final c = YannColors.of(context);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      GestureDetector(
+    final n = int.tryParse(RegExp(r'(\d+)').firstMatch(p.surtitre)?.group(1) ?? '') ?? 0;
+    return Semantics(
+      button: true,
+      label: 'Lire le Combiné ${p.titre}',
+      excludeSemantics: true,
+      child: GestureDetector(
         onTap: onOuvrir,
-        child: Container(
-          height: 230,
-          decoration: BoxDecoration(color: c.surface, image: p.media == null ? null : DecorationImage(image: p.media!, fit: BoxFit.cover)),
+        child: AspectRatio(
+          aspectRatio: 16 / 10,
+          child: Stack(fit: StackFit.expand, children: [
+            const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment(-.6, -1), end: Alignment(.6, 1), colors: [Color(0xFF1B2A44), Color(0xFF3A1D3A)]))),
+            if (p.media != null) Image(image: p.media!, fit: BoxFit.cover, gaplessPlayback: true),
+            Positioned(
+              top: 10,
+              right: 10,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                decoration: BoxDecoration(color: const Color(0x99000000), borderRadius: BorderRadius.circular(99)),
+                child: Text('1/${n + 1}', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+              ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(20, 60, 20, 18),
+                decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Color(0xC7000000)])),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                  Text('COMBINÉ · $n PARTIES', style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 11, letterSpacing: 1.3)),
+                  const SizedBox(height: 4),
+                  Text(p.titre, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 22, height: 28 / 22, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 10),
+                  Container(
+                    height: 34,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(17)),
+                    child: const Text('Faites défiler →', style: TextStyle(color: Color(0xFF111111), fontSize: 13, fontWeight: FontWeight.w600)),
+                  ),
+                ]),
+              ),
+            ),
+          ]),
         ),
       ),
-      Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (p.surtitre.isNotEmpty) Text(p.surtitre, style: YannText.onglet11.copyWith(color: c.texteSecondaire)),
-          const SizedBox(height: 8),
-          Text(p.titre, style: YannText.titre20.copyWith(color: c.texte)),
-          if (p.sousTitre.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(p.sousTitre, style: YannText.petit12.copyWith(color: c.texteSecondaire)),
-          ],
-          const SizedBox(height: 8),
-          BoutonPlein('Ouvrir le Combiné', onTap: onOuvrir),
-        ]),
-      ),
-    ]);
+    );
   }
 }
 

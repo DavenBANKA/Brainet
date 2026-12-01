@@ -90,7 +90,7 @@ class ChampSaisie extends StatelessWidget {
           style: style,
           cursorColor: c.texte,
           textCapitalization: prefixe == null ? TextCapitalization.sentences : TextCapitalization.none,
-          decoration: InputDecoration.collapsed(hintText: indication, hintStyle: style.copyWith(color: c.texteSecondaire)).copyWith(
+          decoration: InputDecoration(isCollapsed: true, contentPadding: EdgeInsets.zero, filled: false, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, disabledBorder: InputBorder.none, hintText: indication, hintStyle: style.copyWith(color: c.texteSecondaire)).copyWith(
             counterText: '',
             prefixText: prefixe,
             prefixStyle: style.copyWith(color: c.texteSecondaire),

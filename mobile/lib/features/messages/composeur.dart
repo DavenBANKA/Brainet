@@ -64,7 +64,8 @@ class _ComposeurMessageState extends State<ComposeurMessage> {
             Expanded(
               child: Container(
                 constraints: const BoxConstraints(minHeight: 48),
-                decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(26)),
+                // Liseré très fin, presque invisible, autour de toute la pastille (comme WhatsApp).
+                decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(26), border: Border.all(color: c.bordure.withValues(alpha: .45), width: .5)),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                   _Icone(
                     libelle: _emojis ? 'Clavier' : 'Émojis',
@@ -86,7 +87,13 @@ class _ComposeurMessageState extends State<ComposeurMessage> {
                         cursorColor: c.texte,
                         decoration: InputDecoration(
                           isDense: true,
+                          filled: false,
                           border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
+                          errorBorder: InputBorder.none,
+                          focusedErrorBorder: InputBorder.none,
                           contentPadding: const EdgeInsets.symmetric(vertical: 12),
                           hintText: widget.enregistrement ? 'Enregistrement en cours…' : 'Message',
                           hintStyle: YannText.regular15.copyWith(color: icone, fontSize: 16),

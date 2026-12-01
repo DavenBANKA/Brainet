@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api.dart';
 import '../../core/session.dart';
+import '../../core/traduction.dart';
 import '../auth/auth_common.dart' show CriteresMotDePasse;
 import '../../ui/icons.dart';
 import '../../ui/social_kit.dart' show PublicationVue;
@@ -713,7 +714,10 @@ class _LangueEnDirectState extends _ReglagesState<LangueEnDirect> {
         return [
           titreParametre(context, 'Langue de l’application'),
           for (final e in _langues.entries)
-            ChoixParametre(e.value, choisi: e.key == l, onTap: e.key == l || envoi ? null : () => enregistrer({'language': e.key}, (r) => r['language'] = e.key)),
+            ChoixParametre(e.value, choisi: e.key == l, onTap: e.key == l || envoi ? null : () {
+              Traduction.instance.definir(e.key);
+              enregistrer({'language': e.key}, (r) => r['language'] = e.key);
+            }),
           texteParametre(context, 'Les contenus publiés par les membres restent dans leur langue d’origine.'),
         ];
       });

@@ -16,6 +16,7 @@ import 'features/notification_target.dart';
 import 'core/push.dart';
 import 'features/appels/appels.dart';
 import 'core/notifications_tel.dart';
+import 'core/traduction.dart';
 import 'ui/startup_screen.dart';
 
 void main() {
@@ -26,6 +27,7 @@ void main() {
   final holdLaunchScreen =
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
   if (holdLaunchScreen) binding.deferFirstFrame();
+  unawaited(Traduction.instance.charger());
   runApp(
     YannApp(
       session: Session(YannApi()),
@@ -194,12 +196,14 @@ class _YannAppState extends State<YannApp> with WidgetsBindingObserver {
         themeMode: widget.session.user == null || widget.session.needsOnboarding
             ? ThemeMode.dark
             : widget.session.themeMode,
-        builder: (context, child) => ColoredBox(
-          color: Theme.of(context).scaffoldBackgroundColor,
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 600),
-              child: child,
+        builder: (context, child) => TraducteurRendu(
+          child: ColoredBox(
+            color: Theme.of(context).scaffoldBackgroundColor,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 600),
+                child: child,
+              ),
             ),
           ),
         ),

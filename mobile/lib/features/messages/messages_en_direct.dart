@@ -2,9 +2,13 @@
 // vocal, blocage, suppression), nouveau message, groupes privés et communautés.
 import '../appels/appels.dart';
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
@@ -15,6 +19,7 @@ import '../../core/temps_reel.dart';
 import '../../ui/icons.dart';
 import '../../ui/social_kit.dart' show PublicationVue, FormatPublication;
 import '../../ui/widgets.dart' show showError, showMessage;
+import '../media.dart' show MediaView;
 import 'communautes.dart';
 import 'conversation.dart';
 import 'creation_espaces.dart';
@@ -326,8 +331,13 @@ class _ConversationsEnDirectState extends State<ConversationsEnDirect> {
 
 // ───────────────────────── Échange ─────────────────────────
 
+/// Fond sombre d'une vidéo sans aperçu (PNG 1 × 1).
+final _fondVideo = base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGMQEBACAABmADOIwFX+AAAAAElFTkSuQmCC');
+
 /// Messages de l'API → bulles Figma, avec séparateurs de jour.
-List<MessageVue> messagesDepuisApi(Session s, List<Map<String, dynamic>> lignes, {DateTime? maintenant}) {
+/// [distribue] : l'interlocuteur a reçu ce message (en ligne depuis) → ✓✓ ;
+/// [nouveaux] : identifiants à faire apparaître avec une animation.
+List<MessageVue> messagesDepuisApi(Session s, List<Map<String, dynamic>> lignes, {DateTime? maintenant, bool Function(Map<String, dynamic>)? distribue, Set<String> nouveaux = const {}}) {
   final n = maintenant ?? DateTime.now();
   final moiIds = {'${s.id}', '${s.user?['uid'] ?? ''}'}..remove('');
   final sortie = <MessageVue>[];
@@ -342,12 +352,28 @@ List<MessageVue> messagesDepuisApi(Session s, List<Map<String, dynamic>> lignes,
     final moi = moiIds.contains('${m['sender_id']}');
     final heure = d == null ? '' : '${_deux(d.hour)}:${_deux(d.minute)}';
     final contenu = '${m['content'] ?? ''}';
+    final id = '${m['id'] ?? ''}';
+    final etatLocal = m['_etat'];
+    final statut = !moi
+        ? 0
+        : etatLocal == 'envoi'
+            ? -1
+            : etatLocal == 'echec'
+                ? -2
+                : m['read'] == true
+                    ? 3
+                    : (distribue?.call(m) ?? false)
+                        ? 2
+                        : 1;
+    final progres = etatLocal == 'envoi' && m['media_type'] != 'text' ? (m['_progres'] as double? ?? 0) : null;
+    final anime = nouveaux.contains(id);
+    final apercu = m['_apercu'];
     sortie.add(switch (m['media_type']) {
-      'image' => MessageVue.photo(NetworkImage(s.api.mediaUrl(contenu)), texte: '', heure: heure, moi: moi),
-      'audio' => MessageVue.vocal(heure: heure, moi: moi, source: s.api.mediaUrl(contenu)),
-      'video' => MessageVue.texte('🎬 Vidéo', heure: heure, moi: moi),
-      'moment_reply' => MessageVue.texte(contenu, heure: heure, moi: moi, contexte: moi ? 'Vous avez répondu à son Moment' : 'A répondu à votre Moment'),
-      _ => MessageVue.texte(contenu, heure: heure, moi: moi),
+      'image' => MessageVue.photo(apercu is ImageProvider ? apercu : NetworkImage(s.api.mediaUrl(contenu)), texte: '', heure: heure, moi: moi, id: id, statut: statut, progression: progres, anime: anime, hauteur: 220),
+      'audio' => MessageVue.vocal(heure: heure, moi: moi, source: etatLocal == null ? s.api.mediaUrl(contenu) : null, id: id, statut: statut, progression: progres, anime: anime),
+      'video' => MessageVue.photo(apercu is ImageProvider ? apercu : MemoryImage(_fondVideo), texte: '', heure: heure, moi: moi, id: id, statut: statut, progression: progres, anime: anime, hauteur: 200, video: s.api.mediaUrl(contenu)),
+      'moment_reply' => MessageVue.texte(contenu, heure: heure, moi: moi, contexte: moi ? 'Vous avez répondu à son Moment' : 'A répondu à votre Moment', id: id, statut: statut, anime: anime),
+      _ => MessageVue.texte(contenu, heure: heure, moi: moi, id: id, statut: statut, anime: anime),
     });
   }
   return sortie;
@@ -373,27 +399,62 @@ class _ConversationEnDirectState extends State<ConversationEnDirect> {
   Timer? _minuterie;
   StreamSubscription<EvenementTempsReel>? _direct;
   List<Map<String, dynamic>>? _lignes;
-  bool _erreur = false, _echec = false, _envoi = false, _enregistre = false, _lecture = false;
+  bool _erreur = false, _echec = false, _enregistre = false, _lecture = false;
   late bool _bloquee = widget.bloquee;
   String? _brouillonEchoue;
+  /// Messages en cours d'envoi (affichés tout de suite, avec progression).
+  final _attente = <Map<String, dynamic>>[];
+  /// Identifiants déjà affichés : les autres apparaissent avec une animation.
+  Set<String>? _connus;
+  final _nouveaux = <String>{};
+  /// Présence de l'interlocuteur (coches ✓✓ « distribué »).
+  bool _enLigne = false;
+  int? _vuA;
+  Timer? _presence;
+  int _local = 0;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_lignes == null && !_lecture) {
       _charger();
-      // Temps réel : relecture à chaque message de cette conversation ; relève lente en secours.
-      _direct = _s.tempsReel.ecouter(['message:new'], (e) {
-        if ('${e.donnees['conversationId']}' == widget.conversationId) _charger();
+      // Temps réel : nouveau message, message lu (coches bleues), message supprimé.
+      _direct = _s.tempsReel.ecouter(['message:new', 'message:read', 'message:deleted'], (e) {
+        if ('${e.donnees['conversationId']}' != widget.conversationId) return;
+        _charger();
+        if (e.type == 'message:new') _lirePresence();
       });
       _minuterie = Timer.periodic(widget.intervalle * 6, (_) => _charger());
+      _lirePresence();
+      _presence = Timer.periodic(const Duration(seconds: 20), (_) => _lirePresence());
     }
+  }
+
+  Future<void> _lirePresence() async {
+    final autre = widget.autreId;
+    if (autre == null || autre.isEmpty) return;
+    try {
+      final r = await _s.api.get('/api/realtime/presence', {'ids': autre}) as Map;
+      final p = r[autre] as Map?;
+      if (!mounted || p == null) return;
+      setState(() {
+        _enLigne = p['online'] == true;
+        _vuA = (p['lastSeen'] as num?)?.toInt();
+      });
+    } catch (_) {}
+  }
+
+  bool _distribue(Map<String, dynamic> m) {
+    if (_enLigne) return true;
+    final d = _date(m['created_at']);
+    return d != null && _vuA != null && _vuA! >= d.millisecondsSinceEpoch;
   }
 
   @override
   void dispose() {
     _direct?.cancel();
     _minuterie?.cancel();
+    _presence?.cancel();
     _champ.dispose();
     _defilement.dispose();
     _micro?.dispose();
@@ -411,7 +472,15 @@ class _ConversationEnDirectState extends State<ConversationEnDirect> {
       final l = rows(await _s.api.get('/api/messages/messages/${widget.conversationId}'));
       if (!mounted) return;
       final change = l.length != (_lignes?.length ?? -1);
+      final ids = {for (final m in l) '${m['id']}'};
       setState(() {
+        final connus = _connus;
+        if (connus == null) {
+          _connus = ids;
+        } else {
+          _nouveaux.addAll(ids.difference(connus));
+          connus.addAll(ids);
+        }
         _lignes = l;
         _erreur = false;
       });
@@ -423,35 +492,128 @@ class _ConversationEnDirectState extends State<ConversationEnDirect> {
     }
   }
 
-  Future<void> _envoyer({String? contenu, String type = 'text'}) async {
-    if (_envoi || _bloquee) return;
+  /// Ajoute un message « en cours d'envoi » visible tout de suite (horloge, progression).
+  Map<String, dynamic> _enAttente(String type, String contenu, {ImageProvider? apercu}) {
+    final m = <String, dynamic>{
+      'id': 'local-${_local++}',
+      'sender_id': _s.id,
+      'content': contenu,
+      'media_type': type,
+      'created_at': DateTime.now().toUtc().toIso8601String(),
+      '_etat': 'envoi',
+      '_progres': 0.0,
+      if (apercu != null) '_apercu': apercu,
+    };
+    setState(() {
+      _attente.add(m);
+      _nouveaux.add('${m['id']}');
+    });
+    _versLeBas();
+    return m;
+  }
+
+  Future<void> _envoyer({String? contenu, String type = 'text', Map<String, dynamic>? attente}) async {
+    if (_bloquee) return;
     final texte = (contenu ?? _champ.text).trim();
     if (texte.isEmpty) return;
-    setState(() {
-      _envoi = true;
-      _echec = false;
-    });
+    if (contenu == null) _champ.clear();
+    final m = attente ?? _enAttente(type, texte);
+    setState(() => _echec = false);
     try {
-      await _s.api.post('/api/messages/messages', {
+      final r = await _s.api.post('/api/messages/messages', {
         'conversationId': widget.conversationId,
         'senderId': _s.id,
         'senderType': _s.role,
         'content': texte,
         'mediaType': type,
       });
-      if (contenu == null) _champ.clear();
       _brouillonEchoue = null;
+      // Le vrai message remplace la bulle provisoire sans rejouer l'animation.
+      final id = r is Map ? '${r['id'] ?? (r['message'] is Map ? r['message']['id'] : '')}' : '';
+      if (id.isNotEmpty) _connus?.add(id);
       await _charger();
+      if (mounted) setState(() => _attente.remove(m));
     } catch (_) {
       if (mounted) {
         setState(() {
+          m['_etat'] = 'echec';
           _echec = true;
-          _brouillonEchoue = contenu == null ? texte : null;
+          _brouillonEchoue = type == 'text' ? texte : null;
         });
       }
-    } finally {
-      if (mounted) setState(() => _envoi = false);
     }
+  }
+
+  /// Envoi d'une pièce jointe : bulle visible tout de suite avec sa progression.
+  Future<void> _envoyerFichier(Uint8List octets, String nom, String type, {String? mime, ImageProvider? apercu, String route = 'post'}) async {
+    final m = _enAttente(type, '', apercu: apercu);
+    var dernier = DateTime(0);
+    try {
+      final r = await _s.api.upload(octets, nom, mime: mime, type: route, progression: (p) {
+        final t = DateTime.now();
+        if (p < 1 && t.difference(dernier).inMilliseconds < 120) return;
+        dernier = t;
+        if (mounted) setState(() => m['_progres'] = p * .95);
+      });
+      if (!mounted) return;
+      await _envoyer(contenu: '${r['url']}', type: type == 'image' || type == 'audio' ? type : '${r['type'] ?? type}', attente: m);
+    } catch (e) {
+      if (mounted) {
+        setState(() => m['_etat'] = 'echec');
+        showError(context, e);
+      }
+    }
+  }
+
+  /// Appui long sur une bulle : copier, partager, supprimer (ses propres messages).
+  Future<void> _optionsMessage(MessageVue v) async {
+    final id = v.id;
+    if (id == null || id.startsWith('local-')) return;
+    final ligne = (_lignes ?? const []).firstWhere((m) => '${m['id']}' == id, orElse: () => const {});
+    final contenu = '${ligne['content'] ?? ''}';
+    final type = '${ligne['media_type'] ?? 'text'}';
+    final moi = v.moi;
+    final choix = await _panneau<String>(
+      context,
+      (c) => PanneauLignes(titre: 'Message', lignes: [
+        if (type == 'text' || type == 'moment_reply') LigneAction('Copier', YannIcons.copier, onTap: () => Navigator.pop(c, 'copier')),
+        LigneAction('Partager', YannIcons.partagerSysteme, onTap: () => Navigator.pop(c, 'partager')),
+        if (moi) LigneAction('Supprimer', YannIcons.poubelle, danger: true, onTap: () => Navigator.pop(c, 'supprimer')),
+      ]),
+    );
+    if (!mounted || choix == null) return;
+    final texte = type == 'text' || type == 'moment_reply' ? contenu : _s.api.mediaUrl(contenu);
+    switch (choix) {
+      case 'copier':
+        await Clipboard.setData(ClipboardData(text: texte));
+        if (mounted) showMessage(context, 'Message copié');
+      case 'partager':
+        await SharePlus.instance.share(ShareParams(text: texte));
+      case 'supprimer':
+        if (!await _confirmer(context, titre: 'Supprimer ce message ?', texte: 'Il sera supprimé pour tout le monde.', action: 'Supprimer')) return;
+        try {
+          await _s.api.delete('/api/messages/message/$id', {..._s.identity, 'userId': _s.id});
+          await _charger();
+        } catch (e) {
+          if (mounted) showError(context, e);
+        }
+    }
+  }
+
+  void _ouvrirMedia(MessageVue v) {
+    final video = v.video;
+    final image = v.image;
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => Scaffold(
+        backgroundColor: Colors.black,
+        appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white),
+        body: Center(
+          child: video != null
+              ? MediaView(source: video, type: 'video', active: true)
+              : (image == null ? const SizedBox() : InteractiveViewer(child: Image(image: image))),
+        ),
+      ),
+    ));
   }
 
   Future<void> _piece([String? direct]) async {
@@ -468,16 +630,12 @@ class _ConversationEnDirectState extends State<ConversationEnDirect> {
       final p = ImagePicker();
       final f = choix == 'video' ? await p.pickVideo(source: ImageSource.gallery) : await p.pickImage(source: choix == 'camera' ? ImageSource.camera : ImageSource.gallery);
       if (f == null) return;
-      setState(() => _envoi = true);
-      final r = await _s.api.upload(await f.readAsBytes(), f.name, mime: f.mimeType);
+      final octets = await f.readAsBytes();
       if (!mounted) return;
-      setState(() => _envoi = false);
-      await _envoyer(contenu: '${r['url']}', type: '${r['type'] ?? (choix == 'video' ? 'video' : 'image')}');
+      final video = choix == 'video';
+      await _envoyerFichier(octets, f.name, video ? 'video' : 'image', mime: f.mimeType, apercu: video ? null : MemoryImage(octets));
     } catch (e) {
-      if (mounted) {
-        setState(() => _envoi = false);
-        showError(context, e);
-      }
+      if (mounted) showError(context, e);
     }
   }
 
@@ -489,11 +647,7 @@ class _ConversationEnDirectState extends State<ConversationEnDirect> {
         if (!mounted) return;
         setState(() => _enregistre = false);
         if (chemin == null) return;
-        setState(() => _envoi = true);
-        final r = await _s.api.upload(await XFile(chemin).readAsBytes(), kIsWeb ? 'message.webm' : 'message.m4a', type: 'audio');
-        if (!mounted) return;
-        setState(() => _envoi = false);
-        await _envoyer(contenu: '${r['url']}', type: 'audio');
+        await _envoyerFichier(await XFile(chemin).readAsBytes(), kIsWeb ? 'message.webm' : 'message.m4a', 'audio', route: 'audio');
         return;
       }
       if (!await micro.hasPermission()) {
@@ -504,10 +658,7 @@ class _ConversationEnDirectState extends State<ConversationEnDirect> {
       await micro.start(RecordConfig(encoder: kIsWeb ? AudioEncoder.opus : AudioEncoder.aacLc), path: chemin);
       if (mounted) setState(() => _enregistre = true);
     } catch (e) {
-      if (mounted) {
-        setState(() => _envoi = false);
-        showError(context, e);
-      }
+      if (mounted) showError(context, e);
     }
   }
 
@@ -570,12 +721,14 @@ class _ConversationEnDirectState extends State<ConversationEnDirect> {
       etat: _erreur ? EtatConversation.inaccessible : (lignes != null && lignes.isEmpty ? EtatConversation.vide : EtatConversation.echanges),
       inaccessible: _erreur ? ('Conversation indisponible', 'Elle n’a pas pu être chargée. Vérifiez votre connexion.', 'Retour aux conversations') : null,
       chargementAnciens: lignes == null && !_erreur,
-      messages: lignes == null ? const [] : messagesDepuisApi(_s, lignes),
+      messages: lignes == null ? const [] : messagesDepuisApi(_s, [...lignes, ..._attente], distribue: _distribue, nouveaux: _nouveaux),
       composeur: _bloquee ? Composeur.bloque : Composeur.normal,
       controleur: _champ,
       defilement: _defilement,
       enregistrement: _enregistre,
       echec: _echec,
+      onAppuiLongMessage: _optionsMessage,
+      onOuvrirMedia: _ouvrirMedia,
       onReessayer: () => _envoyer(contenu: _brouillonEchoue),
       onRetour: () => Navigator.maybePop(context),
       onAction: _action,

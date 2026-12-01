@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.10+11
+version: 1.0.11+12
 
 environment:
   sdk: ^3.12.2
@@ -84,6 +84,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/figma/
+    - assets/i18n/
     - assets/Emblème abstrait noir sur fond transparent.png
     - assets/Logo abstrait blanc sur fond transparent.png
   # Inter 4 variable (axes wght et opsz) : la graisse est appliquée par

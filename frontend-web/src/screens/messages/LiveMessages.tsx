@@ -5,8 +5,10 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useApi } from '../../lib/useApi'
 import {
-  fetchConversations, fetchMessages, isMe, mediaUrl, openConversation, searchUsers, sendMessage, toPerson, unblockUser, uploadFile,
+  fetchConversations, fetchMessages, isMe, mediaUrl, myId, openConversation, searchUsers, sendMessage, toPerson, unblockUser, uploadFile,
 } from '../../lib/yann'
+import { api } from '../../lib/api'
+import { onRealtime } from '../../lib/realtime'
 import { toast } from '../../lib/store'
 import { ChatPane, Messenger, PaneScroll, type ChatMessage } from '../../features/messages/Messenger'
 import { Avatar } from '../../ui/Avatar'
@@ -63,24 +65,62 @@ function Chat({ id }: { id: string }) {
   const other = conv?.otherParticipant as { username?: string | null; settings?: { username?: string } ; id?: string } | undefined
   const calls = useCalls()
   const profileHref = other ? `/u/${encodeURIComponent(other.username || other.settings?.username || String(other.id || ''))}` : ''
-  const list: ChatMessage[] = (msgs.data || []).map((m) => ({
-    id: m.id, mine: isMe(m.sender_id), text: m.content, time: m.created_at, read: Boolean(m.is_read),
+  // Présence de l'interlocuteur : ✓✓ gris dès qu'il a été en ligne depuis l'envoi.
+  const otherId = String(conv?.otherParticipant?.id || '')
+  const [vu, setVu] = useState<{ online: boolean; lastSeen: number | null }>({ online: false, lastSeen: null })
+  useEffect(() => {
+    if (!otherId) return
+    let actif = true
+    const lire = () => api<Record<string, { online: boolean; lastSeen: number | null }>>(`/realtime/presence?ids=${encodeURIComponent(otherId)}`).then((r) => { if (actif && r[otherId]) setVu(r[otherId]) }).catch(() => undefined)
+    lire()
+    const t = window.setInterval(lire, 20_000)
+    return () => { actif = false; window.clearInterval(t) }
+  }, [otherId])
+  // Accusés « vu » et suppressions en direct.
+  useEffect(() => onRealtime((e) => {
+    const d = e.data as { conversationId?: string }
+    if ((e.type === 'message:read' || e.type === 'message:deleted') && d.conversationId === id) refresh()
+  }), [id, refresh])
+  const [attente, setAttente] = useState<ChatMessage[]>([])
+  const list: ChatMessage[] = [...(msgs.data || []).map((m) => ({
+    id: m.id, mine: isMe(m.sender_id), text: m.content, time: m.created_at, read: Boolean(m.is_read ?? (m as { read?: boolean }).read),
+    delivered: vu.online || (vu.lastSeen != null && vu.lastSeen >= Date.parse(m.created_at)),
     mediaUrl: m.media_url && m.media_type !== 'moment_reply' ? mediaUrl(m.media_url) : null, mediaType: m.media_url ? m.media_type : null,
     moment: m.media_type === 'moment_reply' ? momentRef(m.media_url) : null,
-  }))
-  const send = async (text: string, media?: { url: string; type: string }) => {
+  })), ...attente]
+  // Envoi visible tout de suite (horloge), remplacé par le vrai message à la réponse.
+  const send = async (text: string, media?: { url: string; type: string }, local?: ChatMessage) => {
+    const provisoire: ChatMessage = local ?? { id: `local-${Date.now()}`, mine: true, text, time: new Date().toISOString(), pending: true }
+    if (!local) setAttente((l) => [...l, provisoire])
     try {
       const m = await sendMessage(id, text, media)
       msgs.setData((l) => [...(l || []), m])
+      setAttente((l) => l.filter((x) => x.id !== provisoire.id))
       convs.refresh()
-    } catch (e) { toast(e instanceof Error ? e.message : 'Message non envoyé'); throw e }
+    } catch (e) {
+      setAttente((l) => l.map((x) => (x.id === provisoire.id ? { ...x, pending: false, failed: true } : x)))
+      toast(e instanceof Error ? e.message : 'Message non envoyé')
+      throw e
+    }
   }
   const attach = async (f: File) => {
+    const type = f.type.startsWith('image') ? 'image' : f.type.startsWith('video') ? 'video' : f.type.startsWith('audio') ? 'audio' : 'file'
+    // Aperçu local dans la discussion pendant le transfert.
+    const local: ChatMessage = { id: `local-${Date.now()}`, mine: true, text: '', time: new Date().toISOString(), pending: true, mediaUrl: URL.createObjectURL(f), mediaType: type }
+    setAttente((l) => [...l, local])
     try {
-      toast('Envoi de la pièce jointe…')
       const r = await uploadFile(f, f.type.startsWith('audio') ? 'audio' : 'media')
-      await send('', { url: r.url, type: f.type.startsWith('image') ? 'image' : f.type.startsWith('video') ? 'video' : f.type.startsWith('audio') ? 'audio' : 'file' })
-    } catch (e) { toast(e instanceof Error ? e.message : 'Envoi impossible') }
+      await send('', { url: r.url, type }, local)
+    } catch (e) {
+      setAttente((l) => l.map((x) => (x.id === local.id ? { ...x, pending: false, failed: true } : x)))
+      toast(e instanceof Error ? e.message : 'Envoi impossible')
+    }
+  }
+  const supprimer = async (mid: string) => {
+    try {
+      await api(`/messages/message/${encodeURIComponent(mid)}?userId=${encodeURIComponent(myId())}`, { method: 'DELETE' })
+      msgs.setData((l) => (l || []).filter((m) => m.id !== mid))
+    } catch (e) { toast(e instanceof Error ? e.message : 'Suppression impossible') }
   }
   return (
     <ChatPane
@@ -100,6 +140,7 @@ function Chat({ id }: { id: string }) {
       onRetry={msgs.refresh}
       onSend={(t) => send(t)}
       onAttach={attach}
+      onDeleteMessage={supprimer}
       footer={conv?.blockedByMe ? (
         <div className="bn-wa-footer">
           <Ban size={18} aria-hidden="true" /> Vous avez bloqué ce compte.

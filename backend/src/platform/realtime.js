@@ -19,6 +19,13 @@ const CANAL = 'yann_events';
 const local = new EventEmitter();
 local.setMaxListeners(0);
 const connexions = new Set();
+/** Dernière présence connue par identifiant (accusés « distribué » de la messagerie). */
+const derniereVue = new Map();
+function marquerVu(keys) {
+  const t = Date.now();
+  for (const k of keys) derniereVue.set(String(k), t);
+  if (derniereVue.size > 50000) derniereVue.clear();
+}
 let ecoute = null; // client pg dédié au LISTEN
 let instance = randomUUID();
 
@@ -110,8 +117,14 @@ export async function ouvrirFlux(req, res, { keys, admin = false }) {
   res.write('retry: 3000\n\n');
   const c = { res, keys: new Set([...keys].map(String)), admin, followed: admin ? new Set() : await suivis(keys) };
   connexions.add(c);
+  if (!admin) {
+    marquerVu(c.keys);
+  }
   envoyer(res, 'ready', { at: new Date().toISOString() });
-  const battement = setInterval(() => { try { res.write(': ping\n\n'); } catch { /* fermé */ } }, 25_000);
+  const battement = setInterval(() => {
+    try { res.write(': ping\n\n'); } catch { /* fermé */ }
+    if (!admin) marquerVu(c.keys);
+  }, 25_000);
   battement.unref?.();
   // Rafraîchit la liste des comptes suivis quand ce membre suit / ne suit plus quelqu'un.
   const majSuivis = (evt) => {
@@ -122,7 +135,22 @@ export async function ouvrirFlux(req, res, { keys, admin = false }) {
     clearInterval(battement);
     local.off('evt', majSuivis);
     connexions.delete(c);
+    if (!admin) marquerVu(c.keys);
   });
+}
+
+/**
+ * Présence des membres : en ligne maintenant (flux ouvert sur cette instance)
+ * et dernière présence connue (horodatage ms), pour les accusés de la messagerie.
+ */
+export function presence(ids) {
+  const sortie = {};
+  for (const id of ids) {
+    const k = String(id);
+    const online = [...connexions].some((c) => !c.admin && c.keys.has(k));
+    sortie[k] = { online, lastSeen: online ? Date.now() : (derniereVue.get(k) || null) };
+  }
+  return sortie;
 }
 
 /** Nombre de connexions ouvertes (supervision). */

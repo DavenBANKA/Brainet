@@ -564,9 +564,9 @@ class _ActionSociale extends StatefulWidget {
 class _ActionSocialeState extends State<_ActionSociale> with SingleTickerProviderStateMixin {
   late final AnimationController _a = AnimationController(vsync: this, duration: const Duration(milliseconds: 420));
   late final Animation<double> _echelle = TweenSequence<double>([
-    TweenSequenceItem(tween: Tween(begin: 1, end: .78).chain(CurveTween(curve: Curves.easeOut)), weight: 25),
-    TweenSequenceItem(tween: Tween(begin: .78, end: 1.22).chain(CurveTween(curve: Curves.easeOut)), weight: 35),
-    TweenSequenceItem(tween: Tween(begin: 1.22, end: 1).chain(CurveTween(curve: Curves.elasticOut)), weight: 40),
+    TweenSequenceItem(tween: Tween<double>(begin: 1, end: .78).chain(CurveTween(curve: Curves.easeOut)), weight: 25),
+    TweenSequenceItem(tween: Tween<double>(begin: .78, end: 1.22).chain(CurveTween(curve: Curves.easeOut)), weight: 35),
+    TweenSequenceItem(tween: Tween<double>(begin: 1.22, end: 1).chain(CurveTween(curve: Curves.elasticOut)), weight: 40),
   ]).animate(_a);
 
   @override

@@ -61,7 +61,11 @@ Future<bool> connexionGoogle(BuildContext context) async {
     if (names.first.isNotEmpty) 'firstName': names.first,
     if (names.length > 1) 'lastName': names.skip(1).join(' '),
   });
-  await s.accept(r['token'], Map<String, dynamic>.from(r['student']), 'student', google: true);
-  await s.refreshUser();
+  await s.accept(r['token'], Map<String, dynamic>.from(r['student']), 'student', google: true, notifier: false);
+  try {
+    await s.refreshUser();
+  } catch (_) {
+    s.prevenir();
+  }
   return true;
 }

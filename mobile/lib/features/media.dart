@@ -188,7 +188,7 @@ class _VideoViewState extends State<VideoView> with WidgetsBindingObserver {
 
   Future<void> initialize() async {
     try {
-      await controller.initialize();
+      await controller.initialize().timeout(const Duration(seconds: 25));
       await controller.setLooping(true);
       if (!mounted) return;
       setState(() => ready = true);

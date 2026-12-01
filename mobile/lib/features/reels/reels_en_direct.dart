@@ -83,7 +83,7 @@ class _ReelsEnDirectState extends State<ReelsEnDirect> {
         liste.add(_Reel(
           id: p.id,
           auteurId: auteurId,
-          video: url.isEmpty ? null : _s.api.mediaUrl(url),
+          video: p.videoUrl ?? (url.isEmpty || url.trim().startsWith('{') || url.trim().startsWith('[') ? null : _s.api.mediaUrl(url)),
           mien: mien,
           legendeLongue: texte.length > 90,
           vue: ReelVue(

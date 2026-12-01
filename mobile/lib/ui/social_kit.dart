@@ -81,7 +81,7 @@ class EnTeteFil extends StatelessWidget {
       height: YannSize.enTete,
       child: Stack(
         children: [
-          Positioned(left: 0, top: 6, child: Touche(libelle: 'Créer', onTap: onCreer, child: const Pictogramme(picPlus))),
+          Positioned(left: 4, top: 9, child: Touche(libelle: 'Créer', onTap: onCreer, taille: 38, child: const Pictogramme(picPlus, taille: Size(17, 17)))),
           Positioned(
             left: 0,
             right: 0,

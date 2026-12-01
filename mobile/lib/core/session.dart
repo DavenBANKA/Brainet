@@ -120,6 +120,9 @@ class Session extends ChangeNotifier {
     }
   }
 
+  /// Prévient l'interface (après une connexion dont le profil n'a pas pu être relu).
+  void prevenir() => notifyListeners();
+
   Future<void> refreshUser() async {
     final result = await api.get('/api/auth/me');
     user = Map<String, dynamic>.from(result['user']);
@@ -138,12 +141,19 @@ class Session extends ChangeNotifier {
       'email': email.trim(),
       'password': password,
     });
+    // Profil complet (/me) lu AVANT de prévenir l'interface : sinon l'écran
+    // d'étapes s'affichait un instant, le temps de savoir que le profil est complet.
     await accept(
       result['token'],
       Map<String, dynamic>.from(result['user']),
       result['userType'] ?? 'student',
+      notifier: false,
     );
-    await refreshUser();
+    try {
+      await refreshUser();
+    } catch (_) {
+      notifyListeners();
+    }
   }
 
   Future<void> register(Map<String, dynamic> data) async {
@@ -160,6 +170,7 @@ class Session extends ChangeNotifier {
     Map<String, dynamic> profile,
     String type, {
     bool google = false,
+    bool notifier = true,
   }) async {
     await notifications.detach();
     await tokenStore.write(token);
@@ -169,7 +180,7 @@ class Session extends ChangeNotifier {
     api.token = token;
     user = profile;
     role = type;
-    notifyListeners();
+    if (notifier) notifyListeners();
   }
 
   Future<void> signOut() async {

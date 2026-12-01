@@ -23,9 +23,10 @@ Widget badgeLive() => Container(
     );
 
 Widget pastille(IconData i, String t) => Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(color: const Color(0x73000000), borderRadius: BorderRadius.circular(99)),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(i, size: 13, color: Colors.white), const SizedBox(width: 4), Text(t, style: const TextStyle(color: Colors.white, fontSize: 12))]),
+      height: 28,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(color: const Color(0x4D000000), borderRadius: BorderRadius.circular(14)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(i, size: 15, color: Colors.white), const SizedBox(width: 4), Text(t, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600))]),
     );
 
 String _depuis(String iso) {
@@ -210,40 +211,56 @@ mixin _Salle<T extends StatefulWidget> on State<T> {
         setState(() => flottants.remove(c));
       });
 
-  void voirCommentaires(Session s) => ouvrirCommentaires(context, s, () => commentaires, majCommentaires);
+  void voirCommentaires(Session s, String? liveId) => ouvrirCommentaires(context, s, () => commentaires, majCommentaires,
+      onEnvoyer: liveId == null ? null : (t) => s.api.post('/api/rtc/lives/$liveId/comment', {'text': t}).then((_) {}, onError: (_) {}));
 
-  Widget colonne(Session s, String? liveId, List<Widget> extra) => Positioned(
-        right: 10,
-        bottom: 76 + MediaQuery.paddingOf(context).bottom,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          BoutonLive(icone: Icons.favorite, libelle: 'J’aime ($likes)', texte: compte(likes), style: 1, onTap: () => jaime(s, liveId)),
-          BoutonLive(icone: Icons.chat_bubble_outline, libelle: 'Commentaires (${commentaires.length})', texte: compte(commentaires.length), onTap: () => voirCommentaires(s)),
-          ...extra,
-        ]),
-      );
-
-  Widget saisie(Session s, String liveId) => Positioned(
-        left: 12,
-        right: 84,
-        bottom: 12 + MediaQuery.paddingOf(context).bottom,
-        child: TextField(
-          controller: champ,
-          maxLength: 300,
-          style: const TextStyle(color: Colors.white),
-          textInputAction: TextInputAction.send,
-          onSubmitted: (_) => _envoyer(s, liveId),
-          decoration: InputDecoration(
-            counterText: '',
-            hintText: 'Ajouter un commentaire…',
-            hintStyle: const TextStyle(color: Colors.white70),
-            filled: true,
-            fillColor: const Color(0x29FFFFFF),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(99), borderSide: BorderSide.none),
-            suffixIcon: IconButton(tooltip: 'Envoyer', icon: const Icon(Icons.send, color: Colors.white), onPressed: () => _envoyer(s, liveId)),
+  /// Barre du bas façon TikTok Live : champ « Ajouter un commentaire… » puis boutons ronds de 40.
+  Widget barre(Session s, String liveId, List<Widget> actions) => Positioned(
+        left: 0,
+        right: 0,
+        bottom: 0,
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
+            child: Row(children: [
+              Expanded(
+                child: SizedBox(
+                  height: 40,
+                  child: ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: champ,
+                    builder: (_, v, _) => TextField(
+                      controller: champ,
+                      maxLength: 300,
+                      style: const TextStyle(color: Colors.white, fontSize: 14),
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: (_) => _envoyer(s, liveId),
+                      decoration: InputDecoration(
+                        counterText: '',
+                        hintText: 'Ajouter un commentaire…',
+                        hintStyle: const TextStyle(color: Color(0xB3FFFFFF), fontSize: 14),
+                        filled: true,
+                        fillColor: const Color(0x4D000000),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
+                        suffixIcon: v.text.trim().isEmpty
+                            ? null
+                            : IconButton(tooltip: 'Envoyer', icon: const Icon(Icons.send_rounded, color: Colors.white, size: 20), onPressed: () => _envoyer(s, liveId)),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              for (final a in actions) ...[const SizedBox(width: 8), a],
+            ]),
           ),
         ),
       );
+
+  RondLive boutonCommentaires(Session s, String? liveId) =>
+      RondLive(icone: Icons.chat_bubble_outline_rounded, libelle: 'Commentaires (${commentaires.length})', onTap: () => voirCommentaires(s, liveId));
+
+  RondLive boutonJaime(Session s, String? liveId) => RondLive(icone: Icons.favorite_rounded, libelle: 'J’aime (${compte(likes)})', coeur: true, onTap: () => jaime(s, liveId));
 
   Future<void> _envoyer(Session s, String liveId) async {
     final t = champ.text.trim();
@@ -481,65 +498,93 @@ class _LiveSpectateurState extends State<LiveSpectateur> with _Salle {
         child: Stack(fit: StackFit.expand, children: [
           ScenePartagee(session: _s, tuiles: tuiles),
           _ombre(),
+          // En-tête façon TikTok Live : capsule de l'animateur (avatar, nom, j'aime, +),
+          // à droite le nombre de spectateurs et la fermeture.
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Flexible(
-                  child: Container(
-                    padding: const EdgeInsets.fromLTRB(4, 4, 6, 4),
-                    decoration: BoxDecoration(color: const Color(0x59000000), borderRadius: BorderRadius.circular(99)),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Visage(session: _s, nom: nom, avatar: h['avatar_url'] as String?, taille: 34),
-                      const SizedBox(width: 8),
-                      Flexible(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                        Text(nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
-                        Text('${_live?['title'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 11)),
-                      ])),
-                      if (_live != null && !_suivi) ...[
-                        const SizedBox(width: 8),
-                        FilledButton(
-                          style: FilledButton.styleFrom(backgroundColor: _rose, minimumSize: const Size(0, 30), padding: const EdgeInsets.symmetric(horizontal: 12), shape: const StadiumBorder()),
-                          onPressed: () async {
-                            try {
-                              await _s.api.post('/api/social/follow', {'followerId': _s.id, 'followerType': _s.identity['userType'], 'followingId': '${h['id']}', 'followingType': 'student'});
-                              if (mounted) setState(() => _suivi = true);
-                            } catch (_) {}
-                          },
-                          child: const Text('Suivre', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+              padding: const EdgeInsets.fromLTRB(10, 8, 6, 0),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Flexible(
+                    child: Container(
+                      height: 40,
+                      padding: const EdgeInsets.fromLTRB(3, 3, 4, 3),
+                      decoration: BoxDecoration(color: const Color(0x4D000000), borderRadius: BorderRadius.circular(20)),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Visage(session: _s, nom: nom, avatar: h['avatar_url'] as String?, taille: 34),
+                        const SizedBox(width: 7),
+                        Flexible(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                            Text(nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700, height: 1.15)),
+                            Text('${compte(likes)} j’aime', maxLines: 1, style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 10.5, height: 1.2)),
+                          ]),
                         ),
-                      ],
-                    ]),
+                        const SizedBox(width: 8),
+                        if (_live != null && !_suivi)
+                          Semantics(
+                            button: true,
+                            label: 'Suivre $nom',
+                            excludeSemantics: true,
+                            child: GestureDetector(
+                              onTap: () async {
+                                try {
+                                  await _s.api.post('/api/social/follow', {'followerId': _s.id, 'followerType': _s.identity['userType'], 'followingId': '${h['id']}', 'followingType': 'student'});
+                                  if (mounted) setState(() => _suivi = true);
+                                } catch (_) {}
+                              },
+                              child: Container(
+                                height: 30,
+                                padding: const EdgeInsets.symmetric(horizontal: 12),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(color: _rose, borderRadius: BorderRadius.circular(15)),
+                                child: const Text('Suivre', style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                              ),
+                            ),
+                          )
+                        else
+                          const SizedBox(width: 4),
+                      ]),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Padding(padding: const EdgeInsets.only(top: 12), child: badgeLive()),
-                const SizedBox(width: 6),
-                Padding(padding: const EdgeInsets.only(top: 10), child: pastille(Icons.visibility_outlined, '$spectateurs')),
-                IconButton(tooltip: 'Quitter le live', onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.close, color: Colors.white)),
+                  const Spacer(),
+                  pastille(Icons.person_outline_rounded, compte(spectateurs)),
+                  IconButton(tooltip: 'Quitter le live', onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.close_rounded, color: Colors.white, size: 26)),
+                ]),
+                const SizedBox(height: 8),
+                Row(children: [
+                  badgeLive(),
+                  const SizedBox(width: 6),
+                  if ('${_live?['title'] ?? ''}'.isNotEmpty)
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(color: const Color(0x4D000000), borderRadius: BorderRadius.circular(10)),
+                        child: Text('${_live?['title']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w500)),
+                      ),
+                    ),
+                ]),
               ]),
             ),
           ),
           CoucheCoeurs(coeurs: coeurs),
           if (_live != null && _termine == null) ...[
             vueFlottants(_s),
-            colonne(_s, widget.liveId, _scene
-                ? [
-                    BoutonLive(icone: _micro ? Icons.mic : Icons.mic_off, libelle: _micro ? 'Couper le micro' : 'Activer le micro', texte: 'Micro', style: _micro ? 0 : 2, onTap: () {
-                      setState(() => _micro = !_micro);
-                      _m?.micro(_micro);
-                    }),
-                    BoutonLive(icone: _camera ? Icons.videocam : Icons.videocam_off, libelle: _camera ? 'Couper la caméra' : 'Activer la caméra', texte: 'Caméra', style: _camera ? 0 : 2, onTap: () {
-                      setState(() => _camera = !_camera);
-                      _m?.camera(_camera);
-                    }),
-                    BoutonLive(icone: Icons.cameraswitch_outlined, libelle: 'Retourner la caméra', texte: 'Retourner', onTap: () => _m?.retournerCamera()),
-                    BoutonLive(icone: Icons.person_remove_outlined, libelle: 'Quitter la scène', texte: 'Quitter', style: 3, onTap: _descendre),
-                  ]
-                : [
-                    BoutonLive(icone: Icons.back_hand_outlined, libelle: _demande ? 'Demande envoyée' : 'Demander à participer', texte: _demande ? 'Envoyée' : 'Participer', style: _demande ? 2 : 0, onTap: _demande ? null : _demander),
-                  ]),
-            saisie(_s, widget.liveId),
+            barre(_s, widget.liveId, [
+              boutonCommentaires(_s, widget.liveId),
+              if (_scene) ...[
+                RondLive(icone: _micro ? Icons.mic_rounded : Icons.mic_off_rounded, libelle: _micro ? 'Couper le micro' : 'Activer le micro', actif: !_micro, onTap: () {
+                  setState(() => _micro = !_micro);
+                  _m?.micro(_micro);
+                }),
+                RondLive(icone: _camera ? Icons.videocam_rounded : Icons.videocam_off_rounded, libelle: _camera ? 'Couper la caméra' : 'Activer la caméra', actif: !_camera, onTap: () {
+                  setState(() => _camera = !_camera);
+                  _m?.camera(_camera);
+                }),
+                RondLive(icone: Icons.call_end_rounded, libelle: 'Quitter la scène', danger: true, onTap: _descendre),
+              ] else
+                RondLive(icone: Icons.group_add_outlined, libelle: _demande ? 'Demande envoyée' : 'Demander à participer', actif: _demande, onTap: _demande ? null : _demander),
+              boutonJaime(_s, widget.liveId),
+            ]),
           ],
           if (_termine != null)
             _fin(context, titre: _termine!, texte: nom.isEmpty ? null : 'Merci d’avoir suivi $nom.', action: 'Voir d’autres lives', visage: nom.isEmpty ? null : Visage(session: _s, nom: nom, avatar: h['avatar_url'] as String?, taille: 88)),
@@ -759,39 +804,50 @@ class _LiveStudioState extends State<LiveStudio> with _Salle {
           else if (l != null) ...[
             SafeArea(
               child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Row(children: [
-                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('${l['title']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-                    const Text('En direct', style: TextStyle(color: Colors.white70, fontSize: 12)),
-                  ])),
+                padding: const EdgeInsets.fromLTRB(10, 8, 6, 0),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Flexible(
+                      child: Container(
+                        height: 40,
+                        padding: const EdgeInsets.fromLTRB(3, 3, 12, 3),
+                        decoration: BoxDecoration(color: const Color(0x4D000000), borderRadius: BorderRadius.circular(20)),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          Visage(session: _s, nom: _s.name, avatar: _s.user?['avatar_url'] as String?, taille: 34),
+                          const SizedBox(width: 7),
+                          Flexible(
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                              Text('${l['title']}'.isEmpty ? _s.name : '${l['title']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700, height: 1.15)),
+                              Text('${compte(likes)} j’aime', maxLines: 1, style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 10.5, height: 1.2)),
+                            ]),
+                          ),
+                        ]),
+                      ),
+                    ),
+                    const Spacer(),
+                    pastille(Icons.person_outline_rounded, compte(spectateurs)),
+                    IconButton(tooltip: 'Terminer le live', onPressed: _terminer, icon: const Icon(Icons.power_settings_new_rounded, color: Colors.white, size: 25)),
+                  ]),
+                  const SizedBox(height: 8),
                   badgeLive(),
-                  const SizedBox(width: 6),
-                  pastille(Icons.visibility_outlined, '$spectateurs'),
-                  const SizedBox(width: 8),
-                  FilledButton(
-                    style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Colors.black, minimumSize: const Size(0, 34), shape: const StadiumBorder()),
-                    onPressed: _terminer,
-                    child: const Text('Terminer', style: TextStyle(fontWeight: FontWeight.w700)),
-                  ),
                 ]),
               ),
             ),
             CoucheCoeurs(coeurs: coeurs),
             vueFlottants(_s),
-            colonne(_s, null, [
-              BoutonLive(icone: Icons.group_outlined, libelle: 'Invités et demandes (${_demandes.length})', texte: 'Invités', pastille: _demandes.length, onTap: _feuilleInvites),
-              BoutonLive(icone: _micro ? Icons.mic : Icons.mic_off, libelle: _micro ? 'Couper le micro' : 'Activer le micro', texte: 'Micro', style: _micro ? 0 : 2, onTap: () {
+            barre(_s, '${l['id']}', [
+              boutonCommentaires(_s, '${l['id']}'),
+              RondLive(icone: Icons.group_add_outlined, libelle: 'Invités et demandes (${_demandes.length})', pastille: _demandes.length, onTap: _feuilleInvites),
+              RondLive(icone: _micro ? Icons.mic_rounded : Icons.mic_off_rounded, libelle: _micro ? 'Couper le micro' : 'Activer le micro', actif: !_micro, onTap: () {
                 setState(() => _micro = !_micro);
                 _m?.micro(_micro);
               }),
-              BoutonLive(icone: _camera ? Icons.videocam : Icons.videocam_off, libelle: _camera ? 'Couper la caméra' : 'Activer la caméra', texte: 'Caméra', style: _camera ? 0 : 2, onTap: () {
+              RondLive(icone: _camera ? Icons.videocam_rounded : Icons.videocam_off_rounded, libelle: _camera ? 'Couper la caméra' : 'Activer la caméra', actif: !_camera, onTap: () {
                 setState(() => _camera = !_camera);
                 _m?.camera(_camera);
               }),
-              BoutonLive(icone: Icons.cameraswitch_outlined, libelle: 'Retourner la caméra', texte: 'Retourner', onTap: () => _m?.retournerCamera()),
+              RondLive(icone: Icons.flip_camera_ios_outlined, libelle: 'Retourner la caméra', onTap: () => _m?.retournerCamera()),
             ]),
-            saisie(_s, '${l['id']}'),
           ] else
             SafeArea(
               child: Padding(

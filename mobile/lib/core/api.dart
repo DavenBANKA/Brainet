@@ -163,8 +163,12 @@ class YannApi {
     }
   }
 
-  String mediaUrl(String value) =>
-      value.startsWith('/') ? '$baseUrl$value' : value;
+  /// Adresse absolue d'un média (« uploads/x.mp4 » comme « /uploads/x.mp4 »).
+  String mediaUrl(String value) {
+    final v = value.trim();
+    if (v.isEmpty || RegExp(r'^(https?:|data:|blob:|file:|content:)').hasMatch(v)) return v;
+    return '$baseUrl${v.startsWith('/') ? '' : '/'}$v';
+  }
   void close() => client.close();
 }
 

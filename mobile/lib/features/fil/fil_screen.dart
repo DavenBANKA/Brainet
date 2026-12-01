@@ -633,13 +633,21 @@ List<String> _medias(Map<String, dynamic> p) {
   final brut = p['media_url'];
   if (brut is List) return [for (final e in brut) if (e is String) e else if (e is Map && e['url'] is String) e['url'] as String];
   if (brut is! String || brut.isEmpty) return const [];
-  if (brut.trim().startsWith('[')) {
+  final t = brut.trim();
+  if (t.startsWith('[') || t.startsWith('{')) {
     try {
-      final l = jsonDecode(brut);
-      if (l is List) return [for (final e in l) if (e is String) e else if (e is Map && e['url'] is String) e['url'] as String];
+      var l = jsonDecode(t);
+      // Album : {"slides": [{"mediaUrl": …}], "coverIndex": 0}
+      if (l is Map) l = l['slides'] ?? l['parts'] ?? l['items'];
+      if (l is List) {
+        return [
+          for (final e in l)
+            if (e is String) e else if (e is Map && (e['mediaUrl'] ?? e['url']) is String) (e['mediaUrl'] ?? e['url']) as String,
+        ];
+      }
     } catch (_) {}
   }
-  return [brut];
+  return [t];
 }
 
 Map<String, dynamic>? _extra(Map<String, dynamic> p) {

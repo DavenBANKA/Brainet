@@ -34,7 +34,8 @@ class _VideoFilState extends State<VideoFil> with SingleTickerProviderStateMixin
     if (_c != null) return;
     final c = _c = VideoPlayerController.networkUrl(Uri.parse(widget.url), videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
     try {
-      await c.initialize();
+      // Sans réponse en 25 s : état d'erreur (plutôt qu'un chargement sans fin).
+      await c.initialize().timeout(const Duration(seconds: 25));
       await c.setLooping(true);
       await c.setVolume(sonDuFil.value ? 1 : 0);
       if (!mounted) return;
@@ -93,7 +94,9 @@ class _VideoFilState extends State<VideoFil> with SingleTickerProviderStateMixin
               color: Colors.black,
               child: widget.couverture == null ? null : Image(image: widget.couverture!, fit: BoxFit.cover, gaplessPlayback: true),
             ),
-            if (_pret && c != null)
+            if (_pret && c != null && c.value.size.isEmpty)
+              Center(child: AspectRatio(aspectRatio: c.value.aspectRatio > 0 ? c.value.aspectRatio : 16 / 9, child: VideoPlayer(c)))
+            else if (_pret && c != null)
               FittedBox(
                 fit: BoxFit.cover,
                 clipBehavior: Clip.hardEdge,
@@ -101,7 +104,23 @@ class _VideoFilState extends State<VideoFil> with SingleTickerProviderStateMixin
               ),
             if (!_pret && !_erreur && _visible)
               const Center(child: SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white70))),
-            if (_erreur) const Center(child: Icon(Icons.videocam_off_outlined, color: Colors.white70, size: 34)),
+            if (_erreur)
+              Center(
+                child: GestureDetector(
+                  onTap: () {
+                    final ancien = _c;
+                    _c = null;
+                    ancien?.dispose();
+                    setState(() => _erreur = false);
+                    _preparer();
+                  },
+                  child: Column(mainAxisSize: MainAxisSize.min, children: const [
+                    Icon(Icons.refresh_rounded, color: Colors.white, size: 34),
+                    SizedBox(height: 6),
+                    Text('Vidéo indisponible · Réessayer', style: TextStyle(color: Colors.white, fontSize: 13, shadows: [Shadow(blurRadius: 4)])),
+                  ]),
+                ),
+              ),
             // Grand pictogramme bref au centre quand on change le son.
             Center(
               child: FadeTransition(

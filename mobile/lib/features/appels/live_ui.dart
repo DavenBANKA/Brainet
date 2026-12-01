@@ -118,13 +118,13 @@ class CoucheCoeurs extends StatelessWidget {
         builder: (_, _) => Stack(fit: StackFit.expand, children: [
           for (final e in coeurs._eclats) _VueEclat(key: e.id, e: e, fin: () => coeurs._retirer(e)),
           Positioned(
-            right: 66,
-            bottom: 110 + MediaQuery.paddingOf(context).bottom,
+            right: 6,
+            bottom: 58 + MediaQuery.paddingOf(context).bottom,
             width: 60,
             height: 380,
             child: Stack(clipBehavior: Clip.none, children: [for (final m in coeurs._montes) _VueMonte(key: m.id, m: m, fin: () => coeurs._retirer(m))]),
           ),
-          if (coeurs.combo >= 2) Positioned(right: 116, bottom: 210 + MediaQuery.paddingOf(context).bottom, child: _Combo(key: coeurs.comboId, n: coeurs.combo)),
+          if (coeurs.combo >= 2) Positioned(right: 70, bottom: 150 + MediaQuery.paddingOf(context).bottom, child: _Combo(key: coeurs.comboId, n: coeurs.combo)),
         ]),
       ),
     );
@@ -294,10 +294,10 @@ class CommentairesFlottants extends StatelessWidget {
   Widget build(BuildContext context) {
     final h = MediaQuery.sizeOf(context).height;
     return Positioned(
-      left: 12,
-      right: 84,
-      bottom: 76 + MediaQuery.paddingOf(context).bottom,
-      height: h * .4,
+      left: 10,
+      right: 92,
+      bottom: 62 + MediaQuery.paddingOf(context).bottom,
+      height: h * .34,
       child: IgnorePointer(
         child: ShaderMask(
           shaderCallback: (r) => const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black], stops: [0, .3]).createShader(r),
@@ -346,15 +346,15 @@ class _FlottantState extends State<_Flottant> with SingleTickerProviderStateMixi
       child: Padding(
         padding: const EdgeInsets.only(top: 8),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Visage(session: widget.session, nom: '${a0['name'] ?? ''}', avatar: a0['avatar_url'] as String?, taille: 28),
+          Visage(session: widget.session, nom: '${a0['name'] ?? ''}', avatar: a0['avatar_url'] as String?, taille: 26),
           const SizedBox(width: 8),
           Flexible(
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-              decoration: BoxDecoration(color: const Color(0x61000000), borderRadius: BorderRadius.circular(16)),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(color: const Color(0x33000000), borderRadius: BorderRadius.circular(12)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${a0['name'] ?? ''}', style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600)),
-                Text('${widget.c['text'] ?? ''}', style: const TextStyle(color: Colors.white, fontSize: 14)),
+                Text('${a0['name'] ?? ''}', style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 12, fontWeight: FontWeight.w600, shadows: [Shadow(blurRadius: 2)])),
+                Text('${widget.c['text'] ?? ''}', style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w500, shadows: [Shadow(blurRadius: 2)])),
               ]),
             ),
           ),
@@ -365,7 +365,8 @@ class _FlottantState extends State<_Flottant> with SingleTickerProviderStateMixi
 }
 
 /// Feuille « Commentaires » : tout l'historique du live, du bas vers le haut.
-Future<void> ouvrirCommentaires(BuildContext context, Session s, List<Map<String, dynamic>> Function() liste, Listenable maj) {
+Future<void> ouvrirCommentaires(BuildContext context, Session s, List<Map<String, dynamic>> Function() liste, Listenable maj, {Future<void> Function(String)? onEnvoyer}) {
+  final champ = TextEditingController();
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -415,11 +416,36 @@ Future<void> ouvrirCommentaires(BuildContext context, Session s, List<Map<String
                       },
                     ),
             ),
+            if (onEnvoyer != null)
+              Padding(
+                padding: EdgeInsets.fromLTRB(12, 6, 12, 10 + MediaQuery.viewInsetsOf(ctx).bottom),
+                child: TextField(
+                  controller: champ,
+                  maxLength: 300,
+                  style: const TextStyle(color: Colors.white),
+                  textInputAction: TextInputAction.send,
+                  onSubmitted: (t) {
+                    if (t.trim().isEmpty) return;
+                    champ.clear();
+                    onEnvoyer(t.trim());
+                  },
+                  decoration: InputDecoration(
+                    counterText: '',
+                    hintText: 'Ajouter un commentaire…',
+                    hintStyle: const TextStyle(color: Colors.white54),
+                    filled: true,
+                    fillColor: const Color(0x1FFFFFFF),
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(99), borderSide: BorderSide.none),
+                  ),
+                ),
+              ),
           ]);
         },
       ),
     ),
-  );
+  ).whenComplete(champ.dispose);
 }
 
 /// Bouton rond de la colonne d'actions (droite), libellé dessous.
@@ -578,4 +604,46 @@ class Rendus {
     }
     map.clear();
   }
+}
+
+/// Bouton rond de la barre du bas (TikTok Live) : 40 px, fond sombre translucide.
+class RondLive extends StatelessWidget {
+  const RondLive({super.key, required this.icone, required this.libelle, this.onTap, this.actif = false, this.danger = false, this.coeur = false, this.pastille});
+  final IconData icone;
+  final String libelle;
+  final VoidCallback? onTap;
+  final bool actif, danger, coeur;
+  final int? pastille;
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: libelle,
+        excludeSemantics: true,
+        child: GestureDetector(
+          onTap: onTap,
+          child: Stack(clipBehavior: Clip.none, children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: danger ? const Color(0xE6E5484D) : (actif ? Colors.white : const Color(0x4D000000)),
+                gradient: coeur ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFF6B9A), Color(0xFFFE2C55)]) : null,
+              ),
+              child: Icon(icone, size: 21, color: actif ? Colors.black : Colors.white),
+            ),
+            if ((pastille ?? 0) > 0)
+              Positioned(
+                right: -3,
+                top: -3,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                  constraints: const BoxConstraints(minWidth: 17, minHeight: 17),
+                  decoration: BoxDecoration(color: rose, borderRadius: BorderRadius.circular(9), border: Border.all(color: Colors.black, width: 1.5)),
+                  child: Text('$pastille', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700)),
+                ),
+              ),
+          ]),
+        ),
+      );
 }

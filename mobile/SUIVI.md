@@ -5,9 +5,9 @@
 
 ## Où on en est
 
-- **Page en cours :** 08B Paramètres réalisée (sections 97 à 125, 580/586) ; 07B réalisée (134/184 comptés, 50 cadres exclus)
-- **Dernière CI verte :** 46172671418 (28/11/2026)
-- **Prochaine action :** onglet Identifications du profil (pas de route API), écrans détaillés du badge (offre, paiement, résultat) à la place de la page simple, lecture des vocaux reçus, réglages de groupe (PATCH /api/groups/:id) depuis l’app.
+- **Page en cours :** 08B Paramètres réalisée (580/586) ; 07B réalisée (156/184 comptés, 50 cadres exclus)
+- **Dernière CI verte :** 46625282282 (01/12/2026)
+- **Prochaine action :** 07B sections 79-80 en clair (cartes non thémées dans le Figma, 27-38 %) et Mémo long (≈ 3 %) ; vérifier sur la vraie API les champs supposés (Explorer, aide à la rédaction, identifications).
 
 ## Pages
 
@@ -20,7 +20,7 @@
 | 04 Reels | 130 | ✅ terminée | 26/11/2026 | 130/130 < 1 % ; panneaux 33-35 hors cadre dans le Figma (zone masquée) |
 | 03B Explorer | 66 | ✅ terminée | 28/11/2026 | 63/66 < 1 % (moyenne 0,50 %) ; 3 à 1,01-1,04 % |
 | 07A Création | 346 | ✅ terminée | 28/11/2026 | 336/346 < 1 % (moyenne 0,40 %) ; 10 entre 1,08 et 1,99 % (rendu du texte) |
-| 07B Combiné | 234 | réalisée, parcours branché | 134/184 (+50 exclus) | 50 cadres « Clair » restés sombres dans le Figma ; cartes de 79 non thémées en clair |
+| 07B Combiné | 234 | réalisée, parcours branché | 156/184 (+50 exclus) | 50 cadres « Clair » restés sombres dans le Figma ; cartes de 79 non thémées en clair |
 | 08B Paramètres | 586 | réalisée | 580 | 6 à 1,06-1,19 % (124 : textes denses) |
 
 ## 07A Création — avancement par section
@@ -611,3 +611,4 @@ Méthode 08A :
 - 29/11/2026 (nuit, suite) — Création de groupe privé (2 étapes) et de communauté (4 étapes) au niveau du web, branchées sur l'API. 08B branchée sur l'API : informations personnelles, sécurité (sessions, mot de passe), confidentialité, notifications, langue, thème, comptes bloqués (/api/me/blocks), favoris, parrainage, badge (statut, offres, paiement, liste d'attente), assistance (/api/member/support/tickets), feedback, suppression du compte. Correctif : un 401 sur une vérification de mot de passe ne déconnecte plus. Tests : creation_espaces_test, parametres_donnees_test.
 - 29/11/2026 — 04 Reels branchés (ReelsEnDirect remplace l'ancien onglet). 05 Messages branchés : MessagesEnDirect (onglet 3) → hub, conversations (recherche, suppression), échange (saisie réelle, envoi, photo/vidéo, vocal, blocage, suppression, actualisation 5 s), nouveau message (contacts récents, abonnements, recherche → conversations/init), groupes privés et communautés (mes espaces, découvrir, rejoindre, discussion = flux du groupe, quitter). Bouton « Message » du profil et notifications de conversation ouvrent l'écran Figma. 05 toujours 400/400. Test : messages_en_direct_test. Reste : page de groupe/communauté du Figma (FilCommunaute, réglages), lecture du Combiné, aide/à propos/documents, profil contenus.
 - 29/11/2026 (suite) — Lecture du Combiné branchée depuis le détail (partie touchée → lecture, précédente/suivante, sommaire). Communautés : fil du Figma (FilCommunaute) branché (GET /api/groups/:id, flux du groupe, publier, Récentes/Populaires, recherche, infos et règles, rejoindre/demander, quitter) ; les groupes privés restent en discussion. 08B : centre d'aide (catégories et articles → site /help, assistance dans l'app), à propos (version, site, licences), documents juridiques → site /terms (le Figma ne contient que des gabarits). Profil : onglets Reels et Combinés alimentés par l'API. Scores inchangés : 05 400/400, 08A 295/300, 08B 580/586, 07B 134/184, 03A 57/66. Tests : lecture_combine_test, messages_en_direct_test (communauté).
+- 01/12/2026 — CI de nouveau active (facturation GitHub réglée). Branché : onglet Identifications du profil (GET /api/social/profile/:id/tagged : grille, vide, erreur avec réessai) ; lecture des vocaux reçus (VocalEnDirect : lecture/pause, progression sur l'onde, vitesse 1×/1,5×/2×, écouté/non écouté) ; parcours du badge écran par écran (badge_en_direct.dart : présentation 111, offre 112, remise de parrainage + récapitulatif 113/114, résultat avec suivi du statut 115, gestion et justificatifs 116) ; réglages des groupes et communautés (reglages_groupe.dart : informations, membres, rôles, retrait, lien d'invitation, paramètres PATCH /api/groups/:id, transfert, suppression, quitter). 07B : lecture 86/87 recalée (Posts/Mémos uniquement, Long Combiné, Vidéo en cours, Fin de lecture, sommaire PanneauSommaire — aussi dans la lecture de l'app —, commentaires du Combiné et d'une partie, partage, favoris, indisponibles) : 134 → 156/184, tous les écrans 86/87 sous 1,4 %. 08B : les 6 écrans de la section 124 (1,06-1,19 %) restent : texte dense, écart de rendu des glyphes seulement (mise en page identique). Ne pas les « corriger » en changeant la graisse.

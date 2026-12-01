@@ -141,6 +141,94 @@ class PanneauLecture extends StatelessWidget {
   }
 }
 
+/// Entrée du sommaire d'un Combiné.
+class EntreeSommaire {
+  const EntreeSommaire({required this.type, required this.titre, this.miniature, this.memo = false, this.onTap});
+  /// « Partie 3 · Post vidéo · 00:24 ».
+  final String type;
+  final String titre;
+  final ImageProvider? miniature;
+  final bool memo;
+  final VoidCallback? onTap;
+}
+
+/// Panneau « Sommaire » (Figma 86) : poignée 24, titre 17 + nombre, filet, cartes de partie 76
+/// (numéro 28, miniature 38 × 52 ou « ¶ » pour un Mémo, type 11, titre 13 Semi Bold, « En lecture »).
+class PanneauSommaire extends StatelessWidget {
+  const PanneauSommaire({super.key, required this.parties, this.active = 0});
+  final List<EntreeSommaire> parties;
+  final int active;
+  @override
+  Widget build(BuildContext context) {
+    final c = BrainetColors.of(context);
+    final n = parties.length;
+    return Container(
+      decoration: BoxDecoration(color: c.surface, border: Border.all(color: c.bordure)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SizedBox(height: 24, child: Center(child: Container(width: 36, height: 4, decoration: BoxDecoration(color: c.texteSecondaire, borderRadius: BorderRadius.circular(2))))),
+        SizedBox(
+          height: 44,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(children: [
+              Semantics(header: true, child: Text('Sommaire', style: BrainetText.semi15.copyWith(fontSize: 17, height: 24.7 / 17, color: c.texte))),
+              const SizedBox(width: 8),
+              Text('$n partie${n > 1 ? 's' : ''}', style: BrainetText.regular13.copyWith(color: c.texteSecondaire)),
+            ]),
+          ),
+        ),
+        Container(height: 1, color: c.bordure),
+        Expanded(
+          child: ListView(padding: EdgeInsets.zero, children: [
+            for (final (i, e) in parties.indexed) _carte(context, c, i, e, i == active, i == n - 1),
+          ]),
+        ),
+      ]),
+    );
+  }
+
+  Widget _carte(BuildContext context, BrainetColors c, int i, EntreeSommaire e, bool actif, bool derniere) {
+    final petit = BrainetText.regular11.copyWith(height: 13.3 / 11, color: c.texteSecondaire);
+    final carte = Container(
+      height: 76,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(color: actif ? c.surface : null, border: derniere ? null : Border(bottom: BorderSide(color: c.bordure))),
+      child: Row(children: [
+        Container(
+          width: 28,
+          height: 28,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: actif ? c.actionFond : c.surface, shape: BoxShape.circle, border: actif ? null : Border.all(color: c.bordure)),
+          child: Text('${i + 1}',
+              style: BrainetText.regular13.copyWith(
+                  fontVariations: [FontVariation.weight(actif ? 700 : 600)], color: actif ? c.actionTexte : c.texteSecondaire)),
+        ),
+        const SizedBox(width: 12),
+        e.memo || e.miniature == null
+            ? Container(
+                width: 38,
+                height: 52,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: c.surface, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(4)),
+                child: Text('¶', style: BrainetText.regular15.copyWith(fontSize: 18, height: 21.8 / 18, color: c.texteSecondaire)),
+              )
+            : ClipRRect(borderRadius: BorderRadius.circular(4), child: Image(image: e.miniature!, width: 38, height: 52, fit: BoxFit.cover)),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(e.type, maxLines: 1, overflow: TextOverflow.ellipsis, style: petit),
+            const SizedBox(height: 2),
+            Text(e.titre, maxLines: 1, overflow: TextOverflow.ellipsis, style: BrainetText.semi13.copyWith(height: 18.2 / 13, color: c.texte)),
+            if (actif) ...[const SizedBox(height: 2), Text('En lecture', style: petit)],
+          ]),
+        ),
+      ]),
+    );
+    if (e.onTap == null) return carte;
+    return Semantics(button: true, selected: actif, child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: e.onTap, child: carte));
+  }
+}
+
 /// 86 — Lecture d'un Combiné : contenu en blocs, progression par parties, panneau éventuel.
 class LectureCombineScreen extends StatelessWidget {
   const LectureCombineScreen({
@@ -160,6 +248,7 @@ class LectureCombineScreen extends StatelessWidget {
     this.voirCombine = false,
     this.progression = true,
     this.arrierePlan,
+    this.arrierePlanSuite,
     this.hautPanneau,
     this.hautDialogue = 300,
     this.onRetour,
@@ -177,6 +266,8 @@ class LectureCombineScreen extends StatelessWidget {
   final VoidCallback? onRetour, onOptions, onPrecedente, onSuivante, onSommaire;
   /// Fond d'un panneau ouvert sur la couverture : seul le titre, atténué (opacité 0,25).
   final String? arrierePlan;
+  /// Seconde ligne du fond atténué (13/15,7 secondaire).
+  final String? arrierePlanSuite;
   /// Ordonnée Figma du haut du panneau (il descend jusqu'en bas de l'écran).
   final double? hautPanneau;
   final double hautDialogue;
@@ -249,7 +340,16 @@ class LectureCombineScreen extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                       child: Align(
                         alignment: Alignment.topLeft,
-                        child: Opacity(opacity: 0.25, child: Text(arrierePlan!, style: BrainetText.regular15.copyWith(color: c.texte))),
+                        child: Opacity(
+                          opacity: 0.25,
+                          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(arrierePlan!, style: BrainetText.regular15.copyWith(color: c.texte)),
+                            if (arrierePlanSuite != null) ...[
+                              const SizedBox(height: 12),
+                              Text(arrierePlanSuite!, style: BrainetText.regular13.copyWith(color: c.texteSecondaire)),
+                            ],
+                          ]),
+                        ),
                       ),
                     )
                   : null) ??

@@ -245,7 +245,7 @@ List<BlocLecture> _longCombine(bool c) => [
 
 /// 87 — Commentaires d'une partie : lien vers les commentaires du Combiné (56), panneau (poignée,
 /// titre 17 + compteur, filet, liste, rédaction fixe 72, zone sûre).
-Widget _commentairesPartie() => Builder(builder: (ctx) {
+Widget _commentairesPartie({String titre = 'Commentaires de la partie 3', String total = '4', bool lien = true, String indication = 'Ajouter un commentaire à cette partie…'}) => Builder(builder: (ctx) {
       final k = BrainetColors.of(ctx);
       const liste = [
         CommentaireVue(id: '1', pseudo: 'claire.photo', initiales: 'CL', texte: 'Cette lumière est magnifique. Tu étais dans quel quartier ?', moment: '2 h', jaime: 8),
@@ -254,7 +254,7 @@ Widget _commentairesPartie() => Builder(builder: (ctx) {
         CommentaireVue(id: '4', pseudo: 'claire.photo', initiales: 'CL', texte: 'J’adore les petits détails sur les balcons.', moment: '32 min', jaime: 2),
       ];
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Container(
+        if (lien) Container(
           height: 56,
           color: k.surface,
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -271,9 +271,9 @@ Widget _commentairesPartie() => Builder(builder: (ctx) {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Row(children: [
-                    Text('Commentaires de la partie 3', style: BrainetText.semi15.copyWith(fontSize: 17, height: 24.7 / 17, color: k.texte)),
+                    Text(titre, style: BrainetText.semi15.copyWith(fontSize: 17, height: 24.7 / 17, color: k.texte)),
                     const SizedBox(width: 8),
-                    Text('4', style: BrainetText.regular13.copyWith(color: k.texteSecondaire)),
+                    Text(total, style: BrainetText.regular13.copyWith(color: k.texteSecondaire)),
                   ]),
                 ),
               ),
@@ -300,7 +300,7 @@ Widget _commentairesPartie() => Builder(builder: (ctx) {
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       alignment: Alignment.centerLeft,
                       decoration: BoxDecoration(color: k.surfaceTertiaire, border: Border.all(color: k.bordure), borderRadius: BorderRadius.circular(12)),
-                      child: Text('Ajouter un commentaire à cette partie…', maxLines: 1, overflow: TextOverflow.clip, softWrap: false, style: BrainetText.regular15.copyWith(color: k.texteSecondaire)),
+                      child: Text(indication, maxLines: 1, overflow: TextOverflow.clip, softWrap: false, style: (lien ? BrainetText.regular15 : BrainetText.regular13).copyWith(color: k.texteSecondaire)),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -456,19 +456,26 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('255-47177', '255-47247'): (c) => PublicationCombineScreen(etape: EtapePublication.echecPartiel, partie: (1, _ruellesPub(c, 'pub_mini', entete: 'Brouillon conservé · 6 parties'))),
   // 86 — Lecture du Combiné.
   ('192-38933', '192-39036'): (c) => LectureCombineScreen(blocs: _couverture(c), espacement: 8),
-  ('258-45864', '258-45941'): (c) => LectureCombineScreen(arrierePlan: 'Porto, au fil des ruelles', pied: false, hautPanneau: 100, panneau: const PanneauLecture(titre: 'Sommaire', sousTitre: '6 parties', fermer: false, actions: [
-        ActionLecture('Partie 1 · Post photo — La lumière des ruelles', BrainetIcons.image),
-        ActionLecture('Partie 2 · Mémo — Prendre le temps', BrainetIcons.lignesTexte),
-        ActionLecture('Partie 3 · Post vidéo — Une pause à l’atelier', BrainetIcons.video),
-        ActionLecture('Partie 4 · Post vidéo — La Ribeira en mouvement', BrainetIcons.video),
-        ActionLecture('Partie 5 · Mémo — Ce que je garde', BrainetIcons.lignesTexte),
-        ActionLecture('Partie 6 · Post carrousel — La ville, une dernière fois', BrainetIcons.images),
-      ])),
-  ('258-46018', '258-46116'): (c) => LectureCombineScreen(arrierePlan: 'Porto, au fil des ruelles', pied: false, hautPanneau: 320, panneau: const PanneauLecture(titre: 'Commentaires du Combiné', sousTitre: '48', fermer: false, actions: [
-        ActionLecture('@claire.photo — Cette lumière est magnifique.', BrainetIcons.coeur, aDroite: true),
-        ActionLecture('@leo.vagabond — On dirait que la ville se réveille.', BrainetIcons.coeur, aDroite: true),
-        ActionLecture('@ines.cree — Ces façades, quelle inspiration pour l’atelier !', BrainetIcons.coeur, aDroite: true),
-      ])),
+  ('258-45864', '258-45941'): (c) => LectureCombineScreen(
+        arrierePlan: 'Porto, au fil des ruelles',
+        pied: false,
+        hautPanneau: 100,
+        panneau: PanneauSommaire(parties: [
+          EntreeSommaire(type: 'Partie 1 · Post photo', titre: 'La lumière des ruelles', miniature: _f('som_1', c)),
+          const EntreeSommaire(type: 'Partie 2 · Mémo', titre: 'Prendre le temps', memo: true),
+          EntreeSommaire(type: 'Partie 3 · Post vidéo · 00:24', titre: 'Une pause à l\'atelier', miniature: _f('som_3', c)),
+          EntreeSommaire(type: 'Partie 4 · Post vidéo · 00:24', titre: 'La Ribeira en mouvement', miniature: _f('som_4', c)),
+          const EntreeSommaire(type: 'Partie 5 · Mémo', titre: 'Ce que je garde', memo: true),
+          EntreeSommaire(type: 'Partie 6 · Post carrousel · 1/3', titre: 'La ville, une dernière fois', miniature: _f('som_6', c)),
+        ]),
+      ),
+  ('258-46018', '258-46116'): (c) => LectureCombineScreen(
+        arrierePlan: 'Porto, au fil des ruelles',
+        arrierePlanSuite: 'Avec Inès Moreau · 3 octobre · 6 parties',
+        pied: false,
+        hautPanneau: 320,
+        panneau: _commentairesPartie(titre: 'Commentaires du Combiné', total: '48', lien: false, indication: 'Ajouter un commentaire…'),
+      ),
   ('192-39139', '192-39191'): (c) => LectureCombineScreen(blocs: _parties12(c)),
   ('258-46214', '258-46269'): (c) => LectureCombineScreen(arrierePlan: 'Porto, au fil des ruelles', pied: false, hautPanneau: 320, panneau: const PanneauLecture(titre: 'Options du Combiné', actions: _actionsLecteur)),
   ('258-46324', '258-46380'): (c) => LectureCombineScreen(
@@ -540,15 +547,23 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
         centre: Builder(builder: (ctx) {
           final k = BrainetColors.of(ctx);
           return Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Column(children: [
-              BrainetIcon(BrainetIcons.wifiCoupe, taille: 32, couleur: k.texteSecondaire),
-              const SizedBox(height: 12),
-              Text('Impossible de charger', style: BrainetText.semi15.copyWith(color: k.texte)),
-              const SizedBox(height: 8),
-              Text('Vérifiez votre connexion et réessayez.', style: BrainetText.regular13h189.copyWith(color: k.texteSecondaire)),
-              const SizedBox(height: 12),
-              const SizedBox(width: 128, child: BoutonCombine('Réessayer', principal: true)),
+            padding: const EdgeInsets.fromLTRB(32, 32, 32, 0),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Center(child: BrainetIcon(BrainetIcons.wifiCoupe, taille: 48, couleur: k.texteSecondaire)),
+              const SizedBox(height: 16),
+              Text('Impossible de charger', textAlign: TextAlign.center, style: BrainetText.semi15.copyWith(fontSize: 17, height: 24.7 / 17, color: k.texte)),
+              const SizedBox(height: 16),
+              Text('Vérifiez votre connexion et réessayez.', textAlign: TextAlign.center, style: BrainetText.regular14.copyWith(height: 20.3 / 14, color: k.texteSecondaire)),
+              const SizedBox(height: 16),
+              Center(
+                child: Container(
+                  width: 200,
+                  height: 52,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: k.actionFond, borderRadius: BorderRadius.circular(12)),
+                  child: Text('Réessayer', style: BrainetText.semi15.copyWith(color: k.actionTexte)),
+                ),
+              ),
             ]),
           );
         }),
@@ -649,11 +664,11 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
         const BlocWidget(BoutonCombine('Suivre Claire Martin', principal: true)),
         const BlocWidget(BoutonCombine('Voir le profil')),
         BlocWidget(Builder(builder: (ctx) => Text('D’autres Combinés à découvrir', style: BrainetText.semi15.copyWith(height: 21.8 / 15, color: BrainetColors.of(ctx).texte)))),
-        for (final (titre, sous) in [('Au rythme de l’atelier', 'Inès · 4 parties'), ('Promenades au bord du Douro', 'Claire Martin · 3 parties')])
+        for (final (titre, sous, image) in [('Au rythme de l’atelier', 'Inès · 4 parties', 'fin_sugg'), ('Promenades au bord du Douro', 'Claire Martin · 3 parties', 'fin_sugg2')])
           BlocWidget(Builder(builder: (ctx) {
             final k = BrainetColors.of(ctx);
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              ClipRRect(borderRadius: BorderRadius.circular(8), child: Image(image: _f('fin_sugg', c), height: 96, fit: BoxFit.cover)),
+              ClipRRect(borderRadius: BorderRadius.circular(8), child: Image(image: _f(image, c), height: 96, fit: BoxFit.cover)),
               const SizedBox(height: 8),
               Text(titre, style: BrainetText.semi15.copyWith(height: 21.8 / 15, color: k.texte)),
               const SizedBox(height: 8),
@@ -708,13 +723,49 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
       ),
   ('283-168498', '289-69207'): (c) => LectureCombineScreen(
         titre: 'Partie 3 sur 6', gauche: 'Retour Combiné', favori: false, voirCombine: true, navigationTexte: true, partie: 3,
-        blocs: _partie('Post', 'Partie 3 · Post', [BlocMedia(_f('p_video', c), hauteur: 210, indication: '00:24')]),
+        blocs: _partie('Post', 'Partie 3 · Post', [BlocMedia(_f('p_video', c), hauteur: 180, indication: '00:24')]),
         hautPanneau: 237,
         panneau: PanneauLecture(titre: 'Partager une partie', simple: true, contenu: [
-          const OptionPartie('Partager cette partie', precision: 'Partie 3 · Post vidéo', icone: BrainetIcons.envoyer),
-          ClipRRect(borderRadius: BorderRadius.circular(8), child: Image(image: _f('p_video', c), height: 64, fit: BoxFit.cover)),
-          const OptionPartie('Partager le Combiné complet', precision: 'Porto, au fil des ruelles · 6 parties', icone: BrainetIcons.partage),
-          ClipRRect(borderRadius: BorderRadius.circular(8), child: Image(image: _f('l_p4', c), height: 64, fit: BoxFit.cover)),
+          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const OptionPartie('Partager cette partie', precision: 'Partie 3 · Post vidéo', icone: BrainetIcons.envoyer),
+            const SizedBox(height: 8),
+            ClipRRect(borderRadius: BorderRadius.circular(8), child: Image(image: _f('sp_partie', c), height: 64, fit: BoxFit.cover)),
+          ]),
+          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const OptionPartie('Partager le Combiné complet', precision: 'Porto, au fil des ruelles · 6 parties', icone: BrainetIcons.partage),
+            const SizedBox(height: 8),
+            ClipRRect(borderRadius: BorderRadius.circular(8), child: Image(image: _f('sp_combine', c), height: 64, fit: BoxFit.cover)),
+          ]),
+          Builder(builder: (ctx) {
+            final k = BrainetColors.of(ctx);
+            Widget mode(BrainetIconData icone, String t) => SizedBox(
+                  height: 44,
+                  child: Row(children: [
+                    BrainetIcon(icone, taille: 20, couleur: k.texte),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(t, style: BrainetText.regular14.copyWith(height: 20.3 / 14, color: k.texte))),
+                  ]),
+                );
+            return Container(
+              height: 220,
+              clipBehavior: Clip.hardEdge,
+              decoration: BoxDecoration(color: k.surfaceTertiaire, border: Border.all(color: k.bordure)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                SizedBox(
+                  height: 44,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Align(alignment: Alignment.centerLeft, child: Text('Autres options', style: BrainetText.semi15.copyWith(fontSize: 17, height: 24.7 / 17, color: k.texte))),
+                  ),
+                ),
+                Container(height: 1, color: k.bordure),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 0, 0),
+                  child: Column(children: [mode(BrainetIcons.lien, 'Copier le lien de cette partie'), mode(BrainetIcons.partagerSysteme, 'Partager via…')]),
+                ),
+              ]),
+            );
+          }),
         ]),
       ),
   ('283-168655', '289-69119'): (c) => LectureCombineScreen(titre: 'Partie 1 sur 6', gauche: 'Retour Combiné', favori: false, voirCombine: true, navigationTexte: true, partie: 1, blocs: _partie(
@@ -742,10 +793,19 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
   ('283-168815', '289-68993'): (c) => LectureCombineScreen(titre: 'Partie 1 sur 6', gauche: 'Retour Combiné', favori: false, voirCombine: true, navigationTexte: true, partie: 1,
       blocs: _partie('Post', 'Partie 1 · Post', [BlocMedia(_f('p_porto', c), hauteur: 210), const BlocTexte(_porto76)])),
   ('283-168899', '289-68903'): (c) => LectureCombineScreen(titre: 'Partie 6 sur 6', gauche: 'Retour Combiné', favori: false, voirCombine: true, navigationTexte: true, partie: 6,
-      blocs: _partie('Post', 'Partie 6 · Post', [BlocMedia(_f('p_derniere', c), hauteur: 210, indication: '1 / 3'), const BlocTexte('Une dernière promenade : la ruelle, la façade et l’atelier. Merci @ines.cree. #Porto')])),
+      blocs: _partie('Post', 'Partie 6 · Post', [
+        BlocMedia(_f('p_derniere', c), hauteur: 210, indication: '1 / 3'),
+        const BlocTexte('Une dernière promenade : la ruelle, la façade et l’atelier. Merci @ines.cree. #Porto'),
+        BlocWidget(Row(children: [
+          for (final (i, k) in ['p_c0', 'p_c1', 'p_c2'].indexed) ...[
+            if (i > 0) const SizedBox(width: 8),
+            Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(4), child: Image(image: _f(k, c), height: 48, fit: BoxFit.cover))),
+          ],
+        ])),
+      ])),
   ('283-168989', '289-68806'): (c) => LectureCombineScreen(
         titre: 'Partie 1 sur 6', gauche: 'Retour Combiné', favori: false, voirCombine: true, navigationTexte: true, partie: 1,
-        blocs: _partie('Post', 'Partie 1 · Post', [BlocMedia(_f('p_porto', c), hauteur: 180), const BlocTexte(_porto76)]),
+        blocs: _partie('Post', 'Partie 1 · Post', [BlocMedia(_f('fav_p1', c), hauteur: 180), const BlocTexte(_porto76)]),
         hautPanneau: 613,
         panneau: const PanneauLecture(titre: 'Enregistrer dans les favoris', simple: true, contenu: [
           OptionPartie('Enregistrer cette partie', precision: 'Partie 1 · Post', icone: BrainetIcons.favori),

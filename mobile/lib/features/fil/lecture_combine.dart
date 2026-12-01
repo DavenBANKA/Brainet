@@ -1,7 +1,6 @@
 // 07B — lecture d'un Combiné publié, partie par partie, ouverte depuis le détail.
 import 'package:flutter/material.dart';
 
-import '../../ui/icons.dart';
 import '../creation/lecture.dart';
 import 'detail.dart' show PartieCombine;
 
@@ -52,19 +51,20 @@ class _LectureCombineEnDirectState extends State<LectureCombineEnDirect> {
       onSommaire: () => setState(() => _sommaire = !_sommaire),
       panneau: !_sommaire
           ? null
-          : PanneauLecture(
-              titre: 'Sommaire',
-              sousTitre: '$n partie${n > 1 ? 's' : ''}',
-              onFermer: () => setState(() => _sommaire = false),
-              actions: [
+          : PanneauSommaire(
+              active: _i,
+              parties: [
                 for (var k = 0; k < n; k++)
-                  ActionLecture(
-                    '${k + 1}. ${widget.parties[k].titre.isNotEmpty ? widget.parties[k].titre : widget.parties[k].type}',
-                    widget.parties[k].type == 'Mémo' ? BrainetIcons.journal : BrainetIcons.image,
+                  EntreeSommaire(
+                    type: 'Partie ${k + 1} · ${widget.parties[k].type}',
+                    titre: widget.parties[k].titre.isNotEmpty ? widget.parties[k].titre : widget.parties[k].type,
+                    miniature: widget.parties[k].image,
+                    memo: widget.parties[k].type == 'Mémo',
                     onTap: () => _aller(k),
                   ),
               ],
             ),
+      hautPanneau: _sommaire ? 100 : null,
     );
   }
 }

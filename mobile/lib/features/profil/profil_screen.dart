@@ -130,6 +130,33 @@ class ProfilScreenState extends State<ProfilScreen> {
   late List<TuileVue> tuiles = widget.tuiles ?? const [];
   /// Contenus chargés depuis l'API (onglets Reels et Combinés) ; null pour les captures.
   List<Map<String, dynamic>>? _lignes;
+
+  /// Onglet Identifications : publications d'autres comptes où ce profil est mentionné
+  /// ou collaborateur (GET /api/social/profile/:id/tagged), chargées à la première ouverture.
+  List<TuileVue>? _identifications;
+  bool _erreurIdentifications = false, _lectureIdentifications = false;
+
+  Future<void> _chargerIdentifications() async {
+    if (_lectureIdentifications) return;
+    _lectureIdentifications = true;
+    setState(() => _erreurIdentifications = false);
+    try {
+      final cible = widget.membreId ?? _s.id;
+      final r = await _s.api.get('/api/social/profile/$cible/tagged', {'viewerId': _s.id, 'viewerType': _s.identity['userType'] ?? 'student', 'limit': 60});
+      final l = r is List ? r : const [];
+      if (!mounted) return;
+      setState(() => _identifications = [for (final e in l) if (e is Map) tuileDepuisApi(Map<String, dynamic>.from(e), _s.api.mediaUrl)]);
+    } catch (_) {
+      if (mounted) setState(() => _erreurIdentifications = true);
+    } finally {
+      _lectureIdentifications = false;
+    }
+  }
+
+  void _choisirOnglet(OngletProfil o) {
+    setState(() => onglet = o);
+    if (o == OngletProfil.identifications && _identifications == null && widget.profil == null) unawaited(_chargerIdentifications());
+  }
   late EtatProfil etat = widget.etat ?? (widget.profil == null ? EtatProfil.chargement : EtatProfil.charge);
   late VueProfil vue = widget.vue;
   OngletProfil onglet = OngletProfil.publications;
@@ -296,7 +323,7 @@ class ProfilScreenState extends State<ProfilScreen> {
               ]),
             ),
           ),
-          OngletsProfil(actif: onglet, onChoisir: (o) => setState(() => onglet = o)),
+          OngletsProfil(actif: onglet, onChoisir: _choisirOnglet),
           GrilleProfil(tuiles: tuiles, onTuile: widget.onTuile, compacte: true),
         ]);
       case VueProfil.enteteReduit:
@@ -309,7 +336,7 @@ class ProfilScreenState extends State<ProfilScreen> {
               Expanded(child: Text('${p.nom}\n@${p.pseudo}', style: BrainetText.texte14.copyWith(color: c.texte))),
             ]),
           ),
-          OngletsProfil(actif: onglet, onChoisir: (o) => setState(() => onglet = o)),
+          OngletsProfil(actif: onglet, onChoisir: _choisirOnglet),
           GrilleProfil(tuiles: tuiles.take(6).toList(), onTuile: widget.onTuile),
         ]);
       case VueProfil.normale:
@@ -341,7 +368,7 @@ class ProfilScreenState extends State<ProfilScreen> {
           else if (cache)
             const EtatPrive(icone: BrainetIcons.cadenas, titre: 'Ce compte est privé', texte: 'Suivez ce compte pour voir ses publications et ses Reels.')
           else ...[
-            OngletsProfil(actif: onglet, onChoisir: (o) => setState(() => onglet = o)),
+            OngletsProfil(actif: onglet, onChoisir: _choisirOnglet),
             if (_lignes != null && onglet != OngletProfil.publications && !p.restreint)
               ..._ongletEnDirect(membre)
             else if (p.restreint)
@@ -396,8 +423,17 @@ class ProfilScreenState extends State<ProfilScreen> {
           ),
         ];
       case OngletProfil.identifications:
+        final ids = _identifications;
+        if (_erreurIdentifications) {
+          return [EtatProfilVide(titre: 'Impossible de charger les identifications', texte: 'Vérifiez votre connexion puis réessayez.', action: 'Réessayer', onAction: _chargerIdentifications)];
+        }
+        if (ids == null) return const [Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator(strokeWidth: 2)))];
+        if (ids.isEmpty) {
+          return [EtatProfilVide(titre: 'Aucune identification visible', texte: membre ? 'Les contenus accessibles apparaîtront ici.' : 'Vos contenus apparaîtront ici.')];
+        }
+        return [GrilleProfil(tuiles: ids, onTuile: widget.onTuile)];
       case OngletProfil.publications:
-        return [const EtatProfilVide(titre: 'Aucune identification visible', texte: 'Les publications où ce compte est identifié apparaîtront ici.')];
+        return const [];
     }
   }
 

@@ -9,7 +9,8 @@ enum VueBadge { principale, principaleSuite, detail, actif, chargement, indispon
 
 /// Ligne de valeurs officielles : lignes 14/20 espacées de 4, chevron centré, filet bas.
 class LigneOfficielle extends StatelessWidget {
-  const LigneOfficielle(this.lignes, {super.key, this.fin = BrainetIcons.chevronDroite, this.icone});
+  const LigneOfficielle(this.lignes, {super.key, this.fin = BrainetIcons.chevronDroite, this.icone, this.onTap});
+  final VoidCallback? onTap;
   /// Une entrée par ligne officielle ; « \n » : ligne repliée sur deux.
   final List<String> lignes;
   final BrainetIconData? icone;
@@ -19,7 +20,7 @@ class LigneOfficielle extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = BrainetColors.of(context);
     final style = BrainetText.regular14.copyWith(height: 20 / 14, color: c.texte);
-    return Container(
+    final ligne = Container(
       height: 16 + 20.0 * lignes.fold<int>(0, (n, l) => n + '\n'.allMatches(l).length + 1) + 4 * (lignes.length - 1),
       padding: const EdgeInsets.only(top: 8),
       decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.bordure))),
@@ -34,13 +35,19 @@ class LigneOfficielle extends StatelessWidget {
         Padding(padding: const EdgeInsets.only(bottom: 8), child: BrainetIcon(fin, taille: 24, couleur: fin == BrainetIcons.chevronDroite ? c.texteSecondaire : c.texte)),
       ]),
     );
+    if (onTap == null) return ligne;
+    return Semantics(
+      button: true,
+      selected: fin == BrainetIcons.cercleCoche,
+      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: ligne),
+    );
   }
 }
 
 /// Barre d'actions fixe (68) : bouton plein 52, rayon 8, libellé 13 SemiBold.
-Widget piedBadge(BuildContext context, String libelle, {bool actif = true}) {
+Widget piedBadge(BuildContext context, String libelle, {bool actif = true, VoidCallback? onTap}) {
   final c = BrainetColors.of(context);
-  return Container(
+  final pied = Container(
     height: 68,
     padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
     color: c.fond,
@@ -54,6 +61,8 @@ Widget piedBadge(BuildContext context, String libelle, {bool actif = true}) {
       ),
     ),
   );
+  if (onTap == null) return pied;
+  return Semantics(button: true, enabled: actif, label: libelle, child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: actif ? onTap : null, child: ExcludeSemantics(child: pied)));
 }
 
 /// 111 — Badge Brainet.

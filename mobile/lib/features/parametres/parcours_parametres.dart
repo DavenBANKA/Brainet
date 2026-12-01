@@ -8,6 +8,7 @@ import 'apparence.dart';
 import 'deconnexion.dart';
 import '../auth/auth_common.dart' show ouvrirDocument, siteBrainet;
 import 'documents.dart';
+import 'badge_en_direct.dart';
 import 'parametres_donnees.dart';
 import 'parametres_screen.dart';
 

@@ -19,7 +19,8 @@ import 'profile.dart';
 import 'settings.dart';
 import 'parametres/parcours_parametres.dart';
 import 'reels/reels_en_direct.dart';
-import 'parametres/parametres_donnees.dart' show BadgeEnDirect, FavorisEnDirect;
+import 'parametres/badge_en_direct.dart' show BadgeEnDirect;
+import 'parametres/parametres_donnees.dart' show FavorisEnDirect;
 import 'groups.dart';
 
 class HomeScreen extends StatefulWidget {

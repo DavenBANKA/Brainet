@@ -19,6 +19,7 @@ import 'creation_espaces.dart';
 import 'groupes.dart';
 import 'messages_screen.dart';
 import 'nouveau_message.dart';
+import 'reglages_groupe.dart';
 
 Future<T?> _ouvrir<T>(BuildContext context, Widget ecran) =>
     Navigator.of(context).push<T>(MaterialPageRoute(builder: (_) => Scaffold(body: ecran)));
@@ -965,9 +966,15 @@ class _EspaceEnDirectState extends State<EspaceEnDirect> {
     final choix = await _panneau<String>(
       context,
       (c) => PanneauLignes(titre: '${widget.groupe['name'] ?? ''}', lignes: [
+        LigneAction('Informations du groupe', BrainetIcons.info, onTap: () => Navigator.pop(c, 'infos')),
         LigneAction('Quitter', BrainetIcons.deconnexion, danger: true, onTap: () => Navigator.pop(c, 'quitter')),
       ]),
     );
+    if (choix == 'infos' && mounted) {
+      final r = await _ouvrir<String>(context, InfosEspaceEnDirect(id: _id));
+      if ((r == 'quitte' || r == 'supprime') && mounted) Navigator.maybePop(context);
+      return;
+    }
     if (choix != 'quitter' || !mounted) return;
     if (!await _confirmer(context, titre: 'Quitter ${widget.groupe['name'] ?? 'cet espace'} ?', texte: 'Vous ne verrez plus ses échanges.', action: 'Quitter')) return;
     try {
@@ -1124,11 +1131,22 @@ class _CommunauteEnDirectState extends State<CommunauteEnDirect> {
           child: PanneauLignes(titre: '${_g['name'] ?? 'Communauté'}', lignes: [
             if ('${_g['description'] ?? ''}'.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: EncadreInfo('${_g['description']}')),
             for (final (i, r) in regles.indexed) Padding(padding: const EdgeInsets.only(top: 8), child: CarteRegle(titre: 'Règle ${i + 1}', description: r)),
+            if (_membre) LigneAction(['owner', 'admin', 'moderator'].contains(_role) ? 'Membres et paramètres' : 'Membres', BrainetIcons.personnes, onTap: () => Navigator.pop(c, 'infos')),
             if (_membre) LigneAction('Quitter la communauté', BrainetIcons.deconnexion, danger: true, onTap: () => Navigator.pop(c, 'quitter')),
           ]),
         ),
       ),
     );
+    if (choix == 'infos' && mounted) {
+      final r = await _ouvrir<String>(context, InfosEspaceEnDirect(id: _id, communaute: true));
+      if (!mounted) return;
+      if (r == 'quitte' || r == 'supprime') {
+        Navigator.maybePop(context);
+      } else {
+        _charger();
+      }
+      return;
+    }
     if (choix != 'quitter' || !mounted) return;
     if (!await _confirmer(context, titre: 'Quitter ${_g['name'] ?? 'la communauté'} ?', texte: 'Vous ne verrez plus ses publications dans votre liste.', action: 'Quitter')) return;
     try {

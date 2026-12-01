@@ -15,13 +15,19 @@ on:
         description: Construire l'APK et l'AAB de publication (release)
         type: boolean
         default: false
+      livraison_run:
+        description: Seulement déposer sur mobile-builds l'artefact « publication » de cette exécution
+        type: string
+        default: ''
 concurrency:
   group: mobile-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: write
+  actions: read
 jobs:
   flutter:
+    if: github.event_name != 'workflow_dispatch' || inputs.livraison_run == ''
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -125,6 +131,7 @@ jobs:
           if-no-files-found: ignore
   # APK en parallèle (≈ 9 min) : ne retarde plus les captures (≈ 2 min).
   apk:
+    if: github.event_name != 'workflow_dispatch' || inputs.livraison_run == ''
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -153,7 +160,7 @@ jobs:
   # ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS / ANDROID_KEY_PASSWORD
   # existent, sinon avec la clé de débogage (installable, mais refusé par le Play Store).
   publication:
-    if: github.event_name == 'workflow_dispatch' && inputs.publication
+    if: github.event_name == 'workflow_dispatch' && inputs.publication && inputs.livraison_run == ''
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -197,3 +204,31 @@ jobs:
           path: |
             mobile/build/app/outputs/flutter-apk/app-release.apk
             mobile/build/app/outputs/bundle/release/app-release.aab
+
+  # Dépose l'APK et l'AAB sur la branche mobile-builds (un seul commit, écrasé),
+  # pour pouvoir les récupérer par Git.
+  livraison:
+    needs: [publication]
+    if: always() && github.event_name == 'workflow_dispatch' && (needs.publication.result == 'success' || inputs.livraison_run != '')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: publication
+          run-id: ${{ inputs.livraison_run || github.run_id }}
+          github-token: ${{ github.token }}
+          path: livraison
+      - name: Pousser sur mobile-builds
+        working-directory: livraison
+        run: |
+          mkdir sortie
+          find . -name '*.apk' -not -path './sortie/*' -exec mv {} sortie/Yann.apk \;
+          find . -name '*.aab' -not -path './sortie/*' -exec mv {} sortie/Yann.aab \;
+          ls -la sortie
+          cd sortie
+          git init -q -b mobile-builds
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Livraison mobile"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" mobile-builds

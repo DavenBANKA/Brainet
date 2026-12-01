@@ -115,12 +115,7 @@ class _ConnexionScreenState extends State<ConnexionScreen> {
     final s = SessionScope.of(context);
     try {
       await s.authenticate(email.text, motDePasse.text);
-      if (!mounted) return;
-      if (widget.onSuivant != null) {
-        widget.onSuivant!();
-      } else {
-        Navigator.of(context).popUntil((r) => r.isFirst);
-      }
+      if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
     } catch (e) {
       if (mounted) setState(() => erreur = messageErreur(e));
     } finally {
@@ -495,7 +490,12 @@ class _ProfilEtapeScreenState extends State<ProfilEtapeScreen> {
       } catch (_) {
         // La date est aussi envoyée avec le pseudo (étape suivante).
       }
-      if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
+      if (!mounted) return;
+      if (widget.onSuivant != null) {
+        widget.onSuivant!();
+      } else {
+        Navigator.of(context).popUntil((r) => r.isFirst);
+      }
     } catch (e) {
       if (mounted) setState(() => erreur = messageErreur(e));
     } finally {

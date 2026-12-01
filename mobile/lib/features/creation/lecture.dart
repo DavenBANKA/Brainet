@@ -225,7 +225,7 @@ class PanneauSommaire extends StatelessWidget {
       ]),
     );
     if (e.onTap == null) return carte;
-    return Semantics(button: true, selected: actif, child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: e.onTap, child: carte));
+    return Semantics(button: true, selected: actif, label: '${e.type} : ${e.titre}', excludeSemantics: true, child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: e.onTap, child: carte));
   }
 }
 

@@ -30,7 +30,7 @@ void main() {
     expect(find.text('Partie 1 sur 3'), findsOneWidget);
     await tester.tap(find.text('Sommaire'));
     await tester.pump();
-    await tester.tap(find.bySemanticsLabel('3. Retour'));
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^Partie 3 .* : Retour$')));
     await tester.pump();
     expect(find.text('Dernier tram.'), findsOneWidget);
   });

@@ -327,7 +327,7 @@ List<MessageVue> messagesDepuisApi(Session s, List<Map<String, dynamic>> lignes,
     final contenu = '${m['content'] ?? ''}';
     sortie.add(switch (m['media_type']) {
       'image' => MessageVue.photo(NetworkImage(s.api.mediaUrl(contenu)), texte: '', heure: heure, moi: moi),
-      'audio' => MessageVue.vocal(heure: heure, moi: moi),
+      'audio' => MessageVue.vocal(heure: heure, moi: moi, url: s.api.mediaUrl(contenu)),
       'video' => MessageVue.texte('🎬 Vidéo', heure: heure, moi: moi),
       _ => MessageVue.texte(contenu, heure: heure, moi: moi),
     });

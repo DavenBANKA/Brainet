@@ -26,6 +26,7 @@ class MessageVue {
     this.serie = const [],
     this.initiales = '',
     this.reactions,
+    this.url,
   });
 
   /// Séparateur ou événement centré (11, secondaire).
@@ -34,8 +35,9 @@ class MessageVue {
       : this._(TypeMessage.texte, texte: texte, heure: heure, moi: moi, droite: droite ?? moi, contexte: contexte, auteur: auteur);
   const MessageVue.photo(ImageProvider image, {required String texte, required String heure, bool moi = false, double hauteur = 148})
       : this._(TypeMessage.photo, image: image, texte: texte, heure: heure, moi: moi, hauteurImage: hauteur);
-  const MessageVue.vocal({required String heure, bool moi = true, String? auteur, String vitesse = '1×', String ecoute = 'Non écouté'})
-      : this._(TypeMessage.vocal, heure: heure, moi: moi, droite: moi, auteur: auteur, vitesse: vitesse, ecoute: ecoute);
+  /// [url] : fichier audio réel (lecture branchée) ; sans url, lecteur figé (captures Figma).
+  const MessageVue.vocal({required String heure, bool moi = true, String? auteur, String vitesse = '1×', String ecoute = 'Non écouté', String? url})
+      : this._(TypeMessage.vocal, heure: heure, moi: moi, droite: moi, auteur: auteur, vitesse: vitesse, ecoute: ecoute, url: url);
 
   /// Série d'un membre (groupe) : avatar 28 + bulles, réactions facultatives.
   const MessageVue.serie(List<MessageVue> serie, {ImageProvider? avatar, String initiales = '', String? reactions})
@@ -48,6 +50,9 @@ class MessageVue {
   final ImageProvider? image;
   final double hauteurImage;
   final List<MessageVue> serie;
+
+  /// Vocal : adresse du fichier audio.
+  final String? url;
 
   /// Ligne au-dessus du texte (« En réponse à … »).
   final String? contexte;
@@ -94,7 +99,7 @@ class BulleMessage extends StatelessWidget {
         width: 262,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (auteur != null) ...[auteur, const SizedBox(height: 8)],
-          LecteurVocal(largeur: 262, vitesse: m.vitesse, ecoute: m.ecoute),
+          if (m.url != null) VocalEnDirect(m.url!, largeur: 262, moi: m.moi) else LecteurVocal(largeur: 262, vitesse: m.vitesse, ecoute: m.ecoute),
           const SizedBox(height: 8),
           heure,
         ]),

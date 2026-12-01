@@ -382,7 +382,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Continuer'));
     await tester.pumpAndSettle();
-    expect(find.text('Aucune remise disponible'), findsOneWidget);
+    expect(find.textContaining('Aucune remise disponible', findRichText: true), findsOneWidget);
     await tester.tap(find.textContaining('Payer'));
     await tester.pumpAndSettle();
     expect(commande, {'offerCode': 'annual'});

@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "660766549988",
+    "project_id": "brainet-de5f7",
+    "storage_bucket": "brainet-de5f7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:660766549988:android:bbb078fb4c33fd6d3f09f1",
+        "android_client_info": {
+          "package_name": "com.yann.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "660766549988-u01g1e5hdm55h3b1vj7rahmje198kfvp.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.yann.app",
+            "certificate_hash": "1b281f8bcfdd8db464442b25feac97acf8764683"
+          }
+        },
+        {
+          "client_id": "660766549988-g4mco8qnessagidaq98kpc8i86d4k0f4.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCRL9_6QflEffCsQlLQNZl7pMRr99DsS_Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "660766549988-g4mco8qnessagidaq98kpc8i86d4k0f4.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -11,6 +11,10 @@ on:
         description: Régénérer les captures de référence (goldens)
         type: boolean
         default: false
+      publication:
+        description: Construire l'APK et l'AAB de publication (release)
+        type: boolean
+        default: false
 concurrency:
   group: mobile-${{ github.ref }}
   cancel-in-progress: true
@@ -144,3 +148,52 @@ jobs:
           name: apk-debug
           retention-days: 7
           path: mobile/build/app/outputs/flutter-apk/app-debug.apk
+
+  # APK + AAB de publication, à la demande. Signés avec la clé d'envoi si les secrets
+  # ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS / ANDROID_KEY_PASSWORD
+  # existent, sinon avec la clé de débogage (installable, mais refusé par le Play Store).
+  publication:
+    if: github.event_name == 'workflow_dispatch' && inputs.publication
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - name: Libérer de l'espace disque
+        working-directory: /
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/node_modules /opt/hostedtoolcache/CodeQL /usr/share/swift && df -h /
+      - uses: actions/checkout@v4
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Clé d'envoi (si configurée)
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > android/app/upload.jks
+            printf 'storeFile=upload.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$KS_PASS" "$KEY_ALIAS" "$KEY_PASS" > android/key.properties
+            echo "Signature : clé d'envoi" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Signature : clé de débogage (aucun secret ANDROID_KEYSTORE_BASE64)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: APK de publication
+        run: flutter build apk --release --dart-define=API_BASE_URL=https://api.horyzonshq.tech
+      - name: AAB de publication
+        run: flutter build appbundle --release --dart-define=API_BASE_URL=https://api.horyzonshq.tech
+      - name: Nettoyer la clé
+        if: always()
+        run: rm -f android/app/upload.jks android/key.properties
+      - uses: actions/upload-artifact@v4
+        with:
+          name: publication
+          retention-days: 14
+          path: |
+            mobile/build/app/outputs/flutter-apk/app-release.apk
+            mobile/build/app/outputs/bundle/release/app-release.aab

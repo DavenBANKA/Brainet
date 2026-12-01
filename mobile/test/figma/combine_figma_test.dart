@@ -582,7 +582,7 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
         const BlocWidget(InteractionsCombine()),
         const BlocWidget(AvisPartie('Les commentaires sont désactivés pour ce Combiné.', icone: BrainetIcons.bulle)),
       ]),
-  ('258-46951', '258-47002'): (c) => LectureCombineScreen(partie: 3, blocs: [
+  ('258-46951', '258-47002'): (c) => LectureCombineScreen(partie: 3, partieIndisponible: 3, blocs: [
         const BlocEtiquette('Partie 3 sur 6'),
         BlocWidget(Builder(builder: (ctx) {
           final k = BrainetColors.of(ctx);
@@ -643,18 +643,22 @@ final Map<(String, String), Widget Function(bool clair)> ecrans = {
         _partieLue('Partie 4 · Post', _apercuPost(_f('v_p4', c), 'Ribeira en mouvement · Vidéo · 00:18', 'Le long du Douro, la ville continue sa journée. #Porto #Ribeira')),
       ]),
   ('283-167772', '289-70020'): (c) => LectureCombineScreen(
-        pied: false,
         favori: false,
-        centre: Builder(builder: (ctx) => Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Ce Combiné n’est plus disponible', style: BrainetText.titre26.copyWith(color: BrainetColors.of(ctx).texte)),
-                  const SizedBox(height: 12),
-                  Text('Il a pu être retiré ou son accès a changé.', style: BrainetText.regular13h189.copyWith(color: BrainetColors.of(ctx).texteSecondaire)),
-                ]),
-              ),
-            )),
+        sansAction: true,
+        piedAction: const BoutonCombine('Retour'),
+        blocs: [
+          BlocWidget(Builder(builder: (ctx) {
+            final k = BrainetColors.of(ctx);
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(16, 128, 16, 0),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Text('Ce Combiné n’est plus disponible', style: BrainetText.titre22.copyWith(fontSize: 24, height: 34.8 / 24, color: k.texte)),
+                const SizedBox(height: 16),
+                Text('Il a pu être retiré ou son accès a changé.', style: BrainetText.texte15h218.copyWith(color: k.texteSecondaire)),
+              ]),
+            );
+          })),
+        ],
       ),
   ('283-167801', '289-69943'): (c) => LectureCombineScreen(partie: 6, navigationTexte: true, favori: false, actionsGlobales: true, blocs: [
         _formatCombine(6),

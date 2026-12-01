@@ -64,7 +64,7 @@ class EnTeteCombine extends StatelessWidget {
       child: Row(children: [
         zone(
           gauche != null
-              ? Center(child: Text(gauche!, style: (tailleGauche == 12 ? BrainetText.regular12 : BrainetText.regular13).copyWith(color: c.texte)))
+              ? Center(child: OverflowBox(maxWidth: double.infinity, child: Text(gauche!, softWrap: false, style: (tailleGauche == 12 ? BrainetText.regular12 : BrainetText.regular13).copyWith(color: c.texte))))
               : Padding(
             padding: EdgeInsets.only(left: decalage),
             child: Align(alignment: Alignment.centerLeft, child: BrainetIcon(retour ? BrainetIcons.retour : BrainetIcons.fermer, taille: 22, couleur: c.texte)),

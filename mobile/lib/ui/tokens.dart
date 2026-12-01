@@ -61,6 +61,8 @@ class BrainetColors extends ThemeExtension<BrainetColors> {
   /// Action destructive des dialogues de création (07A) : #E5484D, identique dans les deux thèmes.
   static const abandon = Color(0xFFE5484D);
   static const mediaNoir = Color(0xFF000000);
+  /// Segment de lecture d'une partie indisponible (07B 86, à 50 %).
+  static const indisponible = Color(0xFFFF3B30);
   static const mediaSecondaire = Color(0xFFA3A3A3);
 
   static const sombre = BrainetColors(

@@ -258,7 +258,16 @@ class LectureCombineScreen extends StatelessWidget {
     this.onSommaire,
     this.actionsGlobales = false,
     this.defilement = 0,
+    this.partieIndisponible,
+    this.sansAction = false,
+    this.piedAction,
   });
+  /// En-tête sans action à droite.
+  final bool sansAction;
+  /// Pied réduit à une action (à la place de la progression).
+  final Widget? piedAction;
+  /// Rang (1…) d'une partie indisponible : segment rouge à 50 %.
+  final int? partieIndisponible;
   /// Défilement initial du contenu (captures).
   final double defilement;
   /// Ligne « Commenter · Partager · Enregistrer » sous la navigation (fin de lecture).
@@ -313,7 +322,7 @@ class LectureCombineScreen extends StatelessWidget {
     final segments = Row(children: [
       for (var i = 0; i < total; i++) ...[
         if (i > 0) const SizedBox(width: 4),
-        Expanded(child: Container(height: 2, color: i < partie ? c.texte : c.bordure)),
+        Expanded(child: Container(height: 2, color: i + 1 == partieIndisponible ? BrainetColors.indisponible.withValues(alpha: 0.5) : (i < partie ? c.texte : c.bordure))),
       ],
     ]);
     final navigation = SizedBox(
@@ -332,7 +341,7 @@ class LectureCombineScreen extends StatelessWidget {
     );
     final page = SafeArea(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        EnTeteCombine(titre, retour: true, decalage: 27, gauche: gauche, action: favori ? '☆   …' : '…', onFermer: onRetour, onAction: onOptions),
+        EnTeteCombine(titre, retour: true, decalage: 27, gauche: gauche, action: sansAction ? null : (favori ? '☆   …' : '…'), onFermer: onRetour, onAction: onOptions),
         Expanded(
           child: centre ??
               (arrierePlan != null
@@ -361,7 +370,7 @@ class LectureCombineScreen extends StatelessWidget {
           Container(
             decoration: BoxDecoration(color: c.fond, border: Border(top: BorderSide(color: c.bordure))),
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            child: piedAction ?? Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               if (voirCombine && progression) ...[
                 SizedBox(height: 19, child: Text('Voir le Combiné complet', style: BrainetText.semi13h189.copyWith(color: c.texte))),
                 const SizedBox(height: 8),

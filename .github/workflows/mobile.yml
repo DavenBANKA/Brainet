@@ -126,6 +126,9 @@ jobs:
       run:
         working-directory: mobile
     steps:
+      - name: Libérer de l'espace disque (l'APK manquait de place sur le runner)
+        working-directory: /
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/node_modules /opt/hostedtoolcache/CodeQL /usr/share/swift && df -h /
       - uses: actions/checkout@v4
       - uses: gradle/actions/setup-gradle@v4
       - uses: subosito/flutter-action@v2

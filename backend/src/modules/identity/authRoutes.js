@@ -325,13 +325,18 @@ router.get('/me', authenticateToken, async (req, res) => {
     }
 
     // Formatter la réponse selon le type
+    const reglages = data.settings && typeof data.settings === 'object' ? data.settings : {};
     const user = role === 'student' ? {
       id: data.id,
       firstName: data.first_name,
       lastName: data.last_name,
       email: data.email,
       avatar_url: data.avatar_url,
-      organizationId: data.organization_id
+      organizationId: data.organization_id,
+      // Pseudo et parcours d'accueil : un compte qui a déjà un pseudo (site ou mobile) entre directement.
+      username: reglages.username || null,
+      onboarding_completed: Boolean(reglages.onboarding_completed || reglages.username),
+      settings: reglages,
     } : {
       id: data.id,
       name: data.name,
@@ -346,6 +351,16 @@ router.get('/me', authenticateToken, async (req, res) => {
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
+});
+
+// Prolonger la session (appelé à chaque ouverture de l'app ou du site) : nouveau jeton,
+// même session (`sid`), pour rester connecté tant que l'appareil est utilisé.
+router.post('/renew', authenticateToken, (req, res) => {
+  const { userId, email, role, studentId, iat, exp, nbf, ...claims } = req.user || {};
+  if (!userId || !iat || role !== 'student' || claims.admin) {
+    return res.status(400).json({ error: 'Session non prolongeable.' });
+  }
+  res.json({ token: generateToken(userId, email, role, claims) });
 });
 
 // Changer le mot de passe

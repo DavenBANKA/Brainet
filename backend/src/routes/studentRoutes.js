@@ -4,7 +4,7 @@ import { studentService } from '../services/studentService.js';
 import { organizationService } from '../services/organizationService.js';
 import { supabase } from '../config/supabase.js';
 import { localPartFromEmail } from '../utils/nameFromEmail.js';
-import { protectMutations, assertSelf, resolveCallerIds } from '../platform/identity.js';
+import { protectMutations, assertSelf, resolveCallerIds, byStudentKey } from '../platform/identity.js';
 import { publicProfile } from '../platform/publicProfile.js';
 import { authenticateToken, optionalAuth } from '../middleware/auth.js';
 import { assertAudience, assertNotBlocked } from '../modules/member/policy.js';
@@ -144,27 +144,23 @@ router.put('/:uid/onboarding', async (req, res) => {
       return res.status(400).json({ error: 'Pseudo invalide (3 caractères minimum)' });
     }
 
-    // Check username uniqueness in existing JSONB settings
+    // Compte du membre : l'app envoie l'uuid (students.id), un compte Google peut aussi être désigné par son uid Firebase.
+    const { data: student } = await byStudentKey(supabase.from('students').select('*'), uid).maybeSingle();
+    if (!student) return res.status(404).json({ error: 'Compte introuvable. Reconnectez-vous puis réessayez.' });
+
+    // Pseudo unique (réglages JSONB), hors ce compte.
     const { data: allStudents, error: fetchErr } = await supabase
       .from('students')
-      .select('uid, settings')
+      .select('id, settings')
       .not('settings', 'is', null);
     if (fetchErr) throw fetchErr;
 
     const existingUser = (allStudents || []).find(s =>
-      s.settings && typeof s.settings === 'object' && s.settings.username === normalizedUsername && s.uid !== uid
+      s.settings && typeof s.settings === 'object' && s.settings.username === normalizedUsername && String(s.id) !== String(student.id)
     );
     if (existingUser) {
       return res.status(409).json({ error: 'Ce pseudo est déjà pris' });
     }
-
-    // Find the student
-    const { data: student } = await supabase
-      .from('students')
-      .select('*')
-      .eq('uid', uid)
-      .maybeSingle();
-    if (!student) return res.status(404).json({ error: 'Profil introuvable' });
 
     // Merge into settings
     const prev = student.settings && typeof student.settings === 'object' ? student.settings : {};
@@ -184,7 +180,7 @@ router.put('/:uid/onboarding', async (req, res) => {
     const { data: updated, error: updateError } = await supabase
       .from('students')
       .update(updateData)
-      .eq('uid', uid)
+      .eq('id', student.id)
       .select()
       .single();
     if (updateError) throw updateError;
@@ -196,8 +192,8 @@ router.put('/:uid/onboarding', async (req, res) => {
     console.log(`Onboarding complete pour ${uid} -> pseudo: ${normalizedUsername}`);
 
     res.json({
-      id: updated.uid,
-      uid: updated.uid,
+      id: updated.id,
+      uid: updated.uid || null,
       firstName: updated.first_name,
       lastName: updated.last_name,
       email: updated.email,

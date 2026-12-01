@@ -147,6 +147,7 @@ export const generateToken = (userId, email, role = 'student', extraClaims = {})
       ...extraClaims,
     },
     JWT_SECRET,
-    { expiresIn: '30d' }
+    // Membre : 90 jours, prolongés à chaque ouverture (POST /api/auth/renew) ; révocables par session (`sid`).
+    { expiresIn: role === 'student' ? '90d' : '30d' }
   );
 };

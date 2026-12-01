@@ -6,7 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'api.dart';
-import 'firebase.dart';
 import 'temps_reel.dart';
 import 'push.dart';
 
@@ -87,18 +86,13 @@ class Session extends ChangeNotifier {
         (e) => e.name == prefs.getString('theme'),
         orElse: () => ThemeMode.dark,
       );
+      // Session Yann (90 jours, prolongée à chaque ouverture), y compris pour un compte Google :
+      // on ne dépend plus de Firebase au démarrage, on entre directement dans l'app.
       api.token = await tokenStore.read();
-      if (api.token != null &&
-          prefs.getString('brainet.provider') == 'google') {
-        if (!await configureFirebase() ||
-            FirebaseAuth.instance.currentUser == null) {
-          await signOut();
-        } else {
-          api.refreshToken = () =>
-              FirebaseAuth.instance.currentUser!.getIdToken();
-        }
+      if (api.token != null) {
+        await refreshUser();
+        unawaited(_prolonger());
       }
-      if (api.token != null) await refreshUser();
     } on ApiException catch (e) {
       if (e.status == 401 || e.status == 403) {
         await signOut();
@@ -110,6 +104,20 @@ class Session extends ChangeNotifier {
     }
     loading = false;
     notifyListeners();
+  }
+
+  /// Nouveau jeton pour la même session (POST /api/auth/renew) : on reste connecté tant que l'app est utilisée.
+  Future<void> _prolonger() async {
+    try {
+      final r = await api.post('/api/auth/renew', {});
+      final t = r is Map ? r['token'] : null;
+      if (t is String && t.isNotEmpty && api.token != null) {
+        api.token = t;
+        await tokenStore.write(t);
+      }
+    } catch (_) {
+      // Hors ligne ou ancienne API : le jeton actuel reste valable.
+    }
   }
 
   Future<void> refreshUser() async {
@@ -157,9 +165,7 @@ class Session extends ChangeNotifier {
     await tokenStore.write(token);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('brainet.provider', google ? 'google' : 'password');
-    api.refreshToken = google
-        ? () => FirebaseAuth.instance.currentUser!.getIdToken()
-        : null;
+    api.refreshToken = null;
     api.token = token;
     user = profile;
     role = type;

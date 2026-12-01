@@ -41,6 +41,9 @@ export function LaunchPage() {
 
     if (token && navigator.onLine) {
       api('/auth/me', { token, signal: controller.signal, suppressAuthEvent: true })
+        .then(() => api<{ token: string }>('/auth/renew', { method: 'POST', token, suppressAuthEvent: true })
+          .then((r) => { if (r?.token && localStorage.getItem('brainet_token') === token) localStorage.setItem('brainet_token', r.token) })
+          .catch(() => undefined))
         .catch((error) => {
           if (error instanceof ApiError && error.status === 401) {
             clearSession()
@@ -175,9 +178,17 @@ export function OnboardingPage() {
   const navigate = useNavigate()
   const [status, setStatus] = useState<AsyncState>('idle')
   const [error, setError] = useState('')
+  // Compte déjà créé (Google…) : pas d'inscription, on complète le profil puis on passe aux règles.
+  const connecte = Boolean(localStorage.getItem('brainet_token')) && !sessionStorage.getItem('brainet_registration')
+  const { me } = useMe()
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [birthDate, setBirthDate] = useState('')
+  useEffect(() => {
+    if (!connecte || !me) return
+    setFirstName((v) => v || me.firstName || '')
+    setLastName((v) => v || me.lastName || '')
+  }, [connecte, me])
   const canContinue = Boolean(firstName.trim() && lastName.trim() && birthDate)
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -191,6 +202,20 @@ export function OnboardingPage() {
     }
     const registration = JSON.parse(sessionStorage.getItem('brainet_registration') || '{}')
     const profile = { firstName: firstName.trim(), lastName: lastName.trim(), birthDate }
+    if (connecte) {
+      try {
+        await updateProfile({ firstName: profile.firstName, lastName: profile.lastName })
+        await savePersonal({ birthDate }).catch(() => undefined)
+        await fetchMe().catch(() => undefined)
+        sessionStorage.setItem('brainet_profile', JSON.stringify(profile))
+        setStatus('success')
+        navigate('/terms')
+      } catch (reason) {
+        setStatus('error')
+        setError(reason instanceof Error ? reason.message : 'Enregistrement impossible.')
+      }
+      return
+    }
     try {
       const result = await api<{ token: string; student: { id:string; firstName:string; lastName:string; email:string; avatar_url?:string } }>('/auth/register', {
         method: 'POST',
@@ -437,7 +462,8 @@ function GoogleButton({ onError }: { onError: (message: string) => void }) {
       const result = await api<{ token:string; created?: boolean; student:{ id:string; firstName:string; lastName:string; email:string; avatar_url?:string } }>('/auth/firebase', { method:'POST', body:JSON.stringify({ idToken, firstName: firstName || undefined, lastName: rest.join(' ') || undefined }) })
       persistSession(result.token, result.student)
       const me = await fetchMe().catch(() => null)
-      navigate(me && !me.username ? '/username' : '/home')
+      // Compte neuf : mêmes étapes que l'inscription par e-mail (profil, règles, pseudo). Compte existant : fil.
+      navigate(me && !me.username ? '/onboarding' : '/home')
     } catch (reason) { onError(reason instanceof Error ? reason.message : 'Connexion Google impossible.') }
   }
   return <SecondaryButton type="button" onClick={connect}>Continuer avec Google</SecondaryButton>

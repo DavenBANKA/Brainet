@@ -21,10 +21,11 @@ class ParcoursAccueil extends StatefulWidget {
   State<ParcoursAccueil> createState() => _ParcoursAccueilState();
 }
 
-enum _Etape { conditions, pseudo, bienvenue, parrainage, verification }
+enum _Etape { profil, conditions, pseudo, bienvenue, parrainage, verification }
 
 class _ParcoursAccueilState extends State<ParcoursAccueil> {
-  _Etape etape = _Etape.conditions;
+  // Compte créé par Google (pas de profil saisi à l'inscription) : on commence par nom, prénom, naissance.
+  _Etape etape = InvitationEnAttente.profil.isEmpty ? _Etape.profil : _Etape.conditions;
   String pseudo = '';
 
   Future<void> terminer() async {
@@ -38,8 +39,12 @@ class _ParcoursAccueilState extends State<ParcoursAccueil> {
   Widget build(BuildContext context) {
     final s = SessionScope.of(context);
     final ecran = switch (etape) {
-      _Etape.conditions => ConditionsScreen(
+      _Etape.profil => ProfilEtapeScreen(
           onRetour: () => s.signOut(),
+          onSuivant: () => setState(() => etape = _Etape.conditions),
+        ),
+      _Etape.conditions => ConditionsScreen(
+          onRetour: () => InvitationEnAttente.profil.isEmpty ? s.signOut() : setState(() => etape = _Etape.profil),
           onAccepte: () => setState(() => etape = _Etape.pseudo),
         ),
       _Etape.pseudo => PseudoScreen(

@@ -115,7 +115,12 @@ class _ConnexionScreenState extends State<ConnexionScreen> {
     final s = SessionScope.of(context);
     try {
       await s.authenticate(email.text, motDePasse.text);
-      if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
+      if (!mounted) return;
+      if (widget.onSuivant != null) {
+        widget.onSuivant!();
+      } else {
+        Navigator.of(context).popUntil((r) => r.isFirst);
+      }
     } catch (e) {
       if (mounted) setState(() => erreur = messageErreur(e));
     } finally {
@@ -379,8 +384,11 @@ const _valeursGenre = {'Femme': 'female', 'Homme': 'male', 'Non binaire': 'non_b
 
 /// 05 — Première étape du profil (étape 1 sur 4) : crée le compte.
 class ProfilEtapeScreen extends StatefulWidget {
-  const ProfilEtapeScreen({super.key, required this.email, required this.motDePasse});
+  const ProfilEtapeScreen({super.key, this.email = '', this.motDePasse = '', this.onSuivant, this.onRetour});
   final String email, motDePasse;
+
+  /// Compte déjà créé (Google…) : on complète le profil sans inscription, puis on passe à l'étape suivante.
+  final VoidCallback? onSuivant, onRetour;
   @override
   State<ProfilEtapeScreen> createState() => _ProfilEtapeScreenState();
 }
@@ -388,6 +396,17 @@ class ProfilEtapeScreen extends StatefulWidget {
 class _ProfilEtapeScreenState extends State<ProfilEtapeScreen> {
   final prenom = TextEditingController();
   final nom = TextEditingController();
+  bool _prerempli = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_prerempli || widget.onSuivant == null) return;
+    _prerempli = true;
+    final u = SessionScope.of(context).user;
+    prenom.text = '${u?['firstName'] ?? u?['first_name'] ?? ''}'.trim();
+    nom.text = '${u?['lastName'] ?? u?['last_name'] ?? ''}'.trim();
+  }
   DateTime? naissance;
   String? genre;
   bool occupe = false;
@@ -463,12 +482,14 @@ class _ProfilEtapeScreenState extends State<ProfilEtapeScreen> {
         'dateOfBirth': iso,
         if (genre != null) 'gender': _valeursGenre[genre],
       };
-      await s.register({
-        'firstName': prenom.text.trim(),
-        'lastName': nom.text.trim(),
-        'email': widget.email,
-        'password': widget.motDePasse,
-      });
+      if (widget.onSuivant == null) {
+        await s.register({
+          'firstName': prenom.text.trim(),
+          'lastName': nom.text.trim(),
+          'email': widget.email,
+          'password': widget.motDePasse,
+        });
+      }
       try {
         await s.api.patch('/api/me/personal', {'birthDate': iso});
       } catch (_) {
@@ -486,6 +507,7 @@ class _ProfilEtapeScreenState extends State<ProfilEtapeScreen> {
   Widget build(BuildContext context) {
     final c = YannColors.of(context);
     return AuthPage(
+      onRetour: widget.onRetour,
       epaisseurRetour: 1.7,
       hautContenu: 16,
       contenu: [

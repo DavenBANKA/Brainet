@@ -5,6 +5,7 @@ import 'dart:convert';
 
 import 'package:yann_app/core/api.dart';
 import 'package:yann_app/core/session.dart';
+import 'package:yann_app/features/auth/auth_common.dart' show InvitationEnAttente;
 import 'package:yann_app/features/auth/auth_ui.dart';
 import 'package:yann_app/main.dart';
 import 'package:flutter/material.dart';
@@ -16,7 +17,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'widget_test.dart' show MemoryTokens;
 
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    InvitationEnAttente.profil = {};
+  });
 
   testWidgets('inscription complète jusqu’au fil', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -124,6 +128,50 @@ void main() {
     // Fil
     expect(find.text('Consultez votre boîte mail'), findsNothing);
     expect(appels.where((a) => a == 'GET /api/auth/me'), isNotEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('compte Google neuf : session gardée, profil prérempli, conditions puis pseudo', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final appels = <String>[];
+    final corps = <String, dynamic>{};
+    final jetons = MemoryTokens()..value = 'ancien';
+    final api = YannApi(
+      client: MockClient((r) async {
+        final cle = '${r.method} ${r.url.path}';
+        appels.add(cle);
+        if (r.body.isNotEmpty) corps[cle] = jsonDecode(r.body);
+        Object reponse = {};
+        switch (cle) {
+          case 'POST /api/auth/renew':
+            reponse = {'token': 'nouveau'};
+          case 'GET /api/auth/me':
+            reponse = {
+              'user': {'id': 'g1', 'firstName': 'Ama', 'lastName': 'Koffi', 'email': 'ama@gmail.com', 'username': null, 'onboarding_completed': false, 'settings': {}},
+              'role': 'student',
+            };
+        }
+        return http.Response(jsonEncode(reponse), 200, headers: {'content-type': 'application/json; charset=utf-8'});
+      }),
+    );
+    await tester.pumpWidget(YannApp(session: Session(api, tokenStore: jetons)));
+    await tester.pumpAndSettle();
+    // Session restaurée sans reconnexion, puis prolongée.
+    expect(appels, contains('POST /api/auth/renew'));
+    expect(jetons.value, 'nouveau');
+    // Étape profil (nom et prénom de Google déjà remplis), sans nouvelle inscription.
+    expect(find.text('Faisons connaissance'), findsOneWidget);
+    expect(find.text('Ama'), findsOneWidget);
+    await tester.tap(find.text('JJ / MM / AAAA'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(BoutonYann, 'Continuer'));
+    await tester.pumpAndSettle();
+    expect(appels, isNot(contains('POST /api/auth/register')));
+    expect(find.text('Quelques règles avant de commencer'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

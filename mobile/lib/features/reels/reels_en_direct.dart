@@ -229,7 +229,7 @@ class _ReelsEnDirectState extends State<ReelsEnDirect> {
             mien: r.mien,
             pause: actif && _pause,
             developpe: actif && _developpe,
-            fond: r.video == null ? null : MediaView(source: r.video, type: 'reel', active: actif && !_pause),
+            fond: r.video == null ? null : MediaView(source: r.video, type: 'reel', active: actif && !_pause, nu: true),
             onTouche: () => setState(() => _pause = !_pause),
             onAuteur: () => _auteur(r),
             onSuivre: () => _suivre(r),

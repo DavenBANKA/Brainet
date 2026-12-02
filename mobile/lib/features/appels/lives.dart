@@ -6,6 +6,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart' as rtc;
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/api.dart';
 import '../../core/session.dart';
@@ -214,53 +215,111 @@ mixin _Salle<T extends StatefulWidget> on State<T> {
   void voirCommentaires(Session s, String? liveId) => ouvrirCommentaires(context, s, () => commentaires, majCommentaires,
       onEnvoyer: liveId == null ? null : (t) => s.api.post('/api/rtc/lives/$liveId/comment', {'text': t}).then((_) {}, onError: (_) {}));
 
-  /// Barre du bas façon TikTok Live : champ « Ajouter un commentaire… » puis boutons ronds de 40.
-  Widget barre(Session s, String liveId, List<Widget> actions) => Positioned(
-        left: 0,
-        right: 0,
-        bottom: 0,
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
-            child: Row(children: [
-              Expanded(
-                child: SizedBox(
-                  height: 40,
-                  child: ValueListenableBuilder<TextEditingValue>(
-                    valueListenable: champ,
-                    builder: (_, v, _) => TextField(
-                      controller: champ,
-                      maxLength: 300,
-                      style: const TextStyle(color: Colors.white, fontSize: 14),
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => _envoyer(s, liveId),
-                      decoration: InputDecoration(
-                        counterText: '',
-                        hintText: 'Ajouter un commentaire…',
-                        hintStyle: const TextStyle(color: Color(0xB3FFFFFF), fontSize: 14),
-                        filled: true,
-                        fillColor: const Color(0x4D000000),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: BorderSide.none),
-                        suffixIcon: v.text.trim().isEmpty
-                            ? null
-                            : IconButton(tooltip: 'Envoyer', icon: const Icon(Icons.send_rounded, color: Colors.white, size: 20), onPressed: () => _envoyer(s, liveId)),
+  /// Barre du bas façon TikTok Live : pilule « Ajouter un commentaire… » (sans cadre),
+  /// partage puis cœur rose ; les autres commandes sont dans la colonne de droite.
+  Widget barre(Session s, String liveId, List<Widget> droite) => Positioned.fill(
+        child: Stack(children: [
+          ColonneLive(boutons: droite),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 6, 8, 8),
+                child: Row(children: [
+                  Expanded(
+                    child: Container(
+                      height: 40,
+                      decoration: BoxDecoration(color: const Color(0x59000000), borderRadius: BorderRadius.circular(20)),
+                      padding: const EdgeInsets.only(left: 14, right: 4),
+                      child: ValueListenableBuilder<TextEditingValue>(
+                        valueListenable: champ,
+                        builder: (_, v, _) => Row(children: [
+                          Expanded(
+                            child: TextField(
+                              controller: champ,
+                              maxLength: 300,
+                              style: const TextStyle(color: Colors.white, fontSize: 14),
+                              cursorColor: Colors.white,
+                              textInputAction: TextInputAction.send,
+                              onSubmitted: (_) => _envoyer(s, liveId),
+                              decoration: const InputDecoration(
+                                counterText: '',
+                                isCollapsed: true,
+                                hintText: 'Ajouter un commentaire…',
+                                hintStyle: TextStyle(color: Color(0xB3FFFFFF), fontSize: 14),
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                                filled: false,
+                              ),
+                            ),
+                          ),
+                          if (v.text.trim().isNotEmpty)
+                            GestureDetector(
+                              onTap: () => _envoyer(s, liveId),
+                              child: Container(
+                                width: 32,
+                                height: 32,
+                                decoration: const BoxDecoration(color: Color(0xFFFE2C55), shape: BoxShape.circle),
+                                child: const Icon(Icons.arrow_upward_rounded, size: 19, color: Colors.white),
+                              ),
+                            )
+                          else
+                            const Padding(padding: EdgeInsets.only(right: 8), child: Icon(Icons.sentiment_satisfied_alt_rounded, size: 21, color: Color(0xCCFFFFFF))),
+                        ]),
                       ),
                     ),
                   ),
-                ),
+                  const SizedBox(width: 10),
+                  Semantics(
+                    button: true,
+                    label: 'Partager le live',
+                    excludeSemantics: true,
+                    child: GestureDetector(
+                      onTap: () => SharePlus.instance.share(ShareParams(text: 'Rejoignez ce live sur Yann : https://yann.horyzonshq.tech/lives/$liveId')),
+                      child: const SizedBox(width: 36, height: 40, child: Icon(Icons.reply_rounded, size: 28, color: Colors.white, textDirection: TextDirection.rtl)),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  BoutonJaimeLive(libelle: 'J’aime (${compte(likes)})', onTap: (o) => jaime(s, liveId, o)),
+                ]),
               ),
-              for (final a in actions) ...[const SizedBox(width: 8), a],
-            ]),
+            ),
           ),
-        ),
+        ]),
       );
 
   RondLive boutonCommentaires(Session s, String? liveId) =>
-      RondLive(icone: Icons.chat_bubble_outline_rounded, libelle: 'Commentaires (${commentaires.length})', onTap: () => voirCommentaires(s, liveId));
+      RondLive(icone: Icons.chat_bubble_outline_rounded, libelle: 'Commentaires (${commentaires.length})', legende: compte(commentaires.length), taille: 44, onTap: () => voirCommentaires(s, liveId));
 
-  RondLive boutonJaime(Session s, String? liveId) => RondLive(icone: Icons.favorite_rounded, libelle: 'J’aime (${compte(likes)})', coeur: true, onTap: () => jaime(s, liveId));
+  /// Caméra avant / arrière : l'icône, la légende et la rotation suivent la face active.
+  bool avant = true;
+  double toursCamera = 0;
+  Future<void> Function()? get retourner;
+  RondLive boutonRetourner() => RondLive(
+        icone: avant ? Icons.camera_front_rounded : Icons.camera_rear_rounded,
+        libelle: avant ? 'Passer à la caméra arrière' : 'Passer à la caméra avant',
+        legende: avant ? 'Avant' : 'Arrière',
+        taille: 44,
+        tours: toursCamera,
+        onTap: () async {
+          final f = retourner;
+          if (f == null) return;
+          setState(() {
+            avant = !avant;
+            toursCamera += .5;
+          });
+          try {
+            await f();
+          } catch (_) {
+            if (mounted) setState(() => avant = !avant);
+          }
+        },
+      );
+
 
   Future<void> _envoyer(Session s, String liveId) async {
     final t = champ.text.trim();
@@ -337,6 +396,8 @@ class _LiveSpectateurState extends State<LiveSpectateur> with _Salle {
   late final Session _s = SessionScope.of(context);
   Map<String, dynamic>? _live;
   Maillage? _m;
+  @override
+  Future<void> Function()? get retourner => _m == null ? null : () => _m!.retournerCamera();
   List<dynamic> _ice = const [];
   String _moi = '';
   final _rendus = Rendus();
@@ -486,7 +547,7 @@ class _LiveSpectateurState extends State<LiveSpectateur> with _Salle {
       Tuile(id: '${h['id']}', nom: nom, avatar: h['avatar_url'] as String?, rendu: _rendus.map['${h['id']}'] ?? (_invites.isEmpty && _rendus.map.length == 1 ? _rendus.map.values.first : null), hote: true),
       for (final g in _invites)
         '${g['id']}' == _moi
-            ? Tuile(id: _moi, nom: 'Vous', rendu: _camera ? _rendLocal : null, miroir: true)
+            ? Tuile(id: _moi, nom: 'Vous', rendu: _camera ? _rendLocal : null, miroir: avant)
             : Tuile(id: '${g['id']}', nom: '${g['name'] ?? ''}', avatar: g['avatar_url'] as String?, rendu: _rendus.map['${g['id']}']),
     ];
     return Scaffold(
@@ -572,18 +633,18 @@ class _LiveSpectateurState extends State<LiveSpectateur> with _Salle {
             barre(_s, widget.liveId, [
               boutonCommentaires(_s, widget.liveId),
               if (_scene) ...[
-                RondLive(icone: _micro ? Icons.mic_rounded : Icons.mic_off_rounded, libelle: _micro ? 'Couper le micro' : 'Activer le micro', actif: !_micro, onTap: () {
+                RondLive(icone: _micro ? Icons.mic_rounded : Icons.mic_off_rounded, libelle: _micro ? 'Couper le micro' : 'Activer le micro', legende: _micro ? 'Micro' : 'Coupé', taille: 44, actif: !_micro, onTap: () {
                   setState(() => _micro = !_micro);
                   _m?.micro(_micro);
                 }),
-                RondLive(icone: _camera ? Icons.videocam_rounded : Icons.videocam_off_rounded, libelle: _camera ? 'Couper la caméra' : 'Activer la caméra', actif: !_camera, onTap: () {
+                RondLive(icone: _camera ? Icons.videocam_rounded : Icons.videocam_off_rounded, libelle: _camera ? 'Couper la caméra' : 'Activer la caméra', legende: _camera ? 'Caméra' : 'Coupée', taille: 44, actif: !_camera, onTap: () {
                   setState(() => _camera = !_camera);
                   _m?.camera(_camera);
                 }),
-                RondLive(icone: Icons.call_end_rounded, libelle: 'Quitter la scène', danger: true, onTap: _descendre),
+                if (_camera) boutonRetourner(),
+                RondLive(icone: Icons.call_end_rounded, libelle: 'Quitter la scène', legende: 'Quitter', taille: 44, danger: true, onTap: _descendre),
               ] else
-                RondLive(icone: Icons.group_add_outlined, libelle: _demande ? 'Demande envoyée' : 'Demander à participer', actif: _demande, onTap: _demande ? null : _demander),
-              boutonJaime(_s, widget.liveId),
+                RondLive(icone: _demande ? Icons.hourglass_top_rounded : Icons.group_add_outlined, libelle: _demande ? 'Demande envoyée' : 'Demander à participer', legende: _demande ? 'Envoyée' : 'Participer', taille: 44, actif: _demande, onTap: _demande ? null : _demander),
             ]),
           ],
           if (_termine != null)
@@ -607,6 +668,8 @@ class _LiveStudioState extends State<LiveStudio> with _Salle {
   final _rendu = rtc.RTCVideoRenderer();
   final _rendus = Rendus();
   Maillage? _m;
+  @override
+  Future<void> Function()? get retourner => _m == null ? null : () => _m!.retournerCamera();
   Map<String, dynamic>? _live;
   var _invites = <Map<String, dynamic>>[];
   var _demandes = <Map<String, dynamic>>[];
@@ -786,7 +849,7 @@ class _LiveStudioState extends State<LiveStudio> with _Salle {
     final l = _live;
     final b = _bilan;
     final tuiles = [
-      Tuile(id: 'moi', nom: 'Vous', rendu: _pret && _camera ? _rendu : null, miroir: true, hote: true),
+      Tuile(id: 'moi', nom: 'Vous', rendu: _pret && _camera ? _rendu : null, miroir: avant, hote: true),
       if (l != null)
         for (final g in _invites) Tuile(id: '${g['id']}', nom: '${g['name'] ?? ''}', avatar: g['avatar_url'] as String?, rendu: _rendus.map['${g['id']}'], retirer: () => _retirer(g)),
     ];
@@ -837,16 +900,16 @@ class _LiveStudioState extends State<LiveStudio> with _Salle {
             vueFlottants(_s),
             barre(_s, '${l['id']}', [
               boutonCommentaires(_s, '${l['id']}'),
-              RondLive(icone: Icons.group_add_outlined, libelle: 'Invités et demandes (${_demandes.length})', pastille: _demandes.length, onTap: _feuilleInvites),
-              RondLive(icone: _micro ? Icons.mic_rounded : Icons.mic_off_rounded, libelle: _micro ? 'Couper le micro' : 'Activer le micro', actif: !_micro, onTap: () {
+              RondLive(icone: Icons.group_add_outlined, libelle: 'Invités et demandes (${_demandes.length})', legende: 'Invités', taille: 44, pastille: _demandes.length, onTap: _feuilleInvites),
+              RondLive(icone: _micro ? Icons.mic_rounded : Icons.mic_off_rounded, libelle: _micro ? 'Couper le micro' : 'Activer le micro', legende: _micro ? 'Micro' : 'Coupé', taille: 44, actif: !_micro, onTap: () {
                 setState(() => _micro = !_micro);
                 _m?.micro(_micro);
               }),
-              RondLive(icone: _camera ? Icons.videocam_rounded : Icons.videocam_off_rounded, libelle: _camera ? 'Couper la caméra' : 'Activer la caméra', actif: !_camera, onTap: () {
+              RondLive(icone: _camera ? Icons.videocam_rounded : Icons.videocam_off_rounded, libelle: _camera ? 'Couper la caméra' : 'Activer la caméra', legende: _camera ? 'Caméra' : 'Coupée', taille: 44, actif: !_camera, onTap: () {
                 setState(() => _camera = !_camera);
                 _m?.camera(_camera);
               }),
-              RondLive(icone: Icons.flip_camera_ios_outlined, libelle: 'Retourner la caméra', onTap: () => _m?.retournerCamera()),
+              if (_camera) boutonRetourner(),
             ]),
           ] else
             SafeArea(

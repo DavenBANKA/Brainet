@@ -10,11 +10,14 @@ class MediaView extends StatelessWidget {
   final dynamic source;
   final String type;
   final bool active;
+  /// Vidéo plein cadre sans commandes (Reels : l'écran gère pause et son).
+  final bool nu;
   const MediaView({
     super.key,
     required this.source,
     this.type = 'image',
     this.active = false,
+    this.nu = false,
   });
   @override
   Widget build(BuildContext context) {
@@ -46,13 +49,14 @@ class MediaView extends StatelessWidget {
         source: data['mediaUrl'] ?? data['url'],
         type: data['mediaType'] ?? data['type'] ?? 'image',
         active: active,
+        nu: nu,
       );
     }
     final url = SessionScope.of(context).api.mediaUrl('$data');
     if (type == 'audio') return AudioView(url: url);
     if (['video', 'reel'].contains(type) ||
         RegExp(r'\.(mp4|webm|mov)(\?|$)').hasMatch(url)) {
-      return VideoView(key: ValueKey(url), url: url, active: active);
+      return VideoView(key: ValueKey(url), url: url, active: active, nu: nu);
     }
     return GestureDetector(
       onTap: () => openScreen(
@@ -169,8 +173,8 @@ class _AlbumViewState extends State<AlbumView> {
 
 class VideoView extends StatefulWidget {
   final String url;
-  final bool active;
-  const VideoView({super.key, required this.url, this.active = false});
+  final bool active, nu;
+  const VideoView({super.key, required this.url, this.active = false, this.nu = false});
   @override
   State<VideoView> createState() => _VideoViewState();
 }
@@ -233,9 +237,19 @@ class _VideoViewState extends State<VideoView> with WidgetsBindingObserver {
       );
     }
     if (!ready) {
+      if (widget.nu) return const SizedBox.expand();
       return const SizedBox(
         height: 240,
         child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (widget.nu) {
+      final t = controller.value.size;
+      return ClipRect(
+        child: FittedBox(
+          fit: BoxFit.cover,
+          child: SizedBox(width: t.width <= 0 ? 1 : t.width, height: t.height <= 0 ? 1 : t.height, child: VideoPlayer(controller)),
+        ),
       );
     }
     return AspectRatio(

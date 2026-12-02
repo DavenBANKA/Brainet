@@ -237,18 +237,36 @@ class LecteurReel extends StatelessWidget {
           ),
         ),
         if (tampon) const Positioned(left: 179, top: 222, child: SizedBox.square(dimension: 32, child: _Roue())),
-        if (pause)
-          Positioned(
-            left: 171,
-            top: 208,
-            child: Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(color: noir.withValues(alpha: 0.75), shape: BoxShape.circle),
-              alignment: Alignment.center,
-              child: YannIcon(YannIcons.lecture, taille: 24, couleur: c.texte),
+        // Pause : un seul bouton, centré, verre fumé et triangle blanc (apparition douce).
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Center(
+              child: AnimatedScale(
+                scale: pause ? 1 : 1.35,
+                duration: const Duration(milliseconds: 180),
+                curve: Curves.easeOutBack,
+                child: AnimatedOpacity(
+                  opacity: pause ? 1 : 0,
+                  duration: const Duration(milliseconds: 160),
+                  child: Container(
+                    width: 76,
+                    height: 76,
+                    decoration: BoxDecoration(
+                      color: noir.withValues(alpha: 0.38),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+                    ),
+                    alignment: Alignment.center,
+                    child: const Padding(
+                      padding: EdgeInsets.only(left: 5),
+                      child: Icon(Icons.play_arrow_rounded, size: 50, color: Colors.white),
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
+        ),
         // Auteur et légende.
         Positioned(
           left: 16,

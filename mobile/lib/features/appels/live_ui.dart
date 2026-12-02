@@ -608,42 +608,126 @@ class Rendus {
 
 /// Bouton rond de la barre du bas (TikTok Live) : 40 px, fond sombre translucide.
 class RondLive extends StatelessWidget {
-  const RondLive({super.key, required this.icone, required this.libelle, this.onTap, this.actif = false, this.danger = false, this.coeur = false, this.pastille});
+  const RondLive({super.key, required this.icone, required this.libelle, this.onTap, this.actif = false, this.danger = false, this.coeur = false, this.pastille, this.legende, this.tours = 0, this.taille = 40});
   final IconData icone;
   final String libelle;
   final VoidCallback? onTap;
   final bool actif, danger, coeur;
   final int? pastille;
+  /// Petit texte sous le bouton (colonne de droite, façon TikTok).
+  final String? legende;
+  /// Rotation animée (en tours) : le bouton « Retourner » pivote à chaque appui.
+  final double tours;
+  final double taille;
   @override
   Widget build(BuildContext context) => Semantics(
         button: true,
         label: libelle,
         excludeSemantics: true,
         child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
           onTap: onTap,
-          child: Stack(clipBehavior: Clip.none, children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: danger ? const Color(0xE6E5484D) : (actif ? Colors.white : const Color(0x4D000000)),
-                gradient: coeur ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFF6B9A), Color(0xFFFE2C55)]) : null,
-              ),
-              child: Icon(icone, size: 21, color: actif ? Colors.black : Colors.white),
-            ),
-            if ((pastille ?? 0) > 0)
-              Positioned(
-                right: -3,
-                top: -3,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 5),
-                  constraints: const BoxConstraints(minWidth: 17, minHeight: 17),
-                  decoration: BoxDecoration(color: rose, borderRadius: BorderRadius.circular(9), border: Border.all(color: Colors.black, width: 1.5)),
-                  child: Text('$pastille', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700)),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Stack(clipBehavior: Clip.none, children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                width: taille,
+                height: taille,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: danger ? const Color(0xE6E5484D) : (actif ? Colors.white : const Color(0x59000000)),
+                  gradient: coeur ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFF6B9A), Color(0xFFFE2C55)]) : null,
+                ),
+                child: AnimatedRotation(
+                  turns: tours,
+                  duration: const Duration(milliseconds: 380),
+                  curve: Curves.easeOutBack,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 180),
+                    transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
+                    child: Icon(icone, key: ValueKey(icone), size: taille * .53, color: actif ? Colors.black : Colors.white),
+                  ),
                 ),
               ),
+              if ((pastille ?? 0) > 0)
+                Positioned(
+                  right: -3,
+                  top: -3,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    constraints: const BoxConstraints(minWidth: 17, minHeight: 17),
+                    decoration: BoxDecoration(color: rose, borderRadius: BorderRadius.circular(9), border: Border.all(color: Colors.black, width: 1.5)),
+                    child: Text('$pastille', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700)),
+                  ),
+                ),
+            ]),
+            if (legende != null) ...[
+              const SizedBox(height: 3),
+              Text(legende!, maxLines: 1, style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w600, shadows: [Shadow(color: Color(0x99000000), blurRadius: 4)])),
+            ],
           ]),
+        ),
+      );
+}
+
+/// Colonne de boutons à droite, alignés verticalement (même taille, légende dessous).
+class ColonneLive extends StatelessWidget {
+  const ColonneLive({super.key, required this.boutons});
+  final List<Widget> boutons;
+  @override
+  Widget build(BuildContext context) => Positioned(
+        right: 8,
+        bottom: 64 + MediaQuery.paddingOf(context).bottom,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          for (final (i, b) in boutons.indexed) ...[if (i > 0) const SizedBox(height: 14), b],
+        ]),
+      );
+}
+
+/// Bouton « J'aime » du live (TikTok) : cœur dans un rond rose, rebond à chaque appui.
+class BoutonJaimeLive extends StatefulWidget {
+  const BoutonJaimeLive({super.key, required this.onTap, this.libelle = 'J’aime'});
+  final void Function(Offset centre) onTap;
+  final String libelle;
+  @override
+  State<BoutonJaimeLive> createState() => _BoutonJaimeLiveState();
+}
+
+class _BoutonJaimeLiveState extends State<BoutonJaimeLive> with SingleTickerProviderStateMixin {
+  late final _a = AnimationController(vsync: this, duration: const Duration(milliseconds: 260));
+
+  @override
+  void dispose() {
+    _a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: widget.libelle,
+        excludeSemantics: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (d) {
+            _a.forward(from: 0);
+            final box = context.findRenderObject() as RenderBox?;
+            widget.onTap(box == null ? d.globalPosition : box.localToGlobal(box.size.center(Offset.zero)));
+          },
+          child: AnimatedBuilder(
+            animation: _a,
+            builder: (_, c) => Transform.scale(scale: 1 + .28 * Curves.easeOut.transform(1 - (2 * _a.value - 1).abs()), child: c),
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFF6B9A), Color(0xFFFE2C55)]),
+                boxShadow: [BoxShadow(color: Color(0x66FE2C55), blurRadius: 10)],
+              ),
+              child: const Icon(Icons.favorite_rounded, size: 22, color: Colors.white),
+            ),
+          ),
         ),
       );
 }

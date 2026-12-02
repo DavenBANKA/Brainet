@@ -50,7 +50,7 @@ void main() {
     expect(envois.single['content'], '🔥');
     await tester.enterText(find.byType(TextField), 'Magnifique !');
     await tester.pump();
-    await tester.tap(find.bySemanticsLabel('Envoyer la réponse'));
+    await tester.tap(find.bySemanticsLabel('Envoyer'));
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pump();
     expect(envois.last['content'], 'Magnifique !');

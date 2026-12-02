@@ -8,8 +8,18 @@ import 'package:flutter/material.dart';
 import '../../ui/tokens.dart';
 
 class ComposeurMessage extends StatefulWidget {
-  const ComposeurMessage({super.key, required this.controleur, required this.onAction, this.enregistrement = false, this.bas = 0});
+  const ComposeurMessage({super.key, required this.controleur, required this.onAction, this.enregistrement = false, this.bas = 0, this.simple = false, this.sombre = false, this.indication, this.focus, this.occupe = false, this.onActif});
   final TextEditingController controleur;
+  /// Commentaires, réponses aux Moments : ni vocal ni pièce jointe, bouton d'envoi seul.
+  final bool simple;
+  /// Sur une photo ou une vidéo (Moments) : pastille translucide, texte blanc.
+  final bool sombre;
+  final String? indication;
+  final FocusNode? focus;
+  /// Envoi en cours : roue dans le bouton.
+  final bool occupe;
+  /// Saisie ou émojis ouverts (pour mettre un Moment en pause).
+  final ValueChanged<bool>? onActif;
   /// 'envoyer', 'vocal', 'piece', 'camera'.
   final ValueChanged<String> onAction;
   final bool enregistrement;
@@ -20,30 +30,35 @@ class ComposeurMessage extends StatefulWidget {
 }
 
 class _ComposeurMessageState extends State<ComposeurMessage> {
-  final _focus = FocusNode();
+  late final FocusNode _focus = widget.focus ?? FocusNode();
   bool _emojis = false;
+
+  void _signaler() => widget.onActif?.call(_focus.hasFocus || _emojis);
 
   @override
   void initState() {
     super.initState();
     _focus.addListener(() {
       if (_focus.hasFocus && _emojis) setState(() => _emojis = false);
+      _signaler();
     });
   }
 
   @override
   void dispose() {
-    _focus.dispose();
+    if (widget.focus == null) _focus.dispose();
     super.dispose();
   }
 
   void _basculerEmojis() {
     if (_emojis) {
       setState(() => _emojis = false);
+      WidgetsBinding.instance.addPostFrameCallback((_) => _signaler());
       _focus.requestFocus();
     } else {
       _focus.unfocus();
       setState(() => _emojis = true);
+      _signaler();
     }
   }
 
@@ -51,7 +66,9 @@ class _ComposeurMessageState extends State<ComposeurMessage> {
   Widget build(BuildContext context) {
     final c = YannColors.of(context);
     final clavierOuvert = MediaQuery.viewInsetsOf(context).bottom > 0;
-    final icone = c.texteSecondaire;
+    final sombre = widget.sombre;
+    final icone = sombre ? Colors.white.withValues(alpha: .85) : c.texteSecondaire;
+    final texte = sombre ? Colors.white : c.texte;
     return PopScope(
       canPop: !_emojis,
       onPopInvokedWithResult: (fait, _) {
@@ -65,7 +82,9 @@ class _ComposeurMessageState extends State<ComposeurMessage> {
               child: Container(
                 constraints: const BoxConstraints(minHeight: 48),
                 // Liseré très fin, presque invisible, autour de toute la pastille (comme WhatsApp).
-                decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(26), border: Border.all(color: c.bordure.withValues(alpha: .45), width: .5)),
+                decoration: sombre
+                    ? BoxDecoration(color: Colors.black.withValues(alpha: .32), borderRadius: BorderRadius.circular(26), border: Border.all(color: Colors.white.withValues(alpha: .45), width: .8))
+                    : BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(26), border: Border.all(color: c.bordure.withValues(alpha: .45), width: .5)),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                   _Icone(
                     libelle: _emojis ? 'Clavier' : 'Émojis',
@@ -83,8 +102,8 @@ class _ComposeurMessageState extends State<ComposeurMessage> {
                         maxLines: 6,
                         textCapitalization: TextCapitalization.sentences,
                         keyboardType: TextInputType.multiline,
-                        style: YannText.regular15.copyWith(color: c.texte, fontSize: 16, height: 1.3),
-                        cursorColor: c.texte,
+                        style: YannText.regular15.copyWith(color: texte, fontSize: 16, height: 1.3),
+                        cursorColor: texte,
                         decoration: InputDecoration(
                           isDense: true,
                           filled: false,
@@ -95,12 +114,15 @@ class _ComposeurMessageState extends State<ComposeurMessage> {
                           errorBorder: InputBorder.none,
                           focusedErrorBorder: InputBorder.none,
                           contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                          hintText: widget.enregistrement ? 'Enregistrement en cours…' : 'Message',
+                          hintText: widget.enregistrement ? 'Enregistrement en cours…' : (widget.indication ?? 'Message'),
                           hintStyle: YannText.regular15.copyWith(color: icone, fontSize: 16),
                         ),
                       ),
                     ),
                   ),
+                  if (widget.simple)
+                    const SizedBox(width: 10)
+                  else
                   ValueListenableBuilder<TextEditingValue>(
                     valueListenable: widget.controleur,
                     builder: (_, v, _) => Row(mainAxisSize: MainAxisSize.min, children: [
@@ -113,6 +135,12 @@ class _ComposeurMessageState extends State<ComposeurMessage> {
               ),
             ),
             const SizedBox(width: 6),
+            if (widget.simple)
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: widget.controleur,
+                builder: (_, v, _) => _BoutonEnvoi(actif: v.text.trim().isNotEmpty && !widget.occupe, occupe: widget.occupe, onTap: () => widget.onAction('envoyer')),
+              )
+            else
             ValueListenableBuilder<TextEditingValue>(
               valueListenable: widget.controleur,
               builder: (_, v, _) {
@@ -194,6 +222,46 @@ class _Icone extends StatelessWidget {
             width: 44,
             height: 48,
             child: Center(child: Transform.rotate(angle: tourne ? -0.6 : 0, child: Icon(icone, color: couleur, size: 25))),
+          ),
+        ),
+      );
+}
+
+/// Bouton d'envoi des commentaires et réponses : rond dégradé, flèche qui s'élève, roue pendant l'envoi.
+class _BoutonEnvoi extends StatelessWidget {
+  const _BoutonEnvoi({required this.actif, required this.occupe, required this.onTap});
+  final bool actif, occupe;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        enabled: actif,
+        label: occupe ? 'Envoi en cours' : 'Envoyer',
+        excludeSemantics: true,
+        child: GestureDetector(
+          onTap: actif ? onTap : null,
+          child: AnimatedScale(
+            scale: actif || occupe ? 1 : .9,
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOutBack,
+            child: AnimatedOpacity(
+              opacity: actif || occupe ? 1 : .45,
+              duration: const Duration(milliseconds: 180),
+              child: Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF4F8EF7), Color(0xFF7B5CFA), Color(0xFFE1306C)]),
+                  boxShadow: actif ? const [BoxShadow(color: Color(0x557B5CFA), blurRadius: 12, offset: Offset(0, 4))] : const [],
+                ),
+                child: Center(
+                  child: occupe
+                      ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white))
+                      : const Icon(Icons.arrow_upward_rounded, color: Colors.white, size: 25),
+                ),
+              ),
+            ),
           ),
         ),
       );

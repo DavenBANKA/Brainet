@@ -5,6 +5,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../messages/composeur.dart';
+
 import '../../core/api.dart';
 import '../../core/session.dart';
 import '../../ui/icons.dart';
@@ -99,6 +101,9 @@ class _VisionneuseMomentsState extends State<VisionneuseMoments> with SingleTick
   @override
   void initState() {
     super.initState();
+    _reponse.addListener(() {
+      if (mounted) setState(() {});
+    });
     _focus.addListener(() {
       _focus.hasFocus ? _progression.stop() : _progression.forward();
       if (mounted) setState(() {});
@@ -301,52 +306,17 @@ class _VisionneuseMomentsState extends State<VisionneuseMoments> with SingleTick
                         ),
                     ]),
                   ),
-                Row(children: [
-                  Expanded(
-                    child: Container(
-                      height: 48,
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: blanc.withValues(alpha: .6)),
-                        color: Colors.black.withValues(alpha: .25),
-                      ),
-                      alignment: Alignment.centerLeft,
-                      child: Material(
-                        type: MaterialType.transparency,
-                        child: TextField(
-                          controller: _reponse,
-                          focusNode: _focus,
-                          onChanged: (_) => setState(() {}),
-                          onSubmitted: _repondre,
-                          textInputAction: TextInputAction.send,
-                          style: YannText.regular15.copyWith(color: blanc),
-                          cursorColor: blanc,
-                          decoration: InputDecoration(isCollapsed: true, contentPadding: EdgeInsets.zero, filled: false, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, disabledBorder: InputBorder.none, 
-                            hintText: 'Répondre à ${_histoire.nom}…',
-                            hintStyle: YannText.regular15.copyWith(color: blanc.withValues(alpha: .8)),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (_reponse.text.trim().isNotEmpty) ...[
-                    const SizedBox(width: 8),
-                    Semantics(
-                      button: true,
-                      label: 'Envoyer la réponse',
-                      child: GestureDetector(
-                        onTap: () => _repondre(_reponse.text),
-                        child: Container(
-                          width: 48,
-                          height: 48,
-                          decoration: const BoxDecoration(color: blanc, shape: BoxShape.circle),
-                          child: Center(child: _envoi ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black)) : const YannIcon(YannIcons.envoyer, taille: 20, couleur: Colors.black)),
-                        ),
-                      ),
-                    ),
-                  ],
-                ]),
+                // Même barre que les messages (émojis), sans vocal ni pièce jointe.
+                ComposeurMessage(
+                  controleur: _reponse,
+                  focus: _focus,
+                  simple: true,
+                  sombre: true,
+                  occupe: _envoi,
+                  indication: 'Répondre à ${_histoire.nom}…',
+                  onActif: (actif) => actif ? _progression.stop() : _progression.forward(),
+                  onAction: (_) => _repondre(_reponse.text),
+                ),
               ]),
             ),
         ]),

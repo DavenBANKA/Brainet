@@ -3,6 +3,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../messages/composeur.dart';
+
 import '../../core/session.dart';
 import '../../ui/icons.dart';
 import '../../ui/pictos.dart';
@@ -488,9 +490,8 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
       };
 
   Widget _redaction(YannColors c, double bas) {
-    final actif = saisie.text.trim().isNotEmpty && !envoiEnCours;
     return Container(
-      padding: EdgeInsets.fromLTRB(12, 10, 12, 10 + bas),
+      padding: const EdgeInsets.fromLTRB(6, 4, 6, 0),
       decoration: BoxDecoration(color: c.surface),
       foregroundDecoration: BoxDecoration(border: Border(top: BorderSide(color: c.bordure))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
@@ -504,46 +505,15 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
           ),
           const SizedBox(height: 6),
         ],
-        SizedBox(
-          height: 52,
-          child: Row(children: [
-            AvatarYann(taille: 28, image: widget.avatar, initiales: widget.initiales, styleInitiales: YannText.initiales10),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Container(
-                height: 52,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                alignment: Alignment.centerLeft,
-                decoration: BoxDecoration(color: c.surfaceSecondaire, border: Border.all(color: c.bordure), borderRadius: BorderRadius.circular(12)),
-                // Hors saisie, un texte long se termine par « … » comme dans le Figma.
-                child: Stack(alignment: Alignment.centerLeft, children: [
-                  if (!focus.hasFocus && saisie.text.isNotEmpty)
-                    ExcludeSemantics(child: Text(saisie.text, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.regular15.copyWith(color: c.texteSecondaire))),
-                  TextField(
-                  focusNode: focus,
-                  controller: saisie,
-                  maxLines: 1,
-                  textInputAction: TextInputAction.send,
-                  onSubmitted: (_) => envoyer(),
-                  style: YannText.regular15.copyWith(color: !focus.hasFocus && saisie.text.isNotEmpty ? Colors.transparent : c.texteSecondaire),
-                  cursorColor: c.texte,
-                  decoration: InputDecoration(isCollapsed: true, contentPadding: EdgeInsets.zero, filled: false, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, disabledBorder: InputBorder.none, 
-                    hintText: 'Ajouter un commentaire…',
-                    hintStyle: YannText.regular15.copyWith(color: c.texteSecondaire),
-                  ).copyWith(isDense: true, filled: false),
-                ),
-                ]),
-              ),
-            ),
-            const SizedBox(width: 8),
-            SizedBox(
-              width: 96,
-              child: Opacity(
-                opacity: actif || envoiEnCours ? 1 : 0.32,
-                child: BoutonPlein(envoiEnCours ? 'Envoi…' : 'Envoyer', onTap: actif ? envoyer : null),
-              ),
-            ),
-          ]),
+        // Même barre que les messages (émojis, pastille), sans vocal ni pièce jointe.
+        ComposeurMessage(
+          controleur: saisie,
+          focus: focus,
+          simple: true,
+          occupe: envoiEnCours,
+          indication: repondreA != null && cible != null ? 'Répondre à @$repondreA…' : 'Ajouter un commentaire…',
+          bas: bas,
+          onAction: (_) => envoyer(),
         ),
         if (echec) ...[
           const SizedBox(height: 6),

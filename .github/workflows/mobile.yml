@@ -131,7 +131,7 @@ jobs:
           if-no-files-found: ignore
   # APK en parallèle (≈ 9 min) : ne retarde plus les captures (≈ 2 min).
   apk:
-    if: github.event_name != 'workflow_dispatch' || inputs.livraison_run == ''
+    if: github.event_name != 'workflow_dispatch' || (inputs.livraison_run == '' && !inputs.publication)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -217,19 +217,26 @@ jobs:
       - name: Nettoyer la clé
         if: always()
         run: rm -f android/app/upload.jks android/key.properties
-      - uses: actions/upload-artifact@v4
-        with:
-          name: publication
-          retention-days: 14
-          path: |
-            mobile/build/app/outputs/flutter-apk/app-release.apk
-            mobile/build/app/outputs/bundle/release/app-release.aab
+      # Livraison directe sur la branche mobile-builds (sans artefact : quota de stockage).
+      - name: Pousser sur mobile-builds
+        working-directory: mobile/build/app/outputs
+        run: |
+          mkdir -p /tmp/sortie && cp flutter-apk/app-release.apk /tmp/sortie/Yann.apk && cp bundle/release/app-release.aab /tmp/sortie/Yann.aab
+          cd /tmp/sortie
+          sha256sum Yann.apk Yann.aab > SHA256SUMS
+          split -b 45m -d Yann.apk Yann.apk.part && split -b 45m -d Yann.aab Yann.aab.part && rm Yann.apk Yann.aab
+          git init -q -b mobile-builds
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Livraison mobile"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" mobile-builds
 
   # Dépose l'APK et l'AAB sur la branche mobile-builds (un seul commit, écrasé),
   # pour pouvoir les récupérer par Git.
   livraison:
     needs: [publication]
-    if: always() && github.event_name == 'workflow_dispatch' && (needs.publication.result == 'success' || inputs.livraison_run != '')
+    if: always() && github.event_name == 'workflow_dispatch' && inputs.livraison_run != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4

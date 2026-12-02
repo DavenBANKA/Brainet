@@ -68,9 +68,13 @@ export const mediaServiceClient = {
    * Transcode une vidéo en H.264/AAC 720p. `watermark` applique le logo (si configuré côté service).
    * Retourne un Buffer MP4.
    */
-  async compressVideo(buffer, { watermark = false } = {}) {
+  async compressVideo(buffer, { watermark = false, muet = false, debut = null, fin = null } = {}) {
+    const q = new URLSearchParams({ watermark: watermark ? 'true' : 'false' });
+    if (muet) q.set('mute', 'true');
+    if (Number.isFinite(debut) && debut > 0) q.set('start', String(debut));
+    if (Number.isFinite(fin) && fin > 0) q.set('end', String(fin));
     return postBinary(
-      `/media/video?watermark=${watermark ? 'true' : 'false'}`,
+      `/media/video?${q}`,
       buffer,
       'application/octet-stream'
     );

@@ -144,6 +144,14 @@ struct VideoParams {
     /// Applique le watermark (si un logo est configuré). Défaut : true.
     #[serde(default)]
     watermark: Option<bool>,
+    /// Son coupé (« Son activé » décoché à la publication).
+    #[serde(default)]
+    mute: Option<bool>,
+    /// Passage gardé, en secondes (découpage début / fin).
+    #[serde(default)]
+    start: Option<f64>,
+    #[serde(default)]
+    end: Option<f64>,
 }
 
 async fn process_video(
@@ -156,8 +164,9 @@ async fn process_video(
     }
     let original = body.len();
     let watermark = params.watermark.unwrap_or(true);
+    let retouche = video_pipeline::Retouche { muet: params.mute.unwrap_or(false), debut: params.start, fin: params.end };
     let res =
-        tokio::task::spawn_blocking(move || video_pipeline::process_video(&cfg, &body, watermark)).await;
+        tokio::task::spawn_blocking(move || video_pipeline::process_video(&cfg, &body, watermark, retouche)).await;
     match res {
         Ok(Ok(out)) => ok_bytes("video/mp4", original, out),
         Ok(Err(e)) => (StatusCode::UNPROCESSABLE_ENTITY, format!("échec vidéo: {e}")).into_response(),

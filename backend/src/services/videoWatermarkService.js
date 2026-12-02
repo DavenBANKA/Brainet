@@ -11,10 +11,10 @@ import { mediaServiceClient } from './mediaServiceClient.js';
  * Ajoute un watermark à une vidéo (via le media-service) et écrit `outputPath`.
  * En cas d'échec, recopie la vidéo d'origine (dégradation douce).
  */
-export async function addWatermarkToVideo(inputPath, outputPath, _options = {}) {
+export async function addWatermarkToVideo(inputPath, outputPath, options = {}) {
     try {
         const input = fs.readFileSync(inputPath);
-        const out = await mediaServiceClient.compressVideo(input, { watermark: true });
+        const out = await mediaServiceClient.compressVideo(input, { watermark: true, muet: Boolean(options.muet), debut: options.debut ?? null, fin: options.fin ?? null });
         fs.writeFileSync(outputPath, out);
         if (!fs.existsSync(outputPath)) {
             throw new Error('Fichier de sortie non créé');

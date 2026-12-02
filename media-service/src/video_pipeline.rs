@@ -9,15 +9,38 @@ use std::fs;
 use std::path::Path;
 use std::process::Command;
 
+/// Retouches demandées à la publication : son coupé, passage gardé (secondes).
+#[derive(Default, Clone, Copy)]
+pub struct Retouche {
+    pub muet: bool,
+    pub debut: Option<f64>,
+    pub fin: Option<f64>,
+}
+
 /// Transcodage 720p H.264/AAC, avec watermark si `watermark` et logo présent.
-pub fn process_video(cfg: &Config, input: &[u8], watermark: bool) -> Result<Vec<u8>, String> {
+pub fn process_video(cfg: &Config, input: &[u8], watermark: bool, r: Retouche) -> Result<Vec<u8>, String> {
     let inp = temp_path("in");
     let outp = temp_path("out.mp4");
     fs::write(&inp, input).map_err(|e| format!("écriture temp: {e}"))?;
 
     let logo = if watermark { pick_logo(cfg, &inp) } else { None };
 
-    let mut args: Vec<String> = vec!["-y".into(), "-i".into(), inp.to_string_lossy().into()];
+    let mut args: Vec<String> = vec!["-y".into()];
+    // Découpage : début (recherche rapide avant l'entrée) puis durée gardée.
+    let debut = r.debut.filter(|d| d.is_finite() && *d > 0.0);
+    if let Some(d) = debut {
+        args.push("-ss".into());
+        args.push(format!("{d:.3}"));
+    }
+    args.push("-i".into());
+    args.push(inp.to_string_lossy().into());
+    if let Some(f) = r.fin.filter(|f| f.is_finite() && *f > 0.0) {
+        let duree = f - debut.unwrap_or(0.0);
+        if duree > 0.2 {
+            args.push("-t".into());
+            args.push(format!("{duree:.3}"));
+        }
+    }
 
     if let Some(logo) = logo {
         args.push("-i".into());
@@ -32,8 +55,10 @@ pub fn process_video(cfg: &Config, input: &[u8], watermark: bool) -> Result<Vec<
         );
         args.push("-map".into());
         args.push("[v]".into());
-        args.push("-map".into());
-        args.push("0:a?".into());
+        if !r.muet {
+            args.push("-map".into());
+            args.push("0:a?".into());
+        }
     } else {
         args.push("-vf".into());
         args.push("scale=-2:'min(720,ih)'".into());
@@ -45,7 +70,13 @@ pub fn process_video(cfg: &Config, input: &[u8], watermark: bool) -> Result<Vec<
         "-c:v".into(), "libx264".into(), "-preset".into(), "veryfast".into(), "-crf".into(), "27".into(),
         "-maxrate".into(), "2500k".into(), "-bufsize".into(), "5000k".into(),
         "-profile:v".into(), "high".into(), "-pix_fmt".into(), "yuv420p".into(), "-fpsmax".into(), "30".into(),
-        "-c:a".into(), "aac".into(), "-b:a".into(), "96k".into(), "-ac".into(), "2".into(),
+    ]);
+    if r.muet {
+        args.push("-an".into());
+    } else {
+        args.extend(["-c:a".into(), "aac".into(), "-b:a".into(), "96k".into(), "-ac".into(), "2".into()]);
+    }
+    args.extend([
         "-movflags".into(), "+faststart".into(), "-map_metadata".into(), "-1".into(),
         outp.to_string_lossy().into(),
     ]);

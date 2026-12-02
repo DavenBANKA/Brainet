@@ -12,6 +12,7 @@ import { purgeStudent } from '../modules/member/account.js';
 import { loadGroup, roleIn } from '../modules/member/groups.js';
 import { findStudent, keysOf } from '../modules/member/context.js';
 import { pushMessageGroupe } from '../services/pushFanout.js';
+import { publish } from '../platform/realtime.js';
 
 /**
  * Accès au fil d'un groupe : lecture libre pour une communauté publique,
@@ -625,6 +626,43 @@ router.post('/:studentId/groups/:groupId/feed', async (req, res) => {
     const post = await organizationService.createGroupPost(groupId, studentId, 'student', content);
     res.status(201).json(post);
     pushMessageGroupe(groupId, studentId, content);
+  } catch (error) {
+    res.status(error.status || 500).json({ error: error.message });
+  }
+});
+
+// Supprimer son message dans un groupe ou une communauté (auteur uniquement).
+router.delete('/:studentId/groups/:groupId/feed/:postId', async (req, res) => {
+  try {
+    const { groupId, studentId, postId } = req.params;
+    await assertSelf(req, studentId);
+    const moi = await findStudent(studentId);
+    const cles = moi ? keysOf(moi).map(String) : [String(studentId)];
+    const { data: p } = await supabase.from('group_posts').select('id, author_id').eq('id', postId).eq('group_id', groupId).maybeSingle();
+    if (!p) return res.status(404).json({ error: 'Message introuvable.' });
+    if (!cles.includes(String(p.author_id))) return res.status(403).json({ error: 'Vous ne pouvez supprimer que vos messages.' });
+    const { error } = await supabase.from('group_posts').delete().eq('id', postId);
+    if (error) throw error;
+    publish({ type: 'group:post', audience: 'all', data: { groupId, deleted: postId } });
+    res.json({ success: true });
+  } catch (error) {
+    res.status(error.status || 500).json({ error: error.message });
+  }
+});
+
+// « Est en train d'écrire… » dans un groupe : signal éphémère aux autres membres.
+router.post('/:studentId/groups/:groupId/typing', async (req, res) => {
+  try {
+    const { groupId, studentId } = req.params;
+    await assertSelf(req, studentId);
+    await assertGroupFeedAccess(groupId, studentId, { write: true });
+    const moi = await findStudent(studentId);
+    const cles = new Set((moi ? keysOf(moi) : [studentId]).map(String));
+    const { data: membres } = await supabase.from('student_groups').select('student_id').eq('group_id', groupId).eq('status', 'active').limit(500);
+    const to = [...new Set((membres || []).map((m) => String(m.student_id)))].filter((id) => !cles.has(id));
+    const nom = [moi?.first_name, moi?.last_name].filter(Boolean).join(' ').trim() || 'Un membre';
+    if (to.length) publish({ type: 'group:typing', to, data: { groupId, by: String(moi?.id || studentId), name: nom } });
+    res.json({ ok: true });
   } catch (error) {
     res.status(error.status || 500).json({ error: error.message });
   }

@@ -179,22 +179,26 @@ router.get('/hashtags', async (req, res) => {
     try {
         const { q: query, limit = 10 } = req.query;
 
-        // Si pas de requête, retourner les hashtags populaires
+        // Sans requête : vrais hashtags populaires (publications des 30 derniers jours).
         if (!query) {
-            const popularHashtags = [
-                { tag: 'brainet', count: 150 },
-                { tag: 'photographie', count: 120 },
-                { tag: 'creation', count: 95 },
-                { tag: 'communaute', count: 80 },
-                { tag: 'tech', count: 75 },
-                { tag: 'innovation', count: 60 },
-                { tag: 'developpement', count: 55 },
-                { tag: 'programmation', count: 50 },
-                { tag: 'ia', count: 45 },
-                { tag: 'data', count: 40 }
-            ];
-
-            return res.json(popularHashtags.slice(0, parseInt(limit)));
+            const depuis = new Date(Date.now() - 30 * 86400000).toISOString();
+            const { data: recents } = await supabase
+                .from('social_posts')
+                .select('content')
+                .like('content', '%#%')
+                .is('deleted_at', null)
+                .gte('created_at', depuis)
+                .order('created_at', { ascending: false })
+                .limit(1000);
+            const compte = new Map();
+            for (const p of recents || []) {
+                for (const m of String(p.content || '').matchAll(/#([\p{L}\p{N}_]{2,40})/gu)) {
+                    const tag = m[1].toLowerCase();
+                    compte.set(tag, (compte.get(tag) || 0) + 1);
+                }
+            }
+            const populaires = [...compte.entries()].sort((x, y) => y[1] - x[1]).slice(0, Math.min(parseInt(limit) || 10, 30)).map(([tag, count]) => ({ tag, count }));
+            return res.json(populaires);
         }
 
         // Rechercher les hashtags dans les posts existants
@@ -206,23 +210,12 @@ router.get('/hashtags', async (req, res) => {
 
         if (error) {
             console.error('Erreur recherche hashtags:', error);
-            // Fallback avec hashtags par défaut
-            const defaultHashtags = [
-                'brainet', 'photographie', 'creation', 'communaute', 'tech',
-                'innovation', 'developpement', 'programmation', 'ia', 'data'
-            ].filter(tag => tag.toLowerCase().includes(query.toLowerCase()));
-
-            const results = defaultHashtags.map(tag => ({
-                tag: tag,
-                count: Math.floor(Math.random() * 50) + 10
-            }));
-
-            return res.json(results.slice(0, parseInt(limit)));
+            return res.status(500).json({ error: 'Recherche de hashtags indisponible.' });
         }
 
         // Extraire et compter les hashtags
         const hashtagCounts = {};
-        const hashtagRegex = /#([a-zA-Z0-9_]+)/g;
+        const hashtagRegex = /#([\p{L}\p{N}_]+)/gu;
 
         posts.forEach(post => {
             let match;

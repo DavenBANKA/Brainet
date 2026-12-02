@@ -75,9 +75,14 @@ router.get('/trending', async (req, res) => {
 // Create Post
 router.post('/posts', async (req, res) => {
     try {
-        const { authorId, authorType, content, mediaType, mediaUrl, groupId, location, filename, extra } = req.body;
+        const { authorId, authorType, content, mediaType, mediaUrl, groupId, location, filename, extra, coverUrl } = req.body;
         await assertSelf(req, authorId);
         const post = await socialService.createPost(authorId, authorType, content, mediaType, mediaUrl, groupId, location, filename, extra);
+        // Couverture choisie pour une vidéo ou un Reel (image envoyée à part).
+        if (post?.id && typeof coverUrl === 'string' && coverUrl.trim()) {
+            const { error } = await supabase.from('social_posts').update({ cover_url: coverUrl.trim().slice(0, 1000) }).eq('id', post.id);
+            if (!error) post.cover_url = coverUrl.trim();
+        }
         res.status(201).json(post);
     } catch (error) {
         res.status(error.status || 500).json({ error: error.message });

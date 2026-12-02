@@ -239,7 +239,7 @@ const uploadMedia = withContentCheck(multer({
 }));
 
 // Fonction helper pour traiter et compresser les fichiers
-async function processAndCompress(file, type = 'post') {
+async function processAndCompress(file, type = 'post', retouche = {}) {
     try {
         await enforceUploadLimits(file, type);
 
@@ -264,6 +264,7 @@ async function processAndCompress(file, type = 'post') {
             try {
                 console.log('[Watermark] Ajout du watermark Yann...');
                 watermarkAdded = await videoWatermarkService.watermarkVideo(file.path, {
+                    ...retouche,
                     position: 'bottom-right',
                     opacity: 0.85,
                     margin: 20,
@@ -600,8 +601,12 @@ router.post('/media', uploadMedia.single('file'), async (req, res) => {
 
         console.log(`Traitement média: ${file.originalname}`);
         
+        // Retouches vidéo choisies à la publication : son coupé, découpage début / fin (secondes).
+        const champ = (k) => req.body?.[k] ?? req.query?.[k];
+        const nombre = (v) => (v === undefined || v === '' ? null : Number(v));
+        const retouche = { muet: ['1', 'true', true].includes(champ('muet')), debut: nombre(champ('debut')), fin: nombre(champ('fin')) };
         // Compresser le fichier
-        const result = await processAndCompress(file, 'post');
+        const result = await processAndCompress(file, 'post', retouche);
         
         // Déterminer le type (image/video/document)
         const ext = path.extname(file.originalname).toLowerCase();

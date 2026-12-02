@@ -190,15 +190,15 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
         }
         return k;
       }
-      final r = <String, List<CommentaireVue>>{};
+      final rangs = <String, List<CommentaireVue>>{};
       if (!reponses) {
         for (final c in tous.where((c) => c.parent != null)) {
-          r.putIfAbsent(racine(c.id), () => []).add(c);
+          rangs.putIfAbsent(racine(c.id), () => []).add(c);
         }
       }
       if (!mounted) return;
       setState(() {
-        reps = r;
+        reps = rangs;
         liste = l;
         total = widget.total ?? (reponses ? l.length : lignes.length);
         etat = l.isEmpty ? EtatCommentaires.vide : EtatCommentaires.charge;

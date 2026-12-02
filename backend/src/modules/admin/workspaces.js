@@ -8,6 +8,7 @@
 import { supabase } from '../../config/supabase.js';
 import { adminService } from './service.js';
 import { parsePagination } from './validation.js';
+import { pushAnnonces } from '../../services/pushFanout.js';
 
 const WORKSPACES = {
   moderation: { read: 'moderation.read', write: 'moderation.write' },
@@ -117,6 +118,7 @@ export function registerWorkspaceRoutes(router, { can, handler, permissionsOf })
     const media = text(c.data?.media, 2000) || null;
     const rows = members.map((m) => ({ student_id: m.uid || m.id, type: 'announcement', title: c.title, message, read: false, resource_id: media, resource_type: media ? 'campaign_media' : 'campaign' }));
     for (let i = 0; i < rows.length; i += 500) must(await supabase.from('student_notifications').insert(rows.slice(i, i + 500)).select('id'));
+    pushAnnonces(rows);
     const row = must(await supabase.from('admin_records').update({ status: 'sent', data: { ...c.data, sentAt: now(), sentCount: rows.length }, updated_at: now(), updated_by: req.user.userId }).eq('id', c.id).select('*').single());
     await audit(req, 'platform.campaign.send', 'admin_record', c.id, { audience, recipients: rows.length });
     return { sent: rows.length, record: row };
@@ -217,6 +219,7 @@ export function registerWorkspaceRoutes(router, { can, handler, permissionsOf })
     const g = must(await supabase.from('admin_badge_grants').insert({ member_id: m.id, reason, granted_by: req.user.userId, expires_at: expiresAt ? expiresAt.toISOString() : null }).select('*').single());
     must(await supabase.from('students').update({ is_premium: true }).eq('id', m.id).select('id'));
     await supabase.from('student_notifications').insert({ student_id: m.uid || m.id, type: 'badge', title: 'Badge Yann', message: 'L’équipe Yann vous a attribué le badge.', read: false }).then(() => null, () => null);
+    pushAnnonces([{ student_id: m.uid || m.id, type: 'badge', title: 'Badge Yann', message: 'L’équipe Yann vous a attribué le badge.' }]);
     await audit(req, 'platform.badge.grant', 'user', m.id, { reason, expiresAt: g.expires_at });
     res.status(201);
     return { ...g, active: true, member: memberOut({ ...m, is_premium: true }) };

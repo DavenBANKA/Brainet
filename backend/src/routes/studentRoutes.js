@@ -11,6 +11,7 @@ import { assertAudience, assertNotBlocked } from '../modules/member/policy.js';
 import { purgeStudent } from '../modules/member/account.js';
 import { loadGroup, roleIn } from '../modules/member/groups.js';
 import { findStudent, keysOf } from '../modules/member/context.js';
+import { pushMessageGroupe } from '../services/pushFanout.js';
 
 /**
  * Accès au fil d'un groupe : lecture libre pour une communauté publique,
@@ -623,6 +624,7 @@ router.post('/:studentId/groups/:groupId/feed', async (req, res) => {
     if (!content) return res.status(400).json({ error: 'Message vide.' });
     const post = await organizationService.createGroupPost(groupId, studentId, 'student', content);
     res.status(201).json(post);
+    pushMessageGroupe(groupId, studentId, content);
   } catch (error) {
     res.status(error.status || 500).json({ error: error.message });
   }

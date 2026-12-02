@@ -35,6 +35,8 @@ import { db } from '../member/db.js';
 import { findStudent, keysOf } from '../member/context.js';
 import { assertNotBlocked, blockedPeers, follows } from '../member/policy.js';
 import { notifyStudentPush } from '../../services/pushNotificationService.js';
+import { notifierLive } from '../../services/pushFanout.js';
+import { socialService } from '../../services/socialService.js';
 
 const router = express.Router();
 router.use(authenticateToken);
@@ -344,6 +346,7 @@ router.post('/lives', h(async (req) => {
   lives.set(l.id, l);
   publish({ type: 'live:started', followersOf: moi, data: { live: vueLive(l) } });
   publish({ type: 'live:list', audience: 'all', data: { liveId: l.id } });
+  notifierLive(socialService, moi, l.id, l.title);
   return { live: vueLive(l), me: moi, iceServers: iceServers(moi) };
 }));
 

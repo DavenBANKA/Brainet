@@ -44,7 +44,7 @@ class NotificationsTelephone {
   }
 
   static String canalPour(String? type) => switch (type) {
-        'direct_message' || 'message' || 'group_message' => 'yann_messages',
+        'direct_message' || 'message' || 'group_message' || 'community_message' => 'yann_messages',
         'call' => 'yann_appels',
         _ => 'yann_activite',
       };

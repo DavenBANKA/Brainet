@@ -86,7 +86,7 @@ export async function notifyStudentPush({ recipientId, title, body, data = {} })
     /* pastille facultative */
   }
   const type = data.type || 'alert';
-  const canal = ['direct_message', 'message', 'group_message'].includes(type) ? 'yann_messages' : type === 'call' ? 'yann_appels' : 'yann_activite';
+  const canal = ['direct_message', 'message', 'group_message', 'community_message'].includes(type) ? 'yann_messages' : type === 'call' ? 'yann_appels' : 'yann_activite';
 
   const dataStrings = {};
   // title/body/badge aussi dans data : l'app affiche elle-même les messages au premier

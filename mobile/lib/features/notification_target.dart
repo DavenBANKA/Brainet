@@ -4,7 +4,8 @@ import '../core/session.dart';
 import '../ui/widgets.dart';
 import 'feed.dart';
 import 'invitations.dart';
-import 'messages/messages_en_direct.dart' show conversationDepuisApi;
+import 'appels/lives.dart' show LiveSpectateur;
+import 'messages/messages_en_direct.dart' show conversationDepuisApi, CommunauteEnDirect, EspaceEnDirect;
 import 'profile.dart';
 
 /// Resolve against the authenticated API instead of trusting notification data.
@@ -36,6 +37,15 @@ Future<bool> openNotificationTarget(
       throw const ApiException('Cette conversation n’est plus disponible.');
     }
     screen = conversationDepuisApi(context, matches.first);
+  } else if (id.isNotEmpty && kind == 'group') {
+    // Groupe privé ou communauté : la discussion s'ouvre directement.
+    final r = await s.api.get('/api/groups/${Uri.encodeComponent(id)}', s.identity);
+    final g = r is Map ? Map<String, dynamic>.from(r['group'] is Map ? r['group'] as Map : r) : <String, dynamic>{'id': id};
+    g['id'] ??= id;
+    final communaute = data['type'] == 'community_message' || g['type'] == 'public';
+    screen = Scaffold(body: communaute ? CommunauteEnDirect(groupe: g) : EspaceEnDirect(groupe: g));
+  } else if (id.isNotEmpty && kind == 'live') {
+    screen = LiveSpectateur(liveId: id);
   } else if (id.isNotEmpty && ['student', 'user', 'profile'].contains(kind)) {
     screen = ProfileScreen(userId: id);
   }

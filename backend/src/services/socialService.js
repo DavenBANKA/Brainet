@@ -10,6 +10,7 @@ const UUID_KEY = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
 import { supabase } from '../config/supabase.js';
 import { studentService } from './studentService.js';
 import { notifyStudentPush } from './pushNotificationService.js';
+import { notifierPublicationMutuels } from './pushFanout.js';
 import { moderateContent, analyzeSentiment } from './ollamaService.js';
 import { filterPostsForViewer, shouldNotify, postAlertSubscribers } from '../modules/member/policy.js';
 import { gateNewFollow } from '../modules/member/follow.js';
@@ -596,6 +597,8 @@ export const socialService = {
         // Alertes « Notifications » activées sur le profil de l'auteur (hors posts en attente).
         if (authorType === 'student' && (data.approval_status || 'approved') === 'approved') {
             postAlertSubscribers(authorId).then(async (subscribers) => {
+                // Abonnés mutuels : prévenus de chaque publication (hors groupes).
+                if (!data.group_id) notifierPublicationMutuels(this, authorId, data.id, mediaType, subscribers);
                 if (!subscribers.length) return;
                 const author = await this._fetchAuthorProfile(authorId, 'student').catch(() => null);
                 const label = mediaType === 'reel' ? 'un Reel' : mediaType === 'moment' ? 'un Moment' : 'une publication';

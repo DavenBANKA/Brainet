@@ -170,7 +170,7 @@ router.post('/calls', h(async (req) => {
   // Téléphone verrouillé ou app fermée : notification d'appel (canal « Appels »).
   const titre = a.group ? `${a.from.name} · ${a.group.name}` : a.from.name;
   for (const o of autres) {
-    notifyStudentPush({ recipientId: o, title: titre, body: kind === 'video' ? 'Appel vidéo entrant' : 'Appel vocal entrant', data: { type: 'call', resource_id: a.id, resource_type: 'call', conversation_id: conversationId || '', group_id: a.group?.id || '' } }).catch(() => undefined);
+    notifyStudentPush({ recipientId: o, title: titre, body: kind === 'video' ? 'Appel vidéo entrant' : 'Appel vocal entrant', data: { type: 'call', kind: a.kind, resource_id: a.id, resource_type: 'call', conversation_id: conversationId || '', group_id: a.group?.id || '' } }).catch(() => undefined);
   }
   return { call: vueAppel(a), me: moi, iceServers: iceServers(moi) };
 }));
@@ -268,7 +268,7 @@ router.post('/calls/:id/invite', h(async (req) => {
   setTimeout(() => { if (a.invites?.get(id) === hote && !a.joined.has(id)) { a.invites.delete(id); publish({ type: 'call:invite-expired', to: [...a.joined], data: { callId: a.id, memberId: id } }); } }, SONNERIE_MS).unref?.();
   publish({ type: 'call:incoming', to: [id], data: { call: vueAppel(a), invitedBy: hote } });
   publish({ type: 'call:invited', to: [...a.joined], data: { callId: a.id, member: await profil(id), by: hote } });
-  notifyStudentPush({ recipientId: id, title: hote.name, body: `${hote.name} vous invite à un ${a.kind === 'video' ? 'appel vidéo' : 'appel vocal'}`, data: { type: 'call', resource_id: a.id, resource_type: 'call', conversation_id: '', group_id: a.group?.id || '' } }).catch(() => undefined);
+  notifyStudentPush({ recipientId: id, title: hote.name, body: `${hote.name} vous invite à un ${a.kind === 'video' ? 'appel vidéo' : 'appel vocal'}`, data: { type: 'call', kind: a.kind, resource_id: a.id, resource_type: 'call', conversation_id: '', group_id: a.group?.id || '' } }).catch(() => undefined);
   return { ok: true, call: vueAppel(a) };
 }));
 

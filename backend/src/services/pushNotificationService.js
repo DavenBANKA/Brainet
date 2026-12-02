@@ -89,7 +89,9 @@ export async function notifyStudentPush({ recipientId, title, body, data = {} })
   const canal = ['direct_message', 'message', 'group_message'].includes(type) ? 'yann_messages' : type === 'call' ? 'yann_appels' : 'yann_activite';
 
   const dataStrings = {};
-  for (const [k, v] of Object.entries({ ...data, type, recipient_id: recipientInternal })) {
+  // title/body/badge aussi dans data : l'app affiche elle-même les messages au premier
+  // plan et la sonnerie plein écran des appels (message « data » seul sur Android).
+  for (const [k, v] of Object.entries({ ...data, type, recipient_id: recipientInternal, title: title || 'Yann', body: body || '', badge: Math.max(1, nonLues) })) {
     if (v === undefined || v === null) dataStrings[k] = '';
     else dataStrings[k] = String(v);
   }
@@ -99,11 +101,12 @@ export async function notifyStudentPush({ recipientId, title, body, data = {} })
     process.env.PUBLIC_APP_URL || process.env.REACT_APP_PUBLIC_URL || 'https://yann.horyzonshq.tech';
 
   try {
+    const appel = type === 'call';
     const res = await messaging.sendEachForMulticast({
       tokens,
-      notification: { title: title || 'Yann', body: body || '' },
+      ...(appel ? {} : { notification: { title: title || 'Yann', body: body || '' } }),
       data: dataStrings,
-      android: {
+      android: appel ? { priority: 'high', ttl: 45_000 } : {
         priority: 'high',
         ttl: type === 'call' ? 45_000 : 7 * 24 * 3600 * 1000,
         notification: {
@@ -115,7 +118,7 @@ export async function notifyStudentPush({ recipientId, title, body, data = {} })
           ...(type === 'direct_message' && data.resource_id ? { tag: `conv-${data.resource_id}` } : {}),
         },
       },
-      apns: { payload: { aps: { badge: Math.max(1, nonLues), sound: 'default' } } },
+      apns: { payload: { aps: { badge: Math.max(1, nonLues), sound: 'default', ...(appel ? { alert: { title: title || 'Yann', body: body || '' } } : {}) } } },
       webpush: {
         fcmOptions: {
           link: `${link.replace(/\/$/, '')}/dashboard/notifications`,

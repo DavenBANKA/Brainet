@@ -9,6 +9,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { createPost, fetchPost, mediaUrl, uploadFile } from '../../lib/yann'
 import { toast } from '../../lib/store'
+import { api } from '../../lib/api'
 import { invalidate, useApi } from '../../lib/useApi'
 import { CreateShell } from '../../features/create/CreateShell'
 import { AppLayout } from '../../layout/AppLayout'
@@ -168,9 +169,11 @@ export function LiveCombineReader() {
   const [params] = useSearchParams()
   const id = params.get('id') || ''
   const q = useApi(id ? `post:${id}` : null, () => fetchPost(id))
+  // Combinés publiés depuis l’application : parties dans combined_parts, lues à part.
+  const extra = useApi(id && q.data && !parseCombined(q.data) ? `combined:${id}` : null, () => api<{ parts?: unknown; content?: string }>(`/social/combined/${id}`))
   const [i, setI] = useState(-1)
   const [toc, setToc] = useState(false)
-  const data = q.data ? parseCombined(q.data) : null
+  const data = q.data ? (parseCombined(q.data) || (extra.data ? parseCombined({ ...q.data, raw: { ...(q.data.raw as object), parts: extra.data.parts, content: extra.data.content } as unknown as typeof q.data.raw }) : null)) : null
   const parts = useMemo(() => data?.parts || [], [data])
   useEffect(() => {
     const k = (e: KeyboardEvent) => {

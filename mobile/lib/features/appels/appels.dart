@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart' as rtc;
 
 import '../../core/api.dart';
+import '../../core/notifications_tel.dart';
 import '../../core/session.dart';
 import '../../core/temps_reel.dart';
 import 'rtc.dart';
@@ -40,6 +41,8 @@ class CentreAppels {
   CentreAppels._();
   static StreamSubscription<EvenementTempsReel>? _abonnement;
   static bool enAppel = false;
+  /// Écran d'appel entrant ouvert : boutons de la notification (Répondre / Refuser).
+  static VoidCallback? repondreCourant, refuserCourant;
 
   static void installer(Session s, GlobalKey<NavigatorState> nav) {
     _abonnement?.cancel();
@@ -63,9 +66,11 @@ class CentreAppels {
 }
 
 class AppelScreen extends StatefulWidget {
-  const AppelScreen({super.key, required this.session, this.entrant, this.conversationId, this.groupeId, this.video = false, this.nom = '', this.avatar});
+  const AppelScreen({super.key, required this.session, this.entrant, this.repondre = false, this.conversationId, this.groupeId, this.video = false, this.nom = '', this.avatar});
   final Session session;
   final Map<String, dynamic>? entrant;
+  /// Ouvert par « Répondre » dans la notification : décroche tout de suite.
+  final bool repondre;
   final String? conversationId, groupeId, avatar;
   final bool video;
   final String nom;
@@ -116,6 +121,22 @@ class _AppelScreenState extends State<AppelScreen> {
     _rendLocal.initialize();
     _ecoute = _s.tempsReel.ecouter(['call:'], _evenement);
     if (widget.entrant == null) _sortant();
+    if (widget.entrant != null) {
+      CentreAppels.repondreCourant = () {
+        if (_phase == _Phase.entrant) _accepter();
+      };
+      CentreAppels.refuserCourant = () {
+        if (_phase == _Phase.entrant) _raccrocher();
+      };
+      if (widget.repondre) {
+        unawaited(NotificationsTelephone.finAppel('${widget.entrant!['id']}'));
+        WidgetsBinding.instance.addPostFrameCallback((_) => _accepter());
+      } else {
+        // Sonnerie du téléphone (notification d'appel), arrêtée dès la réponse ou la fin.
+        final de = widget.entrant!['from'] as Map?;
+        unawaited(NotificationsTelephone.appelEntrant(id: '${widget.entrant!['id']}', nom: _titre, video: _video, destinataire: _s.id, avatar: '${de?['avatar_url'] ?? ''}'));
+      }
+    }
   }
 
   Future<void> _preparer(List<dynamic> ice) async {
@@ -148,6 +169,7 @@ class _AppelScreenState extends State<AppelScreen> {
 
   Future<void> _accepter() async {
     _id = '${widget.entrant!['id']}';
+    unawaited(NotificationsTelephone.finAppel(_id!));
     setState(() => _phase = _Phase.connexion);
     final r = await _s.api.post('/api/rtc/calls/$_id/accept', {}).catchError((_) => null);
     if (r is! Map) return _terminer('Cet appel est terminé.');
@@ -297,6 +319,8 @@ class _AppelScreenState extends State<AppelScreen> {
   }
 
   void _terminer(String raison) {
+    final e = widget.entrant?['id'];
+    if (e != null) unawaited(NotificationsTelephone.finAppel('$e'));
     if (_phase == _Phase.fin || !mounted) return;
     _chrono?.cancel();
     setState(() {
@@ -312,6 +336,10 @@ class _AppelScreenState extends State<AppelScreen> {
   @override
   void dispose() {
     CentreAppels.enAppel = false;
+    CentreAppels.repondreCourant = null;
+    CentreAppels.refuserCourant = null;
+    final e = widget.entrant?['id'];
+    if (e != null) unawaited(NotificationsTelephone.finAppel('$e'));
     _ecoute?.cancel();
     _chrono?.cancel();
     if (_phase != _Phase.fin && _id != null) _s.api.post('/api/rtc/calls/$_id/leave', {}).catchError((_) => null);

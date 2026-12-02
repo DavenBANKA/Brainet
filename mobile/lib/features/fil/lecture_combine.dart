@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../../ui/icons.dart';
+import '../../ui/lecteur_fil.dart';
 import '../creation/lecture.dart';
 import 'detail.dart' show PartieCombine;
 
@@ -12,7 +13,13 @@ List<BlocLecture> blocsPartie(int rang, int total, PartieCombine p) => [
         if (p.titre.isNotEmpty) BlocTitre(p.titre),
         BlocTexte(p.texte),
       ] else ...[
-        BlocMedia(p.image, hauteur: 358),
+        if (p.video != null)
+          BlocWidget(ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(height: 420, child: VideoFil(url: p.video!, id: 'partie-$rang-${p.video}', couverture: p.image)),
+          ))
+        else
+          BlocMedia(p.image, hauteur: 358),
         if (p.titre.isNotEmpty) BlocTexte(p.titre),
         if (p.texte.isNotEmpty) BlocTexte(p.texte, secondaire: true),
       ],

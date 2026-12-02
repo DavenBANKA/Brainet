@@ -1,10 +1,13 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'core/api.dart';
 import 'core/url_strategy.dart'
     if (dart.library.js_interop) 'core/url_strategy_web.dart';
 import 'core/session.dart';
+import 'ui/envoi_publication.dart';
 import 'ui/theme.dart';
 import 'ui/widgets.dart';
 import 'features/auth.dart';
@@ -19,8 +22,25 @@ import 'core/notifications_tel.dart';
 import 'core/traduction.dart';
 import 'ui/startup_screen.dart';
 
+/// Message reçu application fermée ou en arrière-plan : un appel sonne en plein écran.
+@pragma('vm:entry-point')
+Future<void> pushEnFond(RemoteMessage m) async {
+  final d = m.data;
+  if (d['type'] == 'call' && m.notification == null) {
+    await NotificationsTelephone.appelEntrant(
+      id: '${d['resource_id'] ?? ''}',
+      nom: '${d['title'] ?? ''}',
+      video: d['kind'] == 'video',
+      destinataire: '${d['recipient_id'] ?? ''}',
+    );
+  }
+}
+
 void main() {
   final binding = WidgetsFlutterBinding.ensureInitialized();
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    FirebaseMessaging.onBackgroundMessage(pushEnFond);
+  }
   configureUrlStrategy();
   // Android keeps its branded launch screen until the first Flutter frame.
   // Release that frame only after session restoration, avoiding a second splash.
@@ -48,12 +68,37 @@ class _YannAppState extends State<YannApp> with WidgetsBindingObserver {
   final navigator = GlobalKey<NavigatorState>();
   bool signedIn = false;
   final messenger = GlobalKey<ScaffoldMessengerState>();
-  void openPush(PushMessage message) {
+  /// Notification locale touchée (message, activité, appel et ses boutons).
+  void toucheLocale(String? payload, String? action) {
+    Map<String, dynamic> d;
+    try {
+      d = Map<String, dynamic>.from(jsonDecode(payload ?? '') as Map);
+    } catch (_) {
+      return;
+    }
+    if (d['type'] == 'call') {
+      if (action == 'refuser') {
+        if (CentreAppels.refuserCourant != null) {
+          CentreAppels.refuserCourant!();
+        } else {
+          widget.session.api.post('/api/rtc/calls/${d['resource_id']}/decline', {}).catchError((_) => null);
+        }
+        return;
+      }
+      if (CentreAppels.enAppel) {
+        if (action == 'repondre') CentreAppels.repondreCourant?.call();
+        return;
+      }
+    }
+    openPush(PushMessage(d, ''), repondre: action == 'repondre', locale: true);
+  }
+
+  void openPush(PushMessage message, {bool repondre = false, bool locale = false}) {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final context = navigator.currentState?.overlay?.context;
       if (!mounted ||
           context == null ||
-          !widget.session.notifications.accepts(message)) {
+          !(locale ? widget.session.user != null && ['', widget.session.id].contains('${message.data['recipient_id'] ?? ''}') : widget.session.notifications.accepts(message))) {
         return;
       }
       try {
@@ -62,7 +107,7 @@ class _YannAppState extends State<YannApp> with WidgetsBindingObserver {
           final r = await widget.session.api.get('/api/rtc/calls/${message.data['resource_id']}');
           final appel = Map<String, dynamic>.from((r as Map)['call'] as Map);
           if (context.mounted && !CentreAppels.enAppel) {
-            await Navigator.of(context).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => AppelScreen(session: widget.session, entrant: appel)));
+            await Navigator.of(context).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => AppelScreen(session: widget.session, entrant: appel, repondre: repondre)));
           }
           return;
         }
@@ -105,7 +150,20 @@ class _YannAppState extends State<YannApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     CentreAppels.installer(widget.session, navigator);
     widget.session.notifications.onOpen = openPush;
+    NotificationsTelephone.onTouche = toucheLocale;
     widget.session.notifications.onMessage = (message) {
+      // Appels : l'écran d'appel s'ouvre par le temps réel et fait sonner le téléphone.
+      if (message.data['type'] == 'call') return;
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+        unawaited(NotificationsTelephone.afficher(
+          titre: message.title,
+          texte: message.body,
+          type: '${message.data['type'] ?? ''}',
+          payload: jsonEncode(message.data),
+          pastille: int.tryParse('${message.data['badge'] ?? ''}'),
+        ));
+        return;
+      }
       messenger.currentState?.showSnackBar(
         SnackBar(
           content: Text(message.title),
@@ -124,6 +182,9 @@ class _YannAppState extends State<YannApp> with WidgetsBindingObserver {
   Future<void> initialize() async {
     try {
       await widget.session.initialize();
+      // Application lancée depuis une notification locale (appel plein écran, bouton Répondre…).
+      final l = await NotificationsTelephone.lancement();
+      if (l != null) toucheLocale(l.payload, l.actionId);
     } finally {
       // Also release the native screen when initialization produces an error,
       // so the user can see the retry action instead of an endless splash.
@@ -136,6 +197,7 @@ class _YannAppState extends State<YannApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     widget.session.notifications.onOpen = null;
     widget.session.notifications.onMessage = null;
+    NotificationsTelephone.onTouche = null;
     widget.session.removeListener(sessionChanged);
     super.dispose();
   }
@@ -197,7 +259,7 @@ class _YannAppState extends State<YannApp> with WidgetsBindingObserver {
             ? ThemeMode.dark
             : widget.session.themeMode,
         builder: (context, child) => TraducteurRendu(
-          child: ColoredBox(
+          child: BandeauEnvoi(child: ColoredBox(
             color: Theme.of(context).scaffoldBackgroundColor,
             child: Center(
               child: ConstrainedBox(
@@ -205,7 +267,7 @@ class _YannAppState extends State<YannApp> with WidgetsBindingObserver {
                 child: child,
               ),
             ),
-          ),
+          )),
         ),
         home: widget.session.loading
             ? const StartupScreen()

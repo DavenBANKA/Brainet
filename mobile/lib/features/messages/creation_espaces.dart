@@ -212,7 +212,7 @@ mixin _ChoixPersonnes<T extends StatefulWidget> on State<T> {
     final s = SessionScope.of(context);
     try {
       final data = await s.api.get('/api/social/profile/${s.id}/following');
-      final liste = rows(data).map((m) => personneDe(Map<String, dynamic>.from(m['following'] is Map ? m['following'] : m))).where((p) => p.id.isNotEmpty && p.id != s.id).toList();
+      final liste = rows(data).map((m) => personneDe(Map<String, dynamic>.from(m['profile'] is Map ? m['profile'] : (m['following'] is Map ? m['following'] : m)))).where((p) => p.id.isNotEmpty && p.id != s.id).toList();
       if (mounted) setState(() => (suivis = liste, chargementPersonnes = false));
     } catch (e) {
       if (mounted) setState(() => (erreurPersonnes = 'Vos abonnements n’ont pas pu être chargés.', chargementPersonnes = false));

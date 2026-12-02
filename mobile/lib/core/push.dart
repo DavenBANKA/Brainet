@@ -8,7 +8,8 @@ import 'firebase.dart';
 class PushMessage {
   final Map<String, dynamic> data;
   final String title;
-  const PushMessage(this.data, this.title);
+  final String body;
+  const PushMessage(this.data, this.title, [this.body = '']);
 }
 
 abstract class PushDevice {
@@ -75,7 +76,8 @@ class FirebasePushDevice implements PushDevice {
 
   PushMessage convert(RemoteMessage message) => PushMessage(
     message.data,
-    message.notification?.title ?? 'Nouvelle activité',
+    message.notification?.title ?? '${message.data['title'] ?? 'Nouvelle activité'}',
+    message.notification?.body ?? '${message.data['body'] ?? ''}',
   );
   @override
   // ignore: deprecated_member_use

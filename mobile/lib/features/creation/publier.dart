@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/session.dart';
+import '../../ui/envoi_publication.dart';
 import '../../ui/tokens.dart';
 import '../profil/personnes.dart' show PersonneVue;
 import 'abandon.dart' show DialogueAbandon;
@@ -21,25 +22,42 @@ Future<void> publierCreation(
   String? lieu,
   List<PersonneVue> collaborateurs = const [],
 }) async {
-  final parts = <Map<String, dynamic>>[];
-  for (final f in fichiers) {
-    final r = await s.api.upload(await f.readAsBytes(), f.name, mime: f.mimeType);
-    parts.add({'type': r['type'], 'mediaType': r['type'], 'mediaUrl': r['url'], 'filename': f.name, 'content': ''});
-  }
-  final album = parts.length > 1;
-  final type = switch (format) {
-    'reel' => 'reel',
-    'moment' => 'moment',
-    _ => album ? 'album' : (parts.isEmpty ? 'text' : parts.first['mediaType'] ?? 'image'),
+  final libelle = switch (format) {
+    'reel' => 'Reel',
+    'moment' => 'Moment',
+    'text' => 'Mémo',
+    _ => 'Publication',
   };
-  await s.api.post(collaborateurs.isEmpty ? '/api/social/posts' : '/api/social/collab', {
-    'authorId': s.id,
-    'authorType': s.role,
-    'content': legende.trim(),
-    'mediaType': type,
-    'mediaUrl': album ? jsonEncode({'slides': parts, 'coverIndex': 0}) : (parts.isEmpty ? null : parts.first['mediaUrl']),
-    'location': ?lieu,
-    if (collaborateurs.isNotEmpty) 'collaborators': [for (final p in collaborateurs) {'id': p.id, 'type': 'student', 'role': 'invité'}],
+  final octets = [for (final f in fichiers) await f.readAsBytes()];
+  final apercu = fichiers.isNotEmpty && '${fichiers.first.mimeType ?? fichiers.first.name}'.contains(RegExp(r'image|\.(jpe?g|png|webp|heic)$', caseSensitive: false)) ? octets.first : null;
+  await EnvoiPublication.instance.suivre(libelle, miniature: apercu, (avance) async {
+    final total = octets.fold<int>(0, (a, b) => a + b.length);
+    var faits = 0;
+    final parts = <Map<String, dynamic>>[];
+    for (final (i, f) in fichiers.indexed) {
+      final taille = octets[i].length;
+      final r = await s.api.upload(octets[i], f.name, mime: f.mimeType, progression: (p) {
+        if (total > 0) avance(0.92 * (faits + p * taille) / total);
+      });
+      faits += taille;
+      parts.add({'type': r['type'], 'mediaType': r['type'], 'mediaUrl': r['url'], 'filename': f.name, 'content': ''});
+    }
+    avance(0.95);
+    final album = parts.length > 1;
+    final type = switch (format) {
+      'reel' => 'reel',
+      'moment' => 'moment',
+      _ => album ? 'album' : (parts.isEmpty ? 'text' : parts.first['mediaType'] ?? 'image'),
+    };
+    await s.api.post(collaborateurs.isEmpty ? '/api/social/posts' : '/api/social/collab', {
+      'authorId': s.id,
+      'authorType': s.role,
+      'content': legende.trim(),
+      'mediaType': type,
+      'mediaUrl': album ? jsonEncode({'slides': parts, 'coverIndex': 0}) : (parts.isEmpty ? null : parts.first['mediaUrl']),
+      'location': ?lieu,
+      if (collaborateurs.isNotEmpty) 'collaborators': [for (final p in collaborateurs) {'id': p.id, 'type': 'student', 'role': 'invité'}],
+    });
   });
   await s.clearDraft('creation-en-cours');
 }

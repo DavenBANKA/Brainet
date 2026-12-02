@@ -126,7 +126,9 @@ class EnTeteFil extends StatelessWidget {
 
 @immutable
 class MomentApercu {
-  const MomentApercu({required this.nom, this.image, this.initiales = '', this.vu = false, this.personnel = false});
+  const MomentApercu({required this.nom, this.image, this.initiales = '', this.vu = false, this.personnel = false, this.actif = false});
+  /// Le sien : un Moment est en ligne (appui = le voir ; « + » = en ajouter un).
+  final bool actif;
   final String nom;
   final ImageProvider? image;
   final String initiales;
@@ -158,7 +160,8 @@ class BarreMoments extends StatelessWidget {
             excludeSemantics: true,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: () => m.personnel && onAjouter != null ? onAjouter!() : onOuvrir?.call(i),
+              // Le sien : sans Moment → création ; avec un Moment → visionneuse.
+              onTap: () => m.personnel && !m.actif && onAjouter != null ? onAjouter!() : onOuvrir?.call(i),
               child: SizedBox(
                 width: 72,
                 child: Column(
@@ -172,20 +175,23 @@ class BarreMoments extends StatelessWidget {
                             width: 60,
                             height: 60,
                             padding: const EdgeInsets.all(3),
-                            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: m.vu ? c.bordure : c.texte)),
+                            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: m.personnel && !m.actif ? Colors.transparent : (m.vu ? c.bordure : c.texte))),
                             child: AvatarYann(taille: 52, image: m.image, initiales: m.initiales),
                           ),
                           if (m.personnel)
                             Positioned(
                               left: 39,
                               top: 39,
-                              child: Container(
+                              child: GestureDetector(
+                                onTap: onAjouter,
+                                child: Container(
                                 width: 20,
                                 height: 20,
                                 decoration: BoxDecoration(color: c.actionFond, shape: BoxShape.circle),
                                 foregroundDecoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: c.bordure, width: 2)),
                                 alignment: Alignment.center,
                                 child: Text('+', style: YannText.plus16.copyWith(color: c.actionTexte, height: 1)),
+                                ),
                               ),
                             ),
                         ],

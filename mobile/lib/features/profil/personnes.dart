@@ -111,13 +111,14 @@ class _ListePersonnesState extends State<ListePersonnes> {
       final l = <PersonneVue>[];
       for (final row in (r is List ? r : const [])) {
         if (row is! Map) continue;
-        final a = row[cle] is Map ? Map<String, dynamic>.from(row[cle]) : Map<String, dynamic>.from(row);
+        // L'API renvoie { follower_id | following_id, profile: {…}, isFollowing }.
+        final a = row['profile'] is Map ? Map<String, dynamic>.from(row['profile']) : (row[cle] is Map ? Map<String, dynamic>.from(row[cle]) : Map<String, dynamic>.from(row));
         final nom = '${a['displayName'] ?? a['name'] ?? [a['first_name'], a['last_name']].where((e) => e != null && '$e'.isNotEmpty).join(' ')}'.trim();
         final av = a['avatar_url'] ?? a['avatarUrl'];
         l.add(PersonneVue(
           id: '${a['id'] ?? row['${cle}_id'] ?? ''}',
           nom: nom.isEmpty ? 'Membre Yann' : nom,
-          pseudo: '${a['username'] ?? ''}',
+          pseudo: '${a['username'] ?? (a['settings'] is Map ? a['settings']['username'] : null) ?? ''}',
           initiales: initialesDe(nom),
           avatar: av is String && av.isNotEmpty ? NetworkImage(_s.api.mediaUrl(av)) : null,
           officiel: a['is_verified'] == true,

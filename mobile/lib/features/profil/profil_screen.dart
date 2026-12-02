@@ -10,6 +10,9 @@ import '../../ui/pictos.dart';
 import '../../ui/social_kit.dart';
 import '../../ui/tokens.dart';
 import '../messages/messages_en_direct.dart' show demarrerConversation;
+import '../fil/detail.dart' show DetailPublication, chargerParties;
+import '../fil/fil_screen.dart' show publicationDepuisApi;
+import '../fil/lecture_combine.dart';
 import 'contenus.dart';
 import 'menu_profil.dart';
 import 'modifier.dart';
@@ -152,11 +155,22 @@ class ProfilScreenState extends State<ProfilScreen> {
       final r = await _s.api.get('/api/social/profile/$cible', {'userType': 'student', 'viewerId': _s.id});
       if (r is! Map) throw StateError('profil');
       final p = profilDepuisApi(Map<String, dynamic>.from(r), _s.api.mediaUrl);
-      if (r['isFollowing'] == true) relation = Relation.suivi;
+      if (r['isFollowing'] == true) {
+        relation = Relation.suivi;
+      } else if (r['followRequested'] == true || r['isRequested'] == true) {
+        relation = Relation.demandeEnvoyee;
+      } else if (relation == Relation.suivi) {
+        relation = Relation.nonSuivi;
+      }
       final f = await _s.api.get('/api/social/feed', {..._s.identity, 'profileUserId': cible, 'limit': 60});
       // Identifications : chargées à part, un échec ne bloque pas le profil.
       _s.api.get('/api/social/profile/$cible/tagged', {'viewerId': _s.id, 'viewerType': _s.identity['userType'] ?? 'student'}).then((t) {
-        if (mounted) setState(() => _identifications = [for (final l in (t is List ? t : const [])) if (l is Map) tuileDepuisApi(Map<String, dynamic>.from(l), _s.api.mediaUrl)]);
+        if (!mounted) return;
+        final liste = [for (final l in (t is List ? t : const [])) if (l is Map) Map<String, dynamic>.from(l)];
+        for (final l in liste) {
+          _bruts['${l['id']}'] = l;
+        }
+        setState(() => _identifications = [for (final l in liste) tuileDepuisApi(l, _s.api.mediaUrl)]);
       }, onError: (_) {
         if (mounted) setState(() => _identifications = const []);
       });
@@ -179,12 +193,43 @@ class ProfilScreenState extends State<ProfilScreen> {
           restreint: p.restreint,
         );
         _lignes = [for (final l in lignes) if (l is Map) Map<String, dynamic>.from(l)];
+        for (final l in _lignes!) {
+          _bruts['${l['id']}'] = l;
+        }
         tuiles = [for (final l in _lignes!) if ('${l['media_type']}' != 'reel') tuileDepuisApi(l, _s.api.mediaUrl)];
         etat = EtatProfil.charge;
       });
     } catch (_) {
       if (mounted) setState(() => etat = EtatProfil.erreur);
     }
+  }
+
+  /// Publications chargées (grille, Reels, Combinés, identifications), par identifiant.
+  final _bruts = <String, Map<String, dynamic>>{};
+
+  /// Appui sur une tuile : la publication s'ouvre (Combiné : directement en lecture).
+  void _ouvrirTuile(TuileVue t) {
+    final f = widget.onTuile;
+    if (f != null) {
+      f(t);
+      return;
+    }
+    final b = _bruts[t.id];
+    if (b == null) return;
+    final pub = publicationDepuisApi(b, _s.api.mediaUrl);
+    if (pub == null) return;
+    if (pub.format == FormatPublication.combine) {
+      unawaited(chargerParties(_s, b, pub.id).then((parties) {
+        if (!mounted) return;
+        if (parties.isEmpty) {
+          DetailPublication.ouvrir(context, pub, actif: Destination.profil);
+          return;
+        }
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => Scaffold(body: LectureCombineEnDirect(parties: parties, titre: pub.titre.isEmpty ? 'Combiné' : pub.titre))));
+      }));
+      return;
+    }
+    DetailPublication.ouvrir(context, pub, actif: Destination.profil);
   }
 
   @override
@@ -304,7 +349,7 @@ class ProfilScreenState extends State<ProfilScreen> {
             ),
           ),
           OngletsProfil(actif: onglet, onChoisir: (o) => setState(() => onglet = o)),
-          GrilleProfil(tuiles: tuiles, onTuile: widget.onTuile, compacte: true),
+          GrilleProfil(tuiles: tuiles, onTuile: _ouvrirTuile, compacte: true),
         ]);
       case VueProfil.enteteReduit:
         return ListView(padding: EdgeInsets.zero, children: [
@@ -317,7 +362,7 @@ class ProfilScreenState extends State<ProfilScreen> {
             ]),
           ),
           OngletsProfil(actif: onglet, onChoisir: (o) => setState(() => onglet = o)),
-          GrilleProfil(tuiles: tuiles.take(6).toList(), onTuile: widget.onTuile),
+          GrilleProfil(tuiles: tuiles.take(6).toList(), onTuile: _ouvrirTuile),
         ]);
       case VueProfil.normale:
         final cache = membre && (relation == Relation.bloque || (widget.prive && relation != Relation.suivi));
@@ -358,7 +403,7 @@ class ProfilScreenState extends State<ProfilScreen> {
                   ? const EtatProfilVide(titre: 'Aucune publication pour le moment', texte: 'Les publications publiques apparaîtront ici.')
                   : EtatProfilVide(titre: 'Aucune publication pour le moment', texte: 'Partagez votre première publication.', action: 'Créer une publication', onAction: widget.onCreer)
             else
-              GrilleProfil(tuiles: tuiles, onTuile: widget.onTuile),
+              GrilleProfil(tuiles: tuiles, onTuile: _ouvrirTuile),
           ],
         ]);
     }
@@ -375,7 +420,7 @@ class ProfilScreenState extends State<ProfilScreen> {
             if ('${r['media_type']}' == 'reel') ReelTuileVue(id: '${r['id']}', image: img(r['cover_url']), vues: vuesCourtes(int.tryParse('${r['views_count'] ?? r['views'] ?? 0}') ?? 0)),
         ];
         if (reels.isEmpty) return [_videOnglet(membre, 'Aucun Reel pour le moment', 'Créer un Reel')];
-        return [GrilleReels(reels, onTap: (r) => widget.onTuile?.call(TuileVue(id: r.id, image: r.image, format: FormatTuile.video)))];
+        return [GrilleReels(reels, onTap: (r) => _ouvrirTuile(TuileVue(id: r.id, image: r.image, format: FormatTuile.video)))];
       case OngletProfil.combines:
         final combines = <CombineCarteVue>[];
         for (final r in l) {
@@ -397,7 +442,7 @@ class ProfilScreenState extends State<ProfilScreen> {
             child: Column(children: [
               for (final (i, k) in combines.indexed) ...[
                 if (i > 0) const SizedBox(height: 12),
-                CarteCombine(k, onTap: () => widget.onTuile?.call(TuileVue(id: k.id, image: k.couverture))),
+                CarteCombine(k, onTap: () => _ouvrirTuile(TuileVue(id: k.id, image: k.couverture))),
               ],
             ]),
           ),
@@ -414,7 +459,7 @@ class ProfilScreenState extends State<ProfilScreen> {
             ),
           ];
         }
-        return [GrilleProfil(tuiles: ids, onTuile: widget.onTuile)];
+        return [GrilleProfil(tuiles: ids, onTuile: _ouvrirTuile)];
     }
   }
 
@@ -431,6 +476,9 @@ class ProfilScreenState extends State<ProfilScreen> {
           pseudo: p.pseudo,
           lien: 'https://yann.horyzonshq.tech/profil/${p.pseudo}',
           etape: relation == Relation.bloque ? EtapeMenu.bloque : (widget.prive && relation != Relation.suivi ? EtapeMenu.prive : EtapeMenu.compact),
+          suivi: relation == Relation.suivi,
+          demande: relation == Relation.demandeEnvoyee,
+          onSuivre: _basculerSuivi,
           onNePlusSuivre: () async {
             await _s.api.post('/api/social/follow', {'followerId': _s.id, 'followerType': _s.identity['userType'], 'followingId': widget.membreId, 'followingType': 'student'});
             if (mounted) setState(() => relation = Relation.nonSuivi);

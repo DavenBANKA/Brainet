@@ -786,7 +786,7 @@ class _NouveauMessageEnDirectState extends State<NouveauMessageEnDirect> {
       final ids = recents.map((p) => p.id).toSet();
       setState(() {
         _recents = recents;
-        _suivis = rows(r[1]).map((m) => _carte(m['following'] ?? m['user'] ?? m)).where((m) => m.isNotEmpty).map(_personne).where((p) => p.id.isNotEmpty && !ids.contains(p.id)).toList();
+        _suivis = rows(r[1]).map((m) => _carte(m['profile'] ?? m['following'] ?? m['user'] ?? m)).where((m) => m.isNotEmpty).map(_personne).where((p) => p.id.isNotEmpty && !ids.contains(p.id)).toList();
       });
     } catch (_) {
       if (mounted) setState(() => _erreur = true);

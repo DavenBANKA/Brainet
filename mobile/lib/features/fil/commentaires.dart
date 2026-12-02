@@ -128,7 +128,7 @@ class PanneauCommentaires extends StatefulWidget {
         parent: parent,
         repondreA: parent?.pseudo,
         initiales: initialesDe(s.name),
-        onRepondre: parent == null ? (c) => PanneauCommentaires.ouvrir(context, postId: postId, parent: c) : null,
+        onRepondre: null,
       ),
       transitionsBuilder: (_, a, __, child) => SlideTransition(
         position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(CurvedAnimation(parent: a, curve: Curves.easeOutCubic)),
@@ -151,6 +151,11 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
   late int total = widget.total ?? liste.length;
   late String? repondreA = widget.repondreA;
   bool replie = false;
+  /// Instagram : réponses rangées sous leur commentaire racine, dépliées à la demande.
+  Map<String, List<CommentaireVue>> reps = {};
+  final ouverts = <String>{};
+  /// Commentaire racine auquel la saisie répond (fil principal).
+  String? cible;
   bool get reponses => widget.parent != null;
   bool get envoiEnCours => liste.any((c) => c.envoi);
 
@@ -175,12 +180,25 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
     try {
       final r = await _s.api.get('/api/social/posts/${widget.postId}/comments', _s.identity);
       final lignes = r is List ? r : (r is Map && r['comments'] is List ? r['comments'] as List : const []);
-      final l = [for (final c in lignes) commentaireDepuisApi(c, _s.api.mediaUrl)]
-          .whereType<CommentaireVue>()
-          .where((c) => reponses ? c.parent == widget.parent!.id : c.parent == null)
-          .toList();
+      final tous = [for (final c in lignes) commentaireDepuisApi(c, _s.api.mediaUrl)].whereType<CommentaireVue>().toList();
+      final l = tous.where((c) => reponses ? c.parent == widget.parent!.id : c.parent == null).toList();
+      final parents = {for (final c in tous) c.id: c.parent};
+      String racine(String id) {
+        var k = id;
+        for (var n = 0; n < 20 && parents[k] != null; n++) {
+          k = parents[k]!;
+        }
+        return k;
+      }
+      final r = <String, List<CommentaireVue>>{};
+      if (!reponses) {
+        for (final c in tous.where((c) => c.parent != null)) {
+          r.putIfAbsent(racine(c.id), () => []).add(c);
+        }
+      }
       if (!mounted) return;
       setState(() {
+        reps = r;
         liste = l;
         total = widget.total ?? (reponses ? l.length : lignes.length);
         etat = l.isEmpty ? EtatCommentaires.vide : EtatCommentaires.charge;
@@ -193,10 +211,16 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
   Future<void> envoyer() async {
     final texte = saisie.text.trim();
     if (texte.isEmpty || envoiEnCours) return;
-    final provisoire = CommentaireVue(id: 'envoi', pseudo: _s.username, texte: texte, initiales: widget.initiales, avatar: widget.avatar, envoi: true);
+    final dest = reponses ? null : cible;
+    final provisoire = CommentaireVue(id: 'envoi', pseudo: _s.username, texte: texte, initiales: widget.initiales, avatar: widget.avatar, envoi: true, parent: dest);
     setState(() {
       echec = false;
-      liste = [...liste, provisoire];
+      if (dest != null) {
+        reps = {...reps, dest: [...?reps[dest], provisoire]};
+        ouverts.add(dest);
+      } else {
+        liste = [...liste, provisoire];
+      }
       etat = EtatCommentaires.charge;
     });
     try {
@@ -204,22 +228,61 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
         'authorId': _s.id,
         'authorType': _s.identity['userType'],
         'content': texte,
-        if (widget.parent != null) 'parentId': widget.parent!.id,
+        if (widget.parent != null) 'parentId': widget.parent!.id else if (dest != null) 'parentId': dest,
       });
       final c = commentaireDepuisApi(r, _s.api.mediaUrl) ?? provisoire.copie(envoi: false);
       if (!mounted) return;
       saisie.clear();
       setState(() {
-        liste = [for (final e in liste) e.id == 'envoi' ? c.copie(envoi: false) : e];
+        if (dest != null) {
+          reps = {...reps, dest: [for (final e in reps[dest]!) e.id == 'envoi' ? c.copie(envoi: false) : e]};
+          cible = null;
+          repondreA = widget.repondreA;
+        } else {
+          liste = [for (final e in liste) e.id == 'envoi' ? c.copie(envoi: false) : e];
+        }
         total++;
       });
     } catch (_) {
       if (!mounted) return;
       setState(() {
+        if (dest != null) reps = {...reps, dest: reps[dest]!.where((e) => e.id != 'envoi').toList()};
         liste = liste.where((e) => e.id != 'envoi').toList();
         etat = liste.isEmpty ? EtatCommentaires.vide : EtatCommentaires.charge;
         echec = true;
       });
+    }
+  }
+
+  /// « Répondre » : la saisie s'ouvre avec « @pseudo » (Instagram), rattachée au commentaire racine.
+  void repondre(CommentaireVue k, String racine) {
+    setState(() {
+      repondreA = k.pseudo;
+      cible = racine;
+    });
+    final t = '@${k.pseudo} ';
+    saisie.value = TextEditingValue(text: t, selection: TextSelection.collapsed(offset: t.length));
+    focus.requestFocus();
+  }
+
+  void annulerReponse() {
+    focus.unfocus();
+    final t = '@${repondreA ?? ''} ';
+    if (saisie.text.trim() == t.trim()) saisie.clear();
+    setState(() {
+      repondreA = widget.repondreA;
+      cible = null;
+    });
+  }
+
+  Future<void> aimerReponse(String racine, int j) async {
+    final c = reps[racine]![j];
+    void maj(CommentaireVue n) => setState(() => reps = {...reps, racine: [...reps[racine]!]..[j] = n});
+    maj(c.copie(aime: !c.aime, jaime: c.jaime + (c.aime ? -1 : 1)));
+    try {
+      await _s.api.post('/api/social/posts/${widget.postId}/comments/${c.id}/like', _s.identity);
+    } catch (_) {
+      if (mounted) maj(c);
     }
   }
 
@@ -399,7 +462,19 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
         EtatCommentaires.charge => ListView(
             padding: EdgeInsets.zero,
             children: [
-              for (var i = 0; i < liste.length; i++) LigneCommentaire(liste[i], onJaime: () => aimer(i), onRepondre: () => widget.onRepondre?.call(liste[i])),
+              for (var i = 0; i < liste.length; i++) ...[
+                LigneCommentaire(liste[i], onJaime: () => aimer(i), onRepondre: () => widget.onRepondre != null ? widget.onRepondre!(liste[i]) : repondre(liste[i], liste[i].id)),
+                if ((reps[liste[i].id] ?? const []).isNotEmpty) ...[
+                  if (ouverts.contains(liste[i].id))
+                    for (var j = 0; j < reps[liste[i].id]!.length; j++)
+                      LigneCommentaire(reps[liste[i].id]![j], reponse: true, onJaime: () => aimerReponse(liste[i].id, j), onRepondre: () => repondre(reps[liste[i].id]![j], liste[i].id)),
+                  _VoirReponses(
+                    ouvert: ouverts.contains(liste[i].id),
+                    nombre: reps[liste[i].id]!.length,
+                    onTap: () => setState(() => ouverts.contains(liste[i].id) ? ouverts.remove(liste[i].id) : ouverts.add(liste[i].id)),
+                  ),
+                ],
+              ],
               if (echec)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
@@ -419,15 +494,12 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
       decoration: BoxDecoration(color: c.surface),
       foregroundDecoration: BoxDecoration(border: Border(top: BorderSide(color: c.bordure))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        if (repondreA != null && (focus.hasFocus || MediaQuery.viewInsetsOf(context).bottom > 0)) ...[
+        if (repondreA != null && (cible != null || focus.hasFocus || MediaQuery.viewInsetsOf(context).bottom > 0)) ...[
           SizedBox(
             height: 30,
             child: Row(children: [
-              Expanded(child: Text('Réponse à @$repondreA', maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.petit12.copyWith(color: c.texte))),
-              _Lien('Annuler la réponse', () {
-                focus.unfocus();
-                setState(() => repondreA = null);
-              }, Text('Annuler', style: YannText.semi12.copyWith(color: c.texte))),
+              Expanded(child: Text('Réponse à @$repondreA', maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.petit12.copyWith(color: c.texteSecondaire))),
+              _Lien('Annuler la réponse', annulerReponse, Icon(Icons.close, size: 16, color: c.texteSecondaire)),
             ]),
           ),
           const SizedBox(height: 6),
@@ -488,44 +560,102 @@ class PanneauCommentairesState extends State<PanneauCommentaires> {
   }
 }
 
-/// « Commentaire » : avatar 34 · pseudo 12 Semi · texte 13 · méta 11 · Répondre · cœur 16.
+/// « Commentaire » (Instagram) : avatar · pseudo + moment · texte · « N J'aime · Répondre » · cœur et compte à droite.
 class LigneCommentaire extends StatelessWidget {
   const LigneCommentaire(this.k, {super.key, this.onJaime, this.onRepondre, this.reponse = false});
   final CommentaireVue k;
-  /// Réponse : retrait de 50, avatar 28 (initiales 10).
+  /// Réponse : retrait de 52, avatar 26.
   final bool reponse;
   final VoidCallback? onJaime, onRepondre;
   @override
   Widget build(BuildContext context) {
     final c = YannColors.of(context);
-    final meta = k.envoi ? 'Envoi en cours…' : [if (k.moment.isNotEmpty) k.moment, '${k.jaime} J’aime'].join(' · ');
+    final gris = YannText.onglet11.copyWith(color: c.texteSecondaire);
     return Padding(
-      padding: EdgeInsets.fromLTRB(reponse ? 50 : 16, 12, 12, 8),
+      padding: EdgeInsets.fromLTRB(reponse ? 60 : 16, 10, 8, 6),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         reponse
-            ? AvatarYann(taille: 28, image: k.avatar, initiales: k.initiales, styleInitiales: YannText.initiales10)
+            ? AvatarYann(taille: 26, image: k.avatar, initiales: k.initiales, styleInitiales: YannText.initiales10)
             : AvatarYann(taille: 34, image: k.avatar, initiales: k.initiales, styleInitiales: YannText.medium13),
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('@${k.pseudo}', style: YannText.semi12.copyWith(color: c.texte)),
-            const SizedBox(height: 4),
-            Text(k.texte, style: YannText.regular13.copyWith(color: c.texte)),
-            const SizedBox(height: 4),
-            Text(meta, style: YannText.onglet11.copyWith(color: c.texteSecondaire)),
-            if (!k.envoi) ...[
-              const SizedBox(height: 4),
-              _Lien('Répondre à @${k.pseudo}', onRepondre, Text('Répondre', style: YannText.onglet11Actif.copyWith(color: c.texteSecondaire))),
-            ],
+            Text.rich(TextSpan(children: [
+              TextSpan(text: k.pseudo, style: YannText.semi12.copyWith(color: c.texte)),
+              if (k.moment.isNotEmpty && !k.envoi) TextSpan(text: '  ${k.moment}', style: gris),
+            ])),
+            const SizedBox(height: 3),
+            _TexteMentions(k.texte, style: YannText.regular13.copyWith(color: c.texte)),
+            const SizedBox(height: 6),
+            if (k.envoi)
+              Text('Envoi en cours…', style: gris)
+            else
+              Row(children: [
+                if (k.jaime > 0) ...[Text(k.jaime == 1 ? '1 J’aime' : '${k.jaime} J’aime', style: gris.copyWith(fontWeight: FontWeight.w600)), const SizedBox(width: 16)],
+                _Lien('Répondre à @${k.pseudo}', onRepondre, Text('Répondre', style: gris.copyWith(fontWeight: FontWeight.w600))),
+              ]),
           ]),
         ),
-        const SizedBox(width: 10),
         Touche(
           libelle: k.aime ? 'Retirer le j’aime' : 'Aimer le commentaire',
           onTap: k.envoi ? null : onJaime,
-          child: SizedBox.square(dimension: 44, child: Center(child: Pictogramme(k.aime ? picJaimeActif : picJaime, taille: const Size(16, 16)))),
+          child: SizedBox(
+            width: 40,
+            height: 44,
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Pictogramme(k.aime ? picJaimeActif : picJaime, taille: const Size(14, 14)),
+              if (k.jaime > 0) Padding(padding: const EdgeInsets.only(top: 2), child: Text('${k.jaime}', style: gris.copyWith(fontSize: 10))),
+            ]),
+          ),
         ),
       ]),
+    );
+  }
+}
+
+/// Texte d'un commentaire : les « @pseudo » ressortent (Instagram).
+class _TexteMentions extends StatelessWidget {
+  const _TexteMentions(this.texte, {required this.style});
+  final String texte;
+  final TextStyle style;
+  @override
+  Widget build(BuildContext context) {
+    final morceaux = <TextSpan>[];
+    final re = RegExp(r'@[\w.\-]+');
+    var i = 0;
+    for (final m in re.allMatches(texte)) {
+      if (m.start > i) morceaux.add(TextSpan(text: texte.substring(i, m.start)));
+      morceaux.add(TextSpan(text: m.group(0), style: const TextStyle(color: Color(0xFF4F8EF7), fontWeight: FontWeight.w600)));
+      i = m.end;
+    }
+    if (i < texte.length) morceaux.add(TextSpan(text: texte.substring(i)));
+    return Text.rich(TextSpan(style: style, children: morceaux));
+  }
+}
+
+/// « ─── Voir les 3 réponses » / « ─── Masquer les réponses ».
+class _VoirReponses extends StatelessWidget {
+  const _VoirReponses({required this.ouvert, required this.nombre, required this.onTap});
+  final bool ouvert;
+  final int nombre;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final c = YannColors.of(context);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(60, 4, 16, 8),
+        child: Row(children: [
+          Container(width: 24, height: 1, color: c.texteSecondaire.withValues(alpha: 0.5)),
+          const SizedBox(width: 12),
+          Text(
+            ouvert ? 'Masquer les réponses' : (nombre == 1 ? 'Voir 1 réponse' : 'Voir les $nombre réponses'),
+            style: YannText.onglet11.copyWith(color: c.texteSecondaire, fontWeight: FontWeight.w600),
+          ),
+        ]),
+      ),
     );
   }
 }

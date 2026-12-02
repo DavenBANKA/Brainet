@@ -1,8 +1,12 @@
 // 07B — parcours complet du Combiné : intro → parties (Post / Mémo) → assemblage
 // → présentation → aperçu → publication (POST /api/social/combined).
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../core/session.dart';
+import '../../ui/envoi_publication.dart';
 import 'apercu_final.dart';
 import 'assemblage.dart';
 import 'combine.dart';
@@ -38,27 +42,37 @@ class PartieBrouillon {
 
 /// Envoi : téléversement des médias, puis création du Combiné avec ses parties.
 Future<void> publierCombine(Session s, List<PartieBrouillon> parties, {required String titre, String presentation = ''}) async {
-  final corps = <Map<String, dynamic>>[];
-  for (final p in parties) {
-    if (p.memo) {
-      corps.add({'type': 'memo', 'content': [p.titre, p.texte].where((t) => t.trim().isNotEmpty).join('\n\n')});
-      continue;
+  final fichiersParPartie = <List<XFile>>[for (final p in parties) p.memo ? const <XFile>[] : await GalerieScreen.fichiersDe(p.medias)];
+  final octets = <List<Uint8List>>[for (final l in fichiersParPartie) [for (final f in l) await f.readAsBytes()]];
+  final total = octets.expand((l) => l).fold<int>(0, (a, b) => a + b.length);
+  await EnvoiPublication.instance.suivre('Combiné', (avance) async {
+    var faits = 0;
+    final corps = <Map<String, dynamic>>[];
+    for (final (k, p) in parties.indexed) {
+      if (p.memo) {
+        corps.add({'type': 'memo', 'content': [p.titre, p.texte].where((t) => t.trim().isNotEmpty).join('\n\n')});
+        continue;
+      }
+      for (final (i, f) in fichiersParPartie[k].indexed) {
+        final taille = octets[k][i].length;
+        final r = await s.api.upload(octets[k][i], f.name, mime: f.mimeType, progression: (x) {
+          if (total > 0) avance(0.92 * (faits + x * taille) / total);
+        });
+        faits += taille;
+        corps.add({
+          'type': '${r['type']}' == 'video' ? 'video' : 'image',
+          'mediaUrl': r['url'],
+          if (i == 0 && p.legende.trim().isNotEmpty) 'content': p.legende.trim(),
+          if (p.medias[i].asset?.videoDuration case final d?) 'durationSeconds': d.inSeconds,
+        });
+      }
     }
-    final fichiers = await GalerieScreen.fichiersDe(p.medias);
-    for (final (i, f) in fichiers.indexed) {
-      final r = await s.api.upload(await f.readAsBytes(), f.name, mime: f.mimeType);
-      corps.add({
-        'type': '${r['type']}' == 'video' ? 'video' : 'image',
-        'mediaUrl': r['url'],
-        if (i == 0 && p.legende.trim().isNotEmpty) 'content': p.legende.trim(),
-        if (p.medias[i].asset?.videoDuration case final d?) 'durationSeconds': d.inSeconds,
-      });
-    }
-  }
-  await s.api.post('/api/social/combined', {
-    'parts': corps,
-    'content': [titre, presentation].where((t) => t.trim().isNotEmpty).join('\n\n'),
-    'coverPartIndex': corps.indexWhere((p) => p['mediaUrl'] != null).clamp(0, corps.length),
+    avance(0.95);
+    await s.api.post('/api/social/combined', {
+      'parts': corps,
+      'content': [titre, presentation].where((t) => t.trim().isNotEmpty).join('\n\n'),
+      'coverPartIndex': corps.indexWhere((p) => p['mediaUrl'] != null).clamp(0, corps.length),
+    });
   });
 }
 

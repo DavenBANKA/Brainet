@@ -16,7 +16,7 @@ import '../../ui/tokens.dart';
 import '../messages/messages_en_direct.dart' show CommunauteEnDirect, CommunautesEnDirect;
 import '../profil/profil_screen.dart' show ProfilScreen;
 import '../appels/lives.dart' show LiveSpectateur;
-import 'detail.dart' show partiesDepuisApi;
+import 'detail.dart' show chargerParties;
 import 'lecture_combine.dart';
 import 'moments_visionneuse.dart';
 import 'suggestions.dart';
@@ -234,8 +234,9 @@ class FilScreenState extends State<FilScreen> {
   Session get _s => SessionScope.of(context);
 
   /// Combiné : un appui ouvre directement la lecture, partie par partie (glissement).
-  void _lireCombine(PublicationVue p) {
-    final parties = partiesDepuisApi(p.source, _s.api.mediaUrl);
+  Future<void> _lireCombine(PublicationVue p) async {
+    final parties = await chargerParties(_s, p.source, p.id);
+    if (!mounted) return;
     if (parties.isEmpty) {
       widget.navigation.publication?.call(p);
       return;
@@ -248,8 +249,17 @@ class FilScreenState extends State<FilScreen> {
     try {
       final api = _s.api;
       final r = await api.get('/api/social/feed', {..._s.identity, 'limit': 20, 'offset': 0});
-      final m = await api.get('/api/social/feed', {..._s.identity, 'mediaType': 'moment', 'limit': 30}).catchError((_) => const []);
+      final mr = await Future.wait([
+        api.get('/api/social/feed', {..._s.identity, 'mediaType': 'moment', 'limit': 30}).catchError((_) => const []),
+        // Ses propres Moments, chargés à part : la bulle « Votre Moment » sait s'il y en a un.
+        api.get('/api/social/feed', {..._s.identity, 'mediaType': 'moment', 'profileUserId': _s.id, 'limit': 10}).catchError((_) => const []),
+      ]);
       if (!mounted) return;
+      final vusM = <String>{};
+      final m = [
+        for (final l in [...lignes(mr[1]), ...lignes(mr[0])])
+          if ('${l['media_type'] ?? 'moment'}' == 'moment' && _recent(l) && vusM.add('${l['id']}')) l,
+      ];
       final pubs = [for (final p in lignes(r)) publicationDepuisApi(p, api.mediaUrl)];
       if (widget.etat == null) {
         _reco ??= RecommandationsFil(_s)..addListener(_recharger);
@@ -258,13 +268,19 @@ class FilScreenState extends State<FilScreen> {
       setState(() {
         _fin = pubs.length < _page;
         publications = pubs.whereType<PublicationVue>().toList();
-        moments = momentsDepuisApi(lignes(m), _s, api.mediaUrl);
-        _histoires = histoiresDepuisApi(lignes(m), _s, api.mediaUrl);
+        moments = momentsDepuisApi(m, _s, api.mediaUrl);
+        _histoires = histoiresDepuisApi(m, _s, api.mediaUrl);
         etat = publications.isEmpty ? EtatFil.vide : EtatFil.charge;
       });
     } catch (_) {
       if (mounted) setState(() => etat = EtatFil.erreur);
     }
+  }
+
+  /// Un Moment reste visible 24 h.
+  static bool _recent(Map<String, dynamic> l) {
+    final d = DateTime.tryParse('${l['created_at'] ?? ''}');
+    return d == null || DateTime.now().difference(d.toLocal()) < const Duration(hours: 24);
   }
 
   void _montrerToast(ToastFil t) {
@@ -434,9 +450,13 @@ class FilScreenState extends State<FilScreen> {
               onOptions: () => ouvrirOptions(i),
               onSon: () => _maj(i, publications[i].copie(sonActif: !publications[i].sonActif)),
               onAuteur: () => nav.profil?.call(publications[i]),
-              onOuvrir: () => publications[i].format == FormatPublication.combine && publications[i].source != null
-                  ? _lireCombine(publications[i])
-                  : nav.publication?.call(publications[i]),
+              onOuvrir: () {
+                if (publications[i].format == FormatPublication.combine) {
+                  unawaited(_lireCombine(publications[i]));
+                } else {
+                  nav.publication?.call(publications[i]);
+                }
+              },
               onMedia: () => ouvrirMedia(i),
               onJaime: () => jaime(i),
               onCommenter: () => nav.commentaires?.call(publications[i]),
@@ -760,9 +780,12 @@ PublicationVue? publicationDepuisApi(Map<String, dynamic> p, String Function(Str
 
 /// Moments de l'API → bulles (le sien en premier).
 List<MomentApercu> momentsDepuisApi(List<Map<String, dynamic>> rows, Session s, String Function(String) absolue) {
+  final moiIds = {'${s.id}', '${s.user?['uid'] ?? ''}'};
+  final aMoment = rows.any((p) => moiIds.contains('${(p['author'] is Map ? p['author']['id'] : null) ?? p['author_id']}'));
   final moi = MomentApercu(
     nom: 'Votre Moment',
     personnel: true,
+    actif: aMoment,
     initiales: initialesDe(s.name),
     image: _image(s.user?['avatar_url'] as String?, absolue),
   );

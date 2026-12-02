@@ -164,8 +164,15 @@ class MenuProfil extends StatefulWidget {
     this.onParametres,
     this.onBrouillons,
     this.onPartagerConversation,
+    this.suivi = true,
+    this.demande = false,
+    this.onSuivre,
   });
   final String pseudo;
+  /// Relation actuelle : « Ne plus suivre » seulement si l'on suit ce compte ;
+  /// sinon « Suivre » (ou « Annuler la demande » pour un compte privé).
+  final bool suivi, demande;
+  final Future<void> Function()? onSuivre;
   final EtapeMenu etape;
   final String motif, precisions, lien;
   final Future<void> Function()? onBloquer, onDebloquer, onNePlusSuivre;
@@ -294,7 +301,10 @@ class _MenuProfilState extends State<MenuProfil> {
           ligne(YannIcons.lien, 'Copier le lien', _copier),
           ligne(YannIcons.partagerSysteme, 'Sourdine publications', () => _executer(() async => widget.onSourdine?.call('posts', true), succes: EtapeMenu.sourdinePublications)),
           ligne(YannIcons.republier, 'Sourdine Moments', () => _executer(() async => widget.onSourdine?.call('moments', true), succes: EtapeMenu.sourdineMoments)),
-          ligne(YannIcons.oeilBarre, 'Ne plus suivre', () => _aller(EtapeMenu.confirmationNePlusSuivre)),
+          if (widget.suivi)
+            ligne(YannIcons.oeilBarre, 'Ne plus suivre', () => _aller(EtapeMenu.confirmationNePlusSuivre))
+          else if (widget.onSuivre != null)
+            ligne(YannIcons.personneValidee, widget.demande ? 'Annuler la demande' : 'Suivre', () => _executer(widget.onSuivre)),
           ligne(YannIcons.aide, 'Bloquer', () => _aller(EtapeMenu.confirmationBlocage)),
           ligne(YannIcons.drapeau, 'Signaler', () => _aller(EtapeMenu.motifs), danger: true),
         ]),
@@ -366,13 +376,13 @@ class _MenuProfilState extends State<MenuProfil> {
         return FeuilleMenu(titre: p, texte: 'Les publications de ce membre sont en sourdine.', lignes: [
           LigneMenu(YannIcons.lien, 'Réactiver les publications', () => _executer(() async => widget.onSourdine?.call('posts', false))),
           LigneMenu(YannIcons.republier, 'Mettre les Moments en sourdine', () => _executer(() async => widget.onSourdine?.call('moments', true), succes: EtapeMenu.sourdineMoments)),
-          LigneMenu(YannIcons.oeilBarre, 'Ne plus suivre', () => _aller(EtapeMenu.confirmationNePlusSuivre)),
+          if (widget.suivi) LigneMenu(YannIcons.oeilBarre, 'Ne plus suivre', () => _aller(EtapeMenu.confirmationNePlusSuivre)),
         ]);
       case EtapeMenu.sourdineMoments:
         return FeuilleMenu(titre: p, texte: 'Les Moments de ce membre sont en sourdine.', lignes: [
           LigneMenu(YannIcons.republier, 'Réactiver les Moments', () => _executer(() async => widget.onSourdine?.call('moments', false))),
           LigneMenu(YannIcons.lien, 'Mettre les publications en sourdine', () => _executer(() async => widget.onSourdine?.call('posts', true), succes: EtapeMenu.sourdinePublications)),
-          LigneMenu(YannIcons.oeilBarre, 'Ne plus suivre', () => _aller(EtapeMenu.confirmationNePlusSuivre)),
+          if (widget.suivi) LigneMenu(YannIcons.oeilBarre, 'Ne plus suivre', () => _aller(EtapeMenu.confirmationNePlusSuivre)),
         ]);
       case EtapeMenu.enCours:
         return const FeuilleMenu(titre: 'Action en cours', texte: 'Veuillez patienter. L’action n’est pas encore confirmée.');

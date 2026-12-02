@@ -14,42 +14,67 @@ import 'fil_screen.dart' show publicationDepuisApi;
 
 /// Partie d'un Combiné telle qu'affichée dans le détail.
 class PartieCombine {
-  const PartieCombine({required this.type, this.titre = '', this.texte = '', this.image, this.compacte = false});
+  const PartieCombine({required this.type, this.titre = '', this.texte = '', this.image, this.video, this.compacte = false});
   /// « Post », « Mémo », « Vidéo ».
   final String type;
   final String titre, texte;
   final ImageProvider? image;
+  /// Adresse de la vidéo d'une partie « Vidéo » (lue dans le lecteur).
+  final String? video;
   /// Ligne compacte (vignette 72 × 64) plutôt qu'image pleine largeur.
   final bool compacte;
 }
 
-/// Parties d'un Combiné depuis `extra.parts` (même lecture que le site).
+/// Parties d'un Combiné. Deux formes existent :
+/// - `extra.parts` (site) : `{kind: text|image|video, text, url}` ;
+/// - `parts` (API /api/social/combined) : `{type: memo|text|image|video, content, mediaUrl}`.
 List<PartieCombine> partiesDepuisApi(Object? source, String Function(String) absolue) {
   if (source is! Map) return const [];
-  var x = source['extra'];
+  List? liste = source['parts'] is List ? source['parts'] as List : null;
+  if (liste == null) {
+    var x = source['extra'];
+    try {
+      if (x is String) x = jsonDecode(x);
+    } catch (_) {
+      x = null;
+    }
+    if (x is Map && x['parts'] is List) liste = x['parts'] as List;
+  }
+  if (liste == null) return const [];
+  var images = 0;
+  final out = <PartieCombine>[];
+  for (final p in liste.whereType<Map>()) {
+    final genre = '${p['kind'] ?? p['type'] ?? ''}';
+    final texte = '${p['text'] ?? p['content'] ?? ''}'.trim();
+    final url = '${p['url'] ?? p['mediaUrl'] ?? p['media_url'] ?? ''}'.trim();
+    if (genre == 'text' || genre == 'memo' || url.isEmpty) {
+      if (texte.isEmpty) continue;
+      final i = texte.indexOf('\n');
+      out.add(PartieCombine(type: 'Mémo', titre: i > 0 ? texte.substring(0, i).trim() : '', texte: i > 0 ? texte.substring(i + 1).trim() : texte));
+      continue;
+    }
+    final video = genre == 'video';
+    final vignette = '${p['thumbnailUrl'] ?? p['thumbnail_url'] ?? ''}'.trim();
+    out.add(PartieCombine(
+      type: video ? 'Vidéo' : 'Post',
+      titre: texte,
+      image: video ? (vignette.isEmpty ? null : NetworkImage(absolue(vignette))) : NetworkImage(absolue(url)),
+      video: video ? absolue(url) : null,
+      compacte: images++ > 0,
+    ));
+  }
+  return out;
+}
+
+/// Parties d'un Combiné, chargées depuis l'API quand la publication ne les contient pas.
+Future<List<PartieCombine>> chargerParties(Session s, Object? source, String id) async {
+  final locales = partiesDepuisApi(source, s.api.mediaUrl);
+  if (locales.isNotEmpty || id.isEmpty) return locales;
   try {
-    if (x is String) x = jsonDecode(x);
+    return partiesDepuisApi(await s.api.get('/api/social/combined/$id'), s.api.mediaUrl);
   } catch (_) {
     return const [];
   }
-  if (x is! Map || x['parts'] is! List) return const [];
-  var images = 0;
-  return [
-    for (final p in (x['parts'] as List).whereType<Map>())
-      if (p['kind'] == 'text')
-        (() {
-          final t = '${p['text'] ?? ''}'.trim();
-          final i = t.indexOf('\n');
-          return PartieCombine(type: 'Mémo', titre: i > 0 ? t.substring(0, i).trim() : '', texte: i > 0 ? t.substring(i + 1).trim() : t);
-        })()
-      else
-        PartieCombine(
-          type: p['kind'] == 'video' ? 'Vidéo' : 'Post',
-          titre: '${p['text'] ?? ''}'.trim(),
-          image: p['url'] is String ? NetworkImage(absolue(p['url'] as String)) : null,
-          compacte: images++ > 0,
-        ),
-  ];
 }
 
 class ApercuCommentaire {
@@ -119,6 +144,10 @@ class _DetailPublicationState extends State<DetailPublication> {
             p = n;
             parties = partiesDepuisApi(r, _s.api.mediaUrl);
           });
+          if (parties.isEmpty && n.format == FormatPublication.combine) {
+            final l = await chargerParties(_s, r, widget.id);
+            if (mounted && l.isNotEmpty) setState(() => parties = l);
+          }
         }
       }
     } catch (_) {

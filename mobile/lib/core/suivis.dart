@@ -52,7 +52,7 @@ class Suivis extends ChangeNotifier {
   /// Bascule l'abonnement (POST /api/social/follow) et renvoie le nouvel état.
   Future<bool> basculer(Session s, String id, {Iterable<String?> autres = const []}) async {
     final r = await s.api.post('/api/social/follow', {'followerId': s.id, 'followerType': s.identity['userType'] ?? 'student', 'followingId': id, 'followingType': 'student'});
-    final suivi = r is Map ? r['followed'] == true : !suit(id);
+    final suivi = r is Map && r.containsKey('followed') ? r['followed'] == true : !suit(id);
     maj([id, ...autres], suivi);
     return suivi;
   }

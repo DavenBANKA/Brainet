@@ -174,7 +174,7 @@ class _ListePersonnesState extends State<ListePersonnes> {
     try {
       final p = avant.firstWhere((e) => e.pseudo == pseudo);
       final r = await _s.api.post('/api/social/follow', {'followerId': _s.id, 'followerType': _s.identity['userType'], 'followingId': p.id, 'followingType': 'student'});
-      if (r is Map) Suivis.instance.maj([p.id], r['followed'] == true);
+      if (r is Map && r.containsKey('followed')) Suivis.instance.maj([p.id], r['followed'] == true);
       if (mounted) setState(() {
         total--;
         confirmation = 'Vous ne suivez plus @$pseudo.';

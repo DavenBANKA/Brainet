@@ -549,7 +549,7 @@ class ProfilScreenState extends State<ProfilScreen> {
     setState(() => relation = relation == Relation.nonSuivi ? (widget.prive ? Relation.demandeEnvoyee : Relation.suivi) : Relation.nonSuivi);
     try {
       final r = await _s.api.post('/api/social/follow', {'followerId': _s.id, 'followerType': _s.identity['userType'], 'followingId': widget.membreId, 'followingType': 'student'});
-      if (r is Map && mounted) {
+      if (r is Map && r.containsKey('followed') && mounted) {
         final suivi = r['followed'] == true;
         Suivis.instance.maj([widget.membreId, profil?.id], suivi);
         setState(() => relation = suivi ? Relation.suivi : (r['requested'] == true ? Relation.demandeEnvoyee : Relation.nonSuivi));

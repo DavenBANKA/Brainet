@@ -181,7 +181,7 @@ class ExplorerScreenState extends State<ExplorerScreen> {
     setState(() => echecSuivi = false);
     try {
       final r = await s.api.post('/api/social/follow', {'followerId': s.id, 'followerType': s.identity['userType'], 'followingId': p.id, 'followingType': 'student'});
-      if (r is Map) Suivis.instance.maj([p.id], r['followed'] == true);
+      if (r is Map && r.containsKey('followed')) Suivis.instance.maj([p.id], r['followed'] == true);
     } catch (_) {
       if (!mounted) return;
       remplacer(p);

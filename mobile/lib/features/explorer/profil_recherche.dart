@@ -91,7 +91,7 @@ class _ProfilRechercheState extends State<ProfilRecherche> {
         });
     try {
       final r = await s.api.post('/api/social/follow', {'followerId': s.id, 'followerType': s.identity['userType'], 'followingId': profil?.id ?? widget.membreId, 'followingType': 'student'});
-      if (r is Map) Suivis.instance.maj([profil?.id, widget.membreId], r['followed'] == true);
+      if (r is Map && r.containsKey('followed')) Suivis.instance.maj([profil?.id, widget.membreId], r['followed'] == true);
     } catch (_) {
       if (mounted) setState(() => suivi = avant);
     }

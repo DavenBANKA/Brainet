@@ -19,7 +19,11 @@ import 'features/notification_target.dart';
 import 'core/push.dart';
 import 'features/appels/appels.dart';
 import 'core/notifications_tel.dart';
+import 'core/raccourcis.dart';
 import 'core/traduction.dart';
+import 'features/creation/creer.dart';
+import 'features/messages/messages_en_direct.dart';
+import 'features/profil/activite.dart';
 import 'ui/startup_screen.dart';
 
 /// Message reçu application fermée ou en arrière-plan : un appel sonne en plein écran.
@@ -68,6 +72,21 @@ class _YannAppState extends State<YannApp> with WidgetsBindingObserver {
   final navigator = GlobalKey<NavigatorState>();
   bool signedIn = false;
   final messenger = GlobalKey<ScaffoldMessengerState>();
+  /// Raccourci de l'icône : ouvre l'écran demandé une fois connecté.
+  void ouvrirRaccourci(String type) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final nav = navigator.currentState;
+      if (nav == null || widget.session.user == null) return;
+      final Widget ecran = switch (type) {
+        'messages' => const Scaffold(body: MessagesEnDirect()),
+        'activite' => const ActiviteScreen(),
+        'moment' => const CreerScreen(format: 'moment'),
+        _ => const CreerScreen(),
+      };
+      nav.push(MaterialPageRoute<void>(fullscreenDialog: type == 'publication' || type == 'moment', builder: (_) => ecran));
+    });
+  }
+
   /// Notification locale touchée (message, activité, appel et ses boutons).
   void toucheLocale(String? payload, String? action) {
     Map<String, dynamic> d;
@@ -176,6 +195,7 @@ class _YannAppState extends State<YannApp> with WidgetsBindingObserver {
     };
     widget.session.addListener(sessionChanged);
     unawaited(NotificationsTelephone.toutEffacer());
+    unawaited(Raccourcis.installer());
     initialize();
   }
 
@@ -185,6 +205,7 @@ class _YannAppState extends State<YannApp> with WidgetsBindingObserver {
       // Application lancée depuis une notification locale (appel plein écran, bouton Répondre…).
       final l = await NotificationsTelephone.lancement();
       if (l != null) toucheLocale(l.payload, l.actionId);
+      Raccourcis.brancher(ouvrirRaccourci);
     } finally {
       // Also release the native screen when initialization produces an error,
       // so the user can see the retry action instead of an endless splash.
@@ -198,6 +219,7 @@ class _YannAppState extends State<YannApp> with WidgetsBindingObserver {
     widget.session.notifications.onOpen = null;
     widget.session.notifications.onMessage = null;
     NotificationsTelephone.onTouche = null;
+    Raccourcis.brancher(null);
     widget.session.removeListener(sessionChanged);
     super.dispose();
   }

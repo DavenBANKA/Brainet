@@ -237,7 +237,7 @@ class FilScreenState extends State<FilScreen> {
   void _lireCombine(PublicationVue p) {
     final parties = partiesDepuisApi(p.source, _s.api.mediaUrl);
     if (parties.isEmpty) {
-      nav.publication?.call(p);
+      widget.navigation.publication?.call(p);
       return;
     }
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => Scaffold(body: LectureCombineEnDirect(parties: parties, titre: p.titre.isEmpty ? 'Combiné' : p.titre))));

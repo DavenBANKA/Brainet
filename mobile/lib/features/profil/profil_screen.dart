@@ -317,11 +317,15 @@ class ProfilScreenState extends State<ProfilScreen> {
           for (final (libelle, url) in p.liens) BoutonProfil(libelle, padding: 12, onTap: () => ouvrirLien(context, url)),
         ]);
       case VueProfil.defile:
-        Widget stat(String v, String l) => Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(v, style: YannText.valeur14.copyWith(color: c.texte)),
-              const SizedBox(height: 2),
-              Text(l, style: YannText.legende9.copyWith(color: c.texteSecondaire)),
-            ]);
+        // Trois colonnes de même largeur, même taille de chiffre et de libellé.
+        Widget stat(String v, String l) => SizedBox(
+              width: 62,
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text(v, maxLines: 1, style: YannText.valeur14.copyWith(color: c.texte)),
+                const SizedBox(height: 2),
+                Text(l, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.legende9.copyWith(color: c.texteSecondaire)),
+              ]),
+            );
         return ListView(padding: EdgeInsets.zero, children: [
           SizedBox(
             height: 60,
@@ -338,11 +342,9 @@ class ProfilScreenState extends State<ProfilScreen> {
                   ]),
                 ),
                 const SizedBox(width: 12),
-                stat(milliers(p.publications), 'Publis'),
-                const SizedBox(width: 12),
+                stat(milliers(p.publications), 'Publications'),
                 stat(milliers(p.abonnes), 'Abonnés'),
-                const SizedBox(width: 12),
-                stat(milliers(p.abonnements), 'Abonnem.'),
+                stat(milliers(p.abonnements), 'Abonnements'),
               ]),
             ),
           ),
@@ -608,6 +610,9 @@ class EnTeteProfil extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = YannColors.of(context);
+    // Les trois libellés partagent la même taille : réduite ensemble si le plus long ne tient pas.
+    const libelles = ['Publications', 'Abonnés', 'Abonnements'];
+    double taille = 13.5;
     Widget compteur(int v, String l, VoidCallback? onTap) => Expanded(
           child: Semantics(
             button: onTap != null,
@@ -616,10 +621,10 @@ class EnTeteProfil extends StatelessWidget {
             child: GestureDetector(
               onTap: onTap,
               // Comme Instagram : chiffre 17 en gras, libellé 13.
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Text(milliers(v), style: YannText.compteur18.copyWith(color: c.texte, fontSize: 18, fontWeight: FontWeight.w700, fontVariations: const [FontVariation('wght', 700)])),
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.center, children: [
+                Text(milliers(v), maxLines: 1, textAlign: TextAlign.center, style: YannText.compteur18.copyWith(color: c.texte, fontSize: 18, fontWeight: FontWeight.w700, fontVariations: const [FontVariation('wght', 700)])),
                 const SizedBox(height: 2),
-                FittedBox(fit: BoxFit.scaleDown, child: Text(l, maxLines: 1, style: YannText.regular13.copyWith(color: c.texte, fontSize: 13.5))),
+                Text(l, maxLines: 1, softWrap: false, textAlign: TextAlign.center, overflow: TextOverflow.clip, textScaler: TextScaler.noScaling, style: YannText.regular13.copyWith(color: c.texte, fontSize: taille, height: 1.2)),
               ]),
             ),
           ),
@@ -646,13 +651,22 @@ class EnTeteProfil extends StatelessWidget {
           ),
           const SizedBox(width: 16),
           Expanded(
-            child: Row(children: [
-              compteur(p.publications, 'Publications', null),
-              const SizedBox(width: 4),
-              compteur(p.abonnes, 'Abonnés', onAbonnes),
-              const SizedBox(width: 4),
-              compteur(p.abonnements, 'Abonnements', onAbonnements),
-            ]),
+            child: LayoutBuilder(builder: (context, box) {
+              final cellule = (box.maxWidth - 8) / 3;
+              var plusLong = 0.0;
+              for (final l in libelles) {
+                final tp = TextPainter(text: TextSpan(text: l, style: YannText.regular13.copyWith(fontSize: 13.5, height: 1.2)), textDirection: TextDirection.ltr, maxLines: 1)..layout();
+                if (tp.width > plusLong) plusLong = tp.width;
+              }
+              taille = plusLong > cellule - 2 ? 13.5 * (cellule - 2) / plusLong : 13.5;
+              return Row(children: [
+                compteur(p.publications, libelles[0], null),
+                const SizedBox(width: 4),
+                compteur(p.abonnes, libelles[1], onAbonnes),
+                const SizedBox(width: 4),
+                compteur(p.abonnements, libelles[2], onAbonnements),
+              ]);
+            }),
           ),
         ]),
       ),

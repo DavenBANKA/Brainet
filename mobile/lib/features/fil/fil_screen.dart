@@ -397,10 +397,87 @@ class FilScreenState extends State<FilScreen> {
     await Clipboard.setData(ClipboardData(text: '$siteYannFil/publication/${publications[i].id}'));
   }
 
-  void masquer(int i) {
-    fermer();
-    setState(() => publications = [...publications]..removeAt(i));
+  bool _estMienne(PublicationVue p) {
+    final src = p.source;
+    if (src is! Map) return false;
+    final a = src['author'] is Map ? src['author'] as Map : const {};
+    final id = '${a['id'] ?? src['author_id'] ?? ''}';
+    return id.isNotEmpty && (id == _s.id || id == '${_s.user?['uid'] ?? ''}' || '${a['uid'] ?? ''}' == _s.id);
   }
+
+  /// Masquer : retirée du fil tout de suite et enregistrée côté serveur (elle ne revient pas).
+  Future<void> masquer(int i) async {
+    fermer();
+    final p = publications[i];
+    setState(() => publications = [...publications]..removeAt(i));
+    try {
+      await _s.api.request('PUT', '/api/me/hidden-posts/${p.id}');
+      _info('Publication masquée', annuler: () async {
+        await _s.api.request('DELETE', '/api/me/hidden-posts/${p.id}');
+        if (mounted) setState(() => publications = [...publications]..insert(i.clamp(0, publications.length), p));
+      });
+    } catch (_) {
+      if (mounted) setState(() => publications = [...publications]..insert(i.clamp(0, publications.length), p));
+      _info('Impossible de masquer cette publication.');
+    }
+  }
+
+  Future<void> supprimer(int i) async {
+    fermer();
+    final p = publications[i];
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Supprimer la publication ?'),
+        content: const Text('Elle sera retirée de votre profil et du fil. Cette action est définitive.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Supprimer', style: TextStyle(color: Color(0xFFED4956)))),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => publications = [...publications]..remove(p));
+    try {
+      await _s.api.request('DELETE', '/api/social/posts/${p.id}', body: {'userId': _s.id, 'userType': _s.identity['userType'] ?? 'student'});
+      _info('Publication supprimée');
+    } catch (_) {
+      if (mounted) setState(() => publications = [...publications]..insert(i.clamp(0, publications.length), p));
+      _info('La suppression a échoué.');
+    }
+  }
+
+  Future<void> modifier(int i) async {
+    fermer();
+    final p = publications[i];
+    final champ = TextEditingController(text: p.texte);
+    final t = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Modifier la légende'),
+        content: TextField(controller: champ, maxLines: 6, minLines: 2, autofocus: true, maxLength: 5000),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
+          TextButton(onPressed: () => Navigator.pop(ctx, champ.text.trim()), child: const Text('Enregistrer')),
+        ],
+      ),
+    );
+    champ.dispose();
+    if (t == null || t == p.texte || !mounted) return;
+    try {
+      await _s.api.request('PATCH', '/api/social/posts/${p.id}', body: {'authorId': _s.id, 'content': t});
+      await charger();
+      _info('Légende modifiée');
+    } catch (_) {
+      _info('La modification a échoué.');
+    }
+  }
+
+  void _info(String t, {Future<void> Function()? annuler}) => ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+        content: Text(t),
+        behavior: SnackBarBehavior.floating,
+        action: annuler == null ? null : SnackBarAction(label: 'Annuler', onPressed: () => annuler().catchError((_) {})),
+      ));
 
   @override
   Widget build(BuildContext context) {
@@ -593,6 +670,9 @@ class FilScreenState extends State<FilScreen> {
               top: _hautOptions ?? haut + 56 + 60,
               child: MenuOptionsPublication(
                 enregistree: publications[cible!].enregistre,
+                mien: _estMienne(publications[cible!]),
+                onModifier: () => unawaited(modifier(cible!)),
+                onSupprimer: () => unawaited(supprimer(cible!)),
                 onEnregistrer: () {
                   fermer();
                   enregistrer(cible!);
@@ -602,7 +682,7 @@ class FilScreenState extends State<FilScreen> {
                   nav.partager?.call(publications[cible!]);
                 },
                 onCopier: () => copierLien(cible!),
-                onMasquer: () => masquer(cible!),
+                onMasquer: () => unawaited(masquer(cible!)),
                 onSignaler: () {
                   fermer();
                   nav.signaler?.call(publications[cible!]);

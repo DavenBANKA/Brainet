@@ -1008,9 +1008,11 @@ class CartePublication extends StatelessWidget {
 
 /// Menu « Options de la publication » (280, rayon 12, lignes de 48, « Signaler » en rouge).
 class MenuOptionsPublication extends StatelessWidget {
-  const MenuOptionsPublication({super.key, this.enregistree = false, this.onEnregistrer, this.onPartager, this.onCopier, this.onMasquer, this.onSignaler});
+  const MenuOptionsPublication({super.key, this.enregistree = false, this.mien = false, this.onEnregistrer, this.onPartager, this.onCopier, this.onMasquer, this.onSignaler, this.onModifier, this.onSupprimer});
   final bool enregistree;
-  final VoidCallback? onEnregistrer, onPartager, onCopier, onMasquer, onSignaler;
+  /// Ma publication : Modifier, Masquer, Supprimer (pas de Signaler).
+  final bool mien;
+  final VoidCallback? onEnregistrer, onPartager, onCopier, onMasquer, onSignaler, onModifier, onSupprimer;
   @override
   Widget build(BuildContext context) {
     final c = YannColors.of(context);
@@ -1043,8 +1045,12 @@ class MenuOptionsPublication extends StatelessWidget {
         ligne('Partager', YannIcon(YannIcons.envoyer, taille: 20, couleur: c.texte), onPartager),
         ligne('Copier le lien', YannIcon(YannIcons.lien, taille: 20, couleur: c.texte), onCopier),
         Container(height: 1, color: c.bordure),
-        ligne('Masquer cette publication', YannIcon(YannIcons.oeilBarre, taille: 20, couleur: c.texte), onMasquer),
-        ligne('Signaler', YannIcon(YannIcons.drapeau, taille: 20, couleur: c.danger), onSignaler, couleur: c.danger),
+        if (mien) ligne('Modifier la légende', Icon(Icons.edit_outlined, size: 20, color: c.texte), onModifier),
+        ligne(mien ? 'Masquer de mon fil' : 'Masquer cette publication', YannIcon(YannIcons.oeilBarre, taille: 20, couleur: c.texte), onMasquer),
+        if (mien)
+          ligne('Supprimer', Icon(Icons.delete_outline_rounded, size: 20, color: c.danger), onSupprimer, couleur: c.danger)
+        else
+          ligne('Signaler', YannIcon(YannIcons.drapeau, taille: 20, couleur: c.danger), onSignaler, couleur: c.danger),
       ]),
     );
   }

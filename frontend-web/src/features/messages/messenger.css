@@ -685,3 +685,5 @@
 .bn-wa-menu button:hover, .bn-wa-menu button:focus-visible { background: rgba(127,127,127,.14); }
 .bn-wa-menu button.is-danger { color: #ff6b6b; }
 @media (prefers-reduced-motion: reduce) { .bn-wa-msg.is-new .bn-wa-bubble, .bn-wa-menu { animation: none; } }
+
+.bn-wa-chat__sub.is-typing { color: #25d366; font-style: italic; }

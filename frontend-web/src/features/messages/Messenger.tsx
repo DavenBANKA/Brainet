@@ -201,12 +201,16 @@ const dayLabel = (iso: string) => {
 
 /** Discussion : en-tête, messages (seule zone qui défile), barre de saisie. */
 export function ChatPane({
-  back, person, title, subtitle, onTitle, actions, messages, loading, error, onRetry, onSend, onAttach, footer, group, onDeleteMessage,
+  back, person, title, subtitle, onTitle, actions, messages, loading, error, onRetry, onSend, onAttach, footer, group, onDeleteMessage, onTyping, typing,
 }: {
   back: string
   person: Person
   title: string
   subtitle?: string
+  /** Saisie en cours (signal « est en train d’écrire… » envoyé à l’autre). */
+  onTyping?: () => void
+  /** L’interlocuteur est en train d’écrire. */
+  typing?: boolean
   onTitle?: () => void
   actions?: ReactNode
   messages: ChatMessage[]
@@ -316,7 +320,7 @@ export function ChatPane({
           <Avatar person={person} size={40} />
           <span>
             <span className="bn-wa-chat__name">{title}</span>
-            {subtitle ? <span className="bn-wa-chat__sub">{subtitle}</span> : null}
+            {typing ? <span className="bn-wa-chat__sub is-typing">est en train d’écrire…</span> : subtitle ? <span className="bn-wa-chat__sub">{subtitle}</span> : null}
           </span>
         </button>
         <div className="bn-wa-chat__actions">{actions}</div>
@@ -331,7 +335,7 @@ export function ChatPane({
           <div className="bn-wa-compose__field">
             <button type="button" className="bn-wa-icon" aria-label="Insérer un émoji" title="Émoji" onClick={() => { setText((t) => t + '🙂'); area.current?.focus() }}><Smile size={22} /></button>
             <textarea ref={area} rows={1} value={text} placeholder="Écrire un message" aria-label="Écrire un message"
-              onChange={(e) => setText(e.target.value)}
+              onChange={(e) => { setText(e.target.value); if (e.target.value.trim()) onTyping?.() }}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send() } }} />
             {onAttach ? (
               <>

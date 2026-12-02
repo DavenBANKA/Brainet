@@ -14,6 +14,7 @@ import { notifierPublicationMutuels } from './pushFanout.js';
 import { moderateContent, analyzeSentiment } from './ollamaService.js';
 import { filterPostsForViewer, shouldNotify, postAlertSubscribers } from '../modules/member/policy.js';
 import { gateNewFollow } from '../modules/member/follow.js';
+import { findStudent, keysOf } from '../modules/member/context.js';
 import { groupPostStatus } from '../modules/member/groups.js';
 
 export const socialService = {
@@ -971,11 +972,20 @@ export const socialService = {
             };
         };
 
+        // Un membre a deux clés (uuid et uid) : l'abonnement existe quelle que soit
+        // celle que chaque écran envoie, sinon on se réabonne ailleurs ou on se suit soi-même.
+        const cles = async (id, type) => {
+            if (type !== 'student') return [id];
+            const st = await findStudent(id).catch(() => null);
+            return st ? [...new Set([id, ...keysOf(st).map(String)])] : [id];
+        };
+        const [fkeys, tkeys] = await Promise.all([cles(fid, ftype), cles(tid, ttype)]);
+        if (fkeys.some((k) => tkeys.includes(k))) throw new Error('Vous ne pouvez pas vous suivre vous-même.');
         const { data: existingRows, error: selErr } = await supabase
             .from('social_follows')
             .select('id')
-            .eq('follower_id', fid)
-            .eq('following_id', tid);
+            .in('follower_id', fkeys)
+            .in('following_id', tkeys);
 
         if (selErr) {
             if (selErr.code === '22P02' || selErr.code === '42804') {
@@ -1294,7 +1304,7 @@ export const socialService = {
 
             const enriched = await Promise.all(rows.map(async (f) => {
                 const profile = await this._fetchAuthorProfile(f.following_id, f.following_type);
-                const isFollowing = viewerFollowingSet.has(`${f.following_id}::${f.following_type}`);
+                const isFollowing = [f.following_id, profile?.id, profile?.uid].some((k) => k && viewerFollowingSet.has(`${k}::${f.following_type}`));
                 return { ...f, profile, isFollowing };
             }));
 
@@ -1342,7 +1352,7 @@ export const socialService = {
 
             const enriched = await Promise.all(rows.map(async (f) => {
                 const profile = await this._fetchAuthorProfile(f.follower_id, f.follower_type);
-                const isFollowing = viewerFollowingSet.has(`${f.follower_id}::${f.follower_type}`);
+                const isFollowing = [f.follower_id, profile?.id, profile?.uid].some((k) => k && viewerFollowingSet.has(`${k}::${f.follower_type}`));
                 return { ...f, profile, isFollowing };
             }));
 

@@ -345,21 +345,28 @@ router.get('/profile/:id', async (req, res) => {
 
         const stats = await socialService.getProfileStats(req.params.id, userType);
 
-        let isFollowing = false;
-        if (viewerId && viewerId !== req.params.id) {
-            const { data } = await supabase
-                .from('social_follows')
-                .select('id')
-                .match({ follower_id: viewerId, following_id: req.params.id })
-                .maybeSingle();
-            isFollowing = !!data;
+        // Abonnement et « c'est moi » vérifiés sur toutes les clés (uuid et uid).
+        let isFollowing = false, isSelf = false;
+        if (viewerId) {
+            const [vKeys, tKeys] = await Promise.all([
+                socialService._resolveIdentityKeys(viewerId, null),
+                socialService._resolveIdentityKeys(req.params.id, null),
+            ]);
+            const v = vKeys.length ? vKeys.map(String) : [String(viewerId)];
+            const t = tKeys.length ? tKeys.map(String) : [String(req.params.id)];
+            isSelf = v.some((k) => t.includes(k));
+            if (!isSelf) {
+                const { data } = await supabase.from('social_follows').select('id').in('follower_id', v).in('following_id', t).limit(1);
+                isFollowing = !!data?.length;
+            }
         }
 
         res.json({
             ...profile,
             author_type: userType,
             stats,
-            isFollowing
+            isFollowing,
+            isSelf
         });
     } catch (error) {
         res.status(error.status || 500).json({ error: error.message });

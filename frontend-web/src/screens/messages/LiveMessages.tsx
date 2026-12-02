@@ -1,7 +1,7 @@
 import { useCalls } from '../../features/calls/CallProvider'
 /** Messages réels façon WhatsApp : liste + discussion (API /api/messages), nouveau message, pièces jointes. */
 import { Ban, Phone, UserRound, Video } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useApi } from '../../lib/useApi'
 import {
@@ -77,9 +77,27 @@ function Chat({ id }: { id: string }) {
     return () => { actif = false; window.clearInterval(t) }
   }, [otherId])
   // Accusés « vu » et suppressions en direct.
+  // « Est en train d’écrire… » (comme WhatsApp) : reçu en direct, effacé après 6 s.
+  const [ecrit, setEcrit] = useState(false)
+  const finEcrit = useRef<number | undefined>(undefined)
+  const dernierSignal = useRef(0)
+  const signalerSaisie = () => {
+    const t = Date.now()
+    if (t - dernierSignal.current < 3000) return
+    dernierSignal.current = t
+    void api(`/messages/conversations/${encodeURIComponent(id)}/typing`, { method: 'POST', body: JSON.stringify({ active: true }) }).catch(() => undefined)
+  }
   useEffect(() => onRealtime((e) => {
-    const d = e.data as { conversationId?: string }
-    if ((e.type === 'message:read' || e.type === 'message:deleted') && d.conversationId === id) refresh()
+    const d = e.data as { conversationId?: string; active?: boolean }
+    if (d.conversationId !== id) return
+    if (e.type === 'message:typing') {
+      window.clearTimeout(finEcrit.current)
+      setEcrit(d.active !== false)
+      if (d.active !== false) finEcrit.current = window.setTimeout(() => setEcrit(false), 6000)
+      return
+    }
+    if (e.type === 'message:new') setEcrit(false)
+    if (e.type === 'message:read' || e.type === 'message:deleted') refresh()
   }), [id, refresh])
   const [attente, setAttente] = useState<ChatMessage[]>([])
   const list: ChatMessage[] = [...(msgs.data || []).map((m) => ({
@@ -127,7 +145,9 @@ function Chat({ id }: { id: string }) {
       back="/messages"
       person={person}
       title={person.name}
-      subtitle={person.handle ? `@${person.handle}` : undefined}
+      subtitle={vu.online ? 'En ligne' : person.handle ? `@${person.handle}` : undefined}
+      typing={ecrit}
+      onTyping={signalerSaisie}
       onTitle={profileHref ? () => navigate(profileHref) : undefined}
       actions={<>
         <button type="button" className="bn-wa-icon" aria-label="Appel audio" title="Appel audio" disabled={calls.busy} onClick={() => calls.start({ conversationId: id, kind: 'audio', title: person.name, avatar: (conv?.otherParticipant as { avatar_url?: string | null } | undefined)?.avatar_url })}><Phone size={20} /></button>

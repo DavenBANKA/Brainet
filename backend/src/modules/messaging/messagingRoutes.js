@@ -55,7 +55,7 @@ router.get('/messages/:conversationId', async (req, res) => {
     try {
         const memberId = await requireConversationMember(req, res, req.params.conversationId);
         if (!memberId) return;
-        const messages = await messagingService.getMessages(req.params.conversationId);
+        const messages = await messagingService.getMessages(req.params.conversationId, memberId);
         await messagingService.markConversationRead(req.params.conversationId, memberId);
         res.json(messages);
     } catch (error) {

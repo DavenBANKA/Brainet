@@ -206,10 +206,13 @@ export const messagingService = {
                 }
 
                 // Récupérer le dernier message
-                const { data: lastMessage } = await supabase
+                let derniers = supabase
                     .from('direct_messages')
                     .select('*')
-                    .eq('conversation_id', conv.id)
+                    .eq('conversation_id', conv.id);
+                // Conversation effacée de mon côté : seuls les messages postérieurs comptent.
+                if (myParticipation?.cleared_at) derniers = derniers.gt('created_at', myParticipation.cleared_at);
+                const { data: lastMessage } = await derniers
                     .order('created_at', { ascending: false })
                     .limit(1)
                     .maybeSingle();
@@ -230,12 +233,18 @@ export const messagingService = {
     },
 
     // Récupérer les messages d'une conversation
-    async getMessages(conversationId) {
-        const { data, error } = await supabase
+    async getMessages(conversationId, memberId = null) {
+        let q = supabase
             .from('direct_messages')
             .select('*')
-            .eq('conversation_id', conversationId)
-            .order('created_at', { ascending: true });
+            .eq('conversation_id', conversationId);
+        if (memberId) {
+            const { data: moi } = await supabase.from('conversation_participants').select('cleared_at')
+                .eq('conversation_id', conversationId).eq('user_id', String(memberId)).maybeSingle();
+            // Conversation effacée : les anciens messages ne reviennent pas (comme WhatsApp).
+            if (moi?.cleared_at) q = q.gt('created_at', moi.cleared_at);
+        }
+        const { data, error } = await q.order('created_at', { ascending: true });
 
         if (error) throw error;
         return data;
@@ -258,6 +267,10 @@ export const messagingService = {
             .single();
 
         if (mError) throw mError;
+
+        // Un nouveau message fait réapparaître la conversation chez ceux qui l'avaient effacée.
+        await supabase.from('conversation_participants').update({ deleted_for_me: false })
+            .eq('conversation_id', conversationId).eq('deleted_for_me', true).then(() => null, () => null);
 
         // Temps réel : tous les participants (le sens « moi » est décidé par le client).
         supabase.from('conversation_participants').select('user_id').eq('conversation_id', conversationId)
@@ -410,11 +423,19 @@ export const messagingService = {
      * La conversation reste pour l'autre participant.
      */
     async deleteConversationForUser(conversationId, userId) {
-        const { error } = await supabase
+        // Retirée de la liste et vidée de son côté : les messages antérieurs ne s'affichent plus.
+        let { error } = await supabase
             .from('conversation_participants')
-            .update({ deleted_for_me: true })
+            .update({ deleted_for_me: true, cleared_at: new Date().toISOString() })
             .eq('conversation_id', conversationId)
             .eq('user_id', userId);
+        if (error && /cleared_at/.test(error.message || '')) {
+            ({ error } = await supabase
+                .from('conversation_participants')
+                .update({ deleted_for_me: true })
+                .eq('conversation_id', conversationId)
+                .eq('user_id', userId));
+        }
         if (error) throw error;
         return { success: true };
     },
@@ -457,9 +478,15 @@ export const messagingService = {
                 console.error("[MessagingService] RPC Error:", rpcError);
             }
 
+            // Réécrire à quelqu'un après avoir effacé la conversation : elle revient, vide.
+            const restaurer = async (id) => {
+                await supabase.from('conversation_participants').update({ deleted_for_me: false })
+                    .eq('conversation_id', id).eq('user_id', String(userId1)).then(() => null, () => null);
+                return id;
+            };
             if (existing && existing.length > 0) {
                 console.log(`[MessagingService] Found existing conversation (via RPC): ${existing[0].conversation_id}`);
-                return existing[0].conversation_id;
+                return restaurer(existing[0].conversation_id);
             }
 
             // Fallback manuel: Chercher une conversation qui contient les deux participants
@@ -480,7 +507,7 @@ export const messagingService = {
 
                 if (match) {
                     console.log(`[MessagingService] Found existing conversation (via Manual Search): ${match.conversation_id}`);
-                    return match.conversation_id;
+                    return restaurer(match.conversation_id);
                 }
             }
 

@@ -327,3 +327,6 @@ CREATE TABLE IF NOT EXISTS platform_secrets (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 REVOKE ALL ON platform_secrets FROM PUBLIC;
+
+-- Conversation effacée de son côté : les messages antérieurs à cette date ne s'affichent plus.
+ALTER TABLE conversation_participants ADD COLUMN IF NOT EXISTS cleared_at timestamptz;

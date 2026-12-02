@@ -249,6 +249,7 @@ CREATE TABLE IF NOT EXISTS public.conversation_participants (
   joined_at timestamptz DEFAULT now(),
   blocked_by_me boolean DEFAULT false,
   deleted_for_me boolean DEFAULT false,
+  cleared_at timestamptz,
   UNIQUE (conversation_id, user_id)
 );
 CREATE INDEX IF NOT EXISTS idx_participants_user ON public.conversation_participants (user_id);

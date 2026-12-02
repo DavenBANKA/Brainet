@@ -7,6 +7,7 @@ import express from 'express';
 import { db, handler, httpError, isUuid, must } from './db.js';
 import { requireMember } from './context.js';
 import { assertAudience } from './policy.js';
+import { publish } from '../../platform/realtime.js';
 
 const router = express.Router();
 
@@ -63,6 +64,18 @@ router.post('/conversations/:conversationId/read', requireMember, handler(async 
   for (const key of req.member.keys) q = q.neq('sender_id', key);
   const rows = must(await q.select('id')) || [];
   return { updated: rows.length };
+}));
+
+/** « Est en train d'écrire… » : signal éphémère aux autres participants (rien n'est enregistré). */
+router.post('/conversations/:conversationId/typing', requireMember, handler(async (req) => {
+  await assertParticipant(req.member, req.params.conversationId);
+  const rows = must(await db().from('conversation_participants').select('user_id').eq('conversation_id', req.params.conversationId)) || [];
+  const moi = new Set(req.member.keys.map(String));
+  const to = rows.map((r) => String(r.user_id)).filter((id) => !moi.has(id));
+  const st = req.member.student || {};
+  const nom = [st.first_name, st.last_name].filter(Boolean).join(' ').trim();
+  if (to.length) publish({ type: 'message:typing', to, data: { conversationId: req.params.conversationId, by: req.member.id, name: nom, active: req.body?.active !== false } });
+  return { ok: true };
 }));
 
 router.get('/unread-count', requireMember, handler(async (req) => {

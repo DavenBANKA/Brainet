@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.yann.app",
+      "sha256_cert_fingerprints": [
+        "5B:9F:D8:93:9A:6A:BB:B4:EF:BC:CB:92:E4:CA:BC:6D:96:B7:05:50:76:9A:2B:92:2E:07:AD:42:2B:72:32:10"
+      ]
+    }
+  }
+]

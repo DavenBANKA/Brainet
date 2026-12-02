@@ -267,7 +267,10 @@ class _GalerieIntegreeState extends State<GalerieIntegree> {
     switch (widget.format) {
       case FormatCreer.publication:
         final video = choisis.length == 1 && choisis.first.duree != null;
+        final retouche = video ? RetoucheVideo() : null;
         nav.push(page(CadrageScreen(
+          retouche: retouche,
+          duree: video ? choisis.first.asset?.videoDuration : null,
           image: choisis.first.image,
           type: video ? TypeCadrage.video : (choisis.length > 1 ? TypeCadrage.carrousel : TypeCadrage.photo),
           miniatures: [for (final m in choisis) m.image],
@@ -276,7 +279,7 @@ class _GalerieIntegreeState extends State<GalerieIntegree> {
             media: choisis.first.image,
             ordre: '1/${choisis.length}',
             onPublier: (l, lieu, List<PersonneVue> collab) async {
-              await publierCreation(s, format: 'post', fichiers: await GalerieScreen.fichiersDe(choisis), legende: l, lieu: lieu, collaborateurs: collab);
+              await publierCreation(s, format: 'post', fichiers: await GalerieScreen.fichiersDe(choisis), legende: l, lieu: lieu, collaborateurs: collab, retouche: retouche);
               nav.popUntil((r) => r.isFirst);
             },
           ))),
@@ -284,12 +287,15 @@ class _GalerieIntegreeState extends State<GalerieIntegree> {
       case FormatCreer.reel:
         final m = choisis.first;
         final d = m.asset?.videoDuration ?? const Duration(seconds: 15);
+        final retouche = RetoucheVideo();
         nav.push(page(ReelApercuScreen(
           image: m.image,
+          retouche: retouche,
+          duree: m.asset?.videoDuration,
           etat: d.inSeconds < 3 ? EtatReelCreation.tropCourte : (d.inSeconds > 90 ? EtatReelCreation.tropLongue : EtatReelCreation.normal),
           onSuivant: () => nav.push(page(ReelLegendeScreen(
-            miniature: m.image,
-            onPublier: (legende, lieu, collab) async => publierCreation(s, format: 'reel', fichiers: await GalerieScreen.fichiersDe([m]), legende: legende, lieu: lieu, collaborateurs: collab),
+            miniature: retouche.couverture == null ? m.image : MemoryImage(retouche.couverture!),
+            onPublier: (legende, lieu, collab) async => publierCreation(s, format: 'reel', fichiers: await GalerieScreen.fichiersDe([m]), legende: legende, lieu: lieu, collaborateurs: collab, retouche: retouche),
           ))),
         )));
       case FormatCreer.moment:

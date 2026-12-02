@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 
 import '../../ui/icons.dart';
 import '../../ui/tokens.dart';
+import 'assistance.dart';
+import 'lieux.dart';
 import 'combine.dart';
+import 'creation_screen.dart' show ajouterMentionsHashtags, tagsDe;
 import 'partie_post.dart';
 
 enum EtatPresentation { normal, sansCouverture, titreVide, titreLong, invitation, erreurMedia }
@@ -15,8 +18,8 @@ class PresentationScreen extends StatefulWidget {
     this.premiere = false,
     this.couverture,
     this.medias = const [],
-    this.titre = 'Porto, au fil des ruelles',
-    this.presentation = 'Un carnet de promenade, entre photos et notes. Suivre la lumière, s’arrêter, puis repartir.',
+    this.titre = '',
+    this.presentation = '',
     this.hauteurTitre = 52,
     this.etat = EtatPresentation.normal,
     this.clavier,
@@ -31,7 +34,7 @@ class PresentationScreen extends StatefulWidget {
   final double hauteurTitre;
   final EtatPresentation etat;
   final Widget? clavier;
-  final void Function(String titre, String presentation)? onSuivant;
+  final void Function(String titre, String presentation, String? lieu)? onSuivant;
   @override
   State<PresentationScreen> createState() => _PresentationScreenState();
 }
@@ -39,6 +42,7 @@ class PresentationScreen extends StatefulWidget {
 class _PresentationScreenState extends State<PresentationScreen> {
   late final titre = TextEditingController(text: widget.titre);
   late final presentation = TextEditingController(text: widget.presentation);
+  LieuVue? _lieu;
   static const limiteTitre = 120;
 
   @override
@@ -108,16 +112,24 @@ class _PresentationScreenState extends State<PresentationScreen> {
       if (p)
         const OptionPartie('Paramètres sociaux et collaborateurs')
       else ...[
-        const OptionPartie('Mentions et hashtags du Combiné', precision: '@ines.cree · #Porto'),
-        const OptionPartie('Localisation du Combiné', precision: 'Porto, Portugal', icone: YannIcons.repere),
-        OptionPartie('Collaborateurs', precision: widget.etat == EtatPresentation.invitation ? 'Inès · invitation en attente' : 'Aucune invitation', icone: YannIcons.personnes),
-        const OptionPartie('Assistance IA', precision: 'Confirmation avant insertion', icone: YannIcons.etincelles),
+        OptionPartie('Mentions et hashtags du Combiné', precision: tagsDe(presentation.text) ?? 'Ajouter à la présentation', onTap: () async {
+          await ajouterMentionsHashtags(context, presentation);
+          if (mounted) setState(() {});
+        }),
+        OptionPartie('Localisation du Combiné', precision: _lieu == null ? 'Facultative' : [_lieu!.nom, _lieu!.ville].where((t) => t.isNotEmpty).join(', '), icone: YannIcons.repere, onTap: () async {
+          final l = await Navigator.of(context).push<LieuVue>(MaterialPageRoute(builder: (_) => const Scaffold(body: LieuxScreen(enDirect: true))));
+          if (mounted && l != null) setState(() => _lieu = l);
+        }),
+        OptionPartie('Assistance IA', precision: 'Confirmation avant insertion', icone: YannIcons.etincelles, onTap: () async {
+          final t = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => Scaffold(body: AssistanceScreen(texte: presentation.text))));
+          if (mounted && t != null && t.trim().isNotEmpty) setState(() => presentation.text = t);
+        }),
       ],
     ];
     return SafeArea(
       bottom: !clavier,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        EnTeteCombine('Présenter le Combiné', retour: true, decalage: 27, action: 'Suivant', actionActive: !bloque, onAction: () => widget.onSuivant?.call(titre.text.trim(), presentation.text.trim())),
+        EnTeteCombine('Présenter le Combiné', retour: true, decalage: 27, action: 'Suivant', actionActive: !bloque, onAction: () => widget.onSuivant?.call(titre.text.trim(), presentation.text.trim(), _lieu == null ? null : [_lieu!.nom, _lieu!.ville].where((t) => t.isNotEmpty).join(', '))),
         Expanded(
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 16), children: [
             for (final (i, w) in corps.indexed) ...[if (i > 0) const SizedBox(height: 12), w],

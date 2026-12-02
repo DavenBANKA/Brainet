@@ -125,6 +125,7 @@ class CommunautesScreen extends StatelessWidget {
     this.controleur,
     this.onChanged,
     this.onOnglet,
+    this.onOptions,
     this.onOuvrir,
     this.onAction,
     this.onReessayer,
@@ -132,6 +133,8 @@ class CommunautesScreen extends StatelessWidget {
   final TextEditingController? controleur;
   final ValueChanged<String>? onChanged;
   final ValueChanged<int>? onOnglet;
+  /// ⋯ d'une publication (copier, partager, supprimer la sienne).
+  final ValueChanged<PublicationVue>? onOptions;
   final ValueChanged<CommunauteVue>? onOuvrir, onAction;
   final VoidCallback? onReessayer;
   final EtatCommunautes etat;
@@ -314,7 +317,7 @@ class FilCommunaute extends StatelessWidget {
       )),
       for (final w in avantPublications) marge(w),
       ...switch (etat) {
-        EtatFilCommunaute.publications => [for (final p in publications) CartePublication(p: p)],
+        EtatFilCommunaute.publications => [for (final p in publications) CartePublication(p: p, onOptions: onOptions == null ? null : () => onOptions!(p))],
         EtatFilCommunaute.vide => [
             marge(VideCompact(
               icone: YannIcons.journal,

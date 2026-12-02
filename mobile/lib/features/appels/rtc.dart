@@ -17,6 +17,8 @@ class Maillage {
   /// Ce que chaque participant envoie (caméra, écran), annoncé par « state ».
   final etats = <String, ({bool cam, bool ecran})>{};
   bool camLocale = false;
+  /// Mon écran est partagé (les autres l'affichent en entier, sans miroir).
+  bool ecranLocal = false;
   List<dynamic> ice;
   final pairs = <String, rtc.RTCPeerConnection>{};
   final distants = <String, rtc.MediaStream>{};
@@ -87,7 +89,7 @@ class Maillage {
   Future<void> _annoncer([String? a]) async {
     final ids = a == null ? [...pairs.keys] : [a];
     for (final id in ids) {
-      await _envoyer(id, {'type': 'state', 'cam': camLocale, 'screen': false});
+      await _envoyer(id, {'type': 'state', 'cam': camLocale, 'screen': ecranLocal});
     }
   }
 
@@ -96,6 +98,12 @@ class Maillage {
     final e = etats[id];
     if (e != null) return e.cam || e.ecran;
     return distants[id]?.getVideoTracks().isNotEmpty ?? false;
+  }
+
+  /// Partage d'écran (piste de getDisplayMedia) ou retour à la caméra / à rien (null).
+  Future<void> definirEcran(rtc.MediaStreamTrack? piste) async {
+    ecranLocal = piste != null;
+    await definirVideo(piste);
   }
 
   /// Ouvre (piste) ou ferme (null) sa caméra pendant l'appel, pour tout le monde.

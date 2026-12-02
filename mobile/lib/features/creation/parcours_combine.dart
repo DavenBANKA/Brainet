@@ -41,7 +41,7 @@ class PartieBrouillon {
 }
 
 /// Envoi : téléversement des médias, puis création du Combiné avec ses parties.
-Future<void> publierCombine(Session s, List<PartieBrouillon> parties, {required String titre, String presentation = ''}) async {
+Future<void> publierCombine(Session s, List<PartieBrouillon> parties, {required String titre, String presentation = '', String? lieu}) async {
   final fichiersParPartie = <List<XFile>>[for (final p in parties) p.memo ? const <XFile>[] : await GalerieScreen.fichiersDe(p.medias)];
   final octets = <List<Uint8List>>[for (final l in fichiersParPartie) [for (final f in l) await f.readAsBytes()]];
   final total = octets.expand((l) => l).fold<int>(0, (a, b) => a + b.length);
@@ -72,6 +72,7 @@ Future<void> publierCombine(Session s, List<PartieBrouillon> parties, {required 
       'parts': corps,
       'content': [titre, presentation].where((t) => t.trim().isNotEmpty).join('\n\n'),
       'coverPartIndex': corps.indexWhere((p) => p['mediaUrl'] != null).clamp(0, corps.length),
+      'location': ?lieu,
     });
   });
 }
@@ -161,11 +162,11 @@ class _ParcoursCombineState extends State<ParcoursCombine> {
       couverture: couverture,
       titre: '',
       presentation: '',
-      onSuivant: (titre, presentation) => _apercu(couverture, titre, presentation),
+      onSuivant: (titre, presentation, lieu) => _apercu(couverture, titre, presentation, lieu),
     )));
   }
 
-  void _apercu(ImageProvider? couverture, String titre, String presentation) {
+  void _apercu(ImageProvider? couverture, String titre, String presentation, String? lieu) {
     final s = SessionScope.of(context);
     _n.push(_page(ApercuFinalScreen(
       couverture: couverture,
@@ -174,21 +175,22 @@ class _ParcoursCombineState extends State<ParcoursCombine> {
       presentation: presentation,
       nom: s.name,
       pseudo: s.username,
-      onPublier: () => _publier(titre, presentation),
+      lieu: lieu,
+      onPublier: () => _publier(titre, presentation, lieu),
     )));
   }
 
-  Future<void> _publier(String titre, String presentation) async {
+  Future<void> _publier(String titre, String presentation, [String? lieu]) async {
     final s = SessionScope.of(context);
     final premiere = parties.first.vue();
     _n.push(_page(PublicationCombineScreen(etape: EtapePublication.televersement, partie: (1, premiere))));
     try {
-      await publierCombine(s, parties, titre: titre, presentation: presentation);
+      await publierCombine(s, parties, titre: titre, presentation: presentation, lieu: lieu);
       if (!mounted) return;
       _n.pushReplacement(_page(PublicationCombineScreen(etape: EtapePublication.succes, partie: (1, premiere), actions: [() => Navigator.of(context).pop(), () => Navigator.of(context).pop(), null])));
     } catch (_) {
       if (!mounted) return;
-      _n.pushReplacement(_page(PublicationCombineScreen(etape: EtapePublication.echec, partie: (1, premiere), actions: [() => _publier(titre, presentation), () => _n.popUntil((r) => r.isFirst), () => Navigator.of(context).pop()])));
+      _n.pushReplacement(_page(PublicationCombineScreen(etape: EtapePublication.echec, partie: (1, premiere), actions: [() => _publier(titre, presentation, lieu), () => _n.popUntil((r) => r.isFirst), () => Navigator.of(context).pop()])));
     }
   }
 

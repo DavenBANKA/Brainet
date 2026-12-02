@@ -36,7 +36,14 @@ class FirebasePushDevice implements PushDevice {
         TargetPlatform.iOS,
       ].contains(defaultTargetPlatform);
   @override
-  Future<bool> initialize() async => supported && await configureFirebase();
+  Future<bool> initialize() async {
+    if (!supported || !await configureFirebase()) return false;
+    // iPhone : les notifications s'affichent aussi quand l'app est ouverte (bannière, son, pastille).
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(alert: true, badge: true, sound: true);
+    }
+    return true;
+  }
   @override
   Future<bool> permission({required bool request}) async {
     final settings = request

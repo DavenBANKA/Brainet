@@ -10,17 +10,18 @@ class Raccourcis {
   static void Function(String type)? _ouvrir;
 
   static Future<void> installer() async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    if (kIsWeb || (defaultTargetPlatform != TargetPlatform.android && defaultTargetPlatform != TargetPlatform.iOS)) return;
+    final ios = defaultTargetPlatform == TargetPlatform.iOS;
     try {
       await _qa.initialize((type) {
         final f = _ouvrir;
         f == null ? _enAttente = type : f(type);
       });
-      await _qa.setShortcutItems(const [
-        ShortcutItem(type: 'messages', localizedTitle: 'Messages', icon: 'raccourci_messages'),
-        ShortcutItem(type: 'publication', localizedTitle: 'Nouvelle publication', icon: 'raccourci_publier'),
-        ShortcutItem(type: 'activite', localizedTitle: 'Voir l’activité', icon: 'raccourci_activite'),
-        ShortcutItem(type: 'moment', localizedTitle: 'Moment', icon: 'raccourci_moment'),
+      await _qa.setShortcutItems([
+        ShortcutItem(type: 'messages', localizedTitle: 'Messages', icon: ios ? null : 'raccourci_messages'),
+        ShortcutItem(type: 'publication', localizedTitle: 'Nouvelle publication', icon: ios ? null : 'raccourci_publier'),
+        ShortcutItem(type: 'activite', localizedTitle: 'Voir l’activité', icon: ios ? null : 'raccourci_activite'),
+        ShortcutItem(type: 'moment', localizedTitle: 'Moment', icon: ios ? null : 'raccourci_moment'),
       ]);
     } catch (_) {}
   }

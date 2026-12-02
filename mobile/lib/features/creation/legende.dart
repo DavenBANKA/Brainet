@@ -108,7 +108,7 @@ class _LegendeScreenState extends State<LegendeScreen> {
   }
 
   Future<void> _hashtags() async {
-    final choisis = await Navigator.of(context).push<List<String>>(MaterialPageRoute(builder: (_) => const Scaffold(body: HashtagsScreen(selection: [], coches: []))));
+    final choisis = await Navigator.of(context).push<List<String>>(MaterialPageRoute(builder: (_) => const Scaffold(body: HashtagsScreen(selection: [], coches: [], enDirect: true))));
     if (!mounted || choisis == null || choisis.isEmpty) return;
     final ajout = choisis.map((h) => '#$h').join(' ');
     setState(() => legende.text = legende.text.trim().isEmpty ? ajout : '${legende.text.trim()} $ajout');

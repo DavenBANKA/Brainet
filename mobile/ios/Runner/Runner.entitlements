@@ -4,5 +4,10 @@
 <dict>
     <key>aps-environment</key>
     <string>$(APS_ENVIRONMENT)</string>
+    <!-- Liens Yann ouverts dans l'application (fichier apple-app-site-association sur le site). -->
+    <key>com.apple.developer.associated-domains</key>
+    <array>
+        <string>applinks:yann.horyzonshq.tech</string>
+    </array>
 </dict>
 </plist>

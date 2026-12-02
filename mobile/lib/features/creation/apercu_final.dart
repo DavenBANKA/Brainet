@@ -22,6 +22,7 @@ class ApercuFinalScreen extends StatelessWidget {
     this.pseudo = 'claire.photo',
     this.etat = EtatApercu.pret,
     this.onPublier,
+    this.lieu,
   });
   final ImageProvider? couverture, avatar;
   final String presentation, nom, pseudo;
@@ -31,6 +32,7 @@ class ApercuFinalScreen extends StatelessWidget {
   final String titre;
   final EtatApercu etat;
   final VoidCallback? onPublier;
+  final String? lieu;
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +61,6 @@ class ApercuFinalScreen extends StatelessWidget {
         ]),
         presentation,
         auteur,
-        Text('Avec Inès Moreau · Collaboration confirmée', style: secondaire),
         SizedBox(height: 22, child: Text('Sommaire', style: YannText.semi15.copyWith(height: 1.45, color: c.texte))),
         CartePartie(parties.first.$1, parties.first.$2),
         OptionPartie('Voir les $n parties'),
@@ -73,8 +74,7 @@ class ApercuFinalScreen extends StatelessWidget {
           _ => const AvisPartie('La vidéo de la partie 4 doit être préparée de nouveau.', erreur: true),
         },
         Text('Public · Commentaires autorisés · Partage autorisé', style: secondaire),
-        if (etat != EtatApercu.pret)
-          Text(etat == EtatApercu.invitation ? 'Porto, Portugal · 0 collaborateur confirmé · 1 invitation' : 'Porto, Portugal · Inès · Collaboration confirmée', style: secondaire),
+        if (lieu != null) Text('📍 ${lieu!}', style: secondaire),
         SizedBox(height: 24, child: Row(children: [const SymboleCombine(), const SizedBox(width: 8), Text('Combiné · $n parties', style: secondaire)])),
         Container(
           color: c.fond,

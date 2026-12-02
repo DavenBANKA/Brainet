@@ -1,6 +1,7 @@
 // 07A — section 60 : « Créer » (principal, raccourcis Publication, Combiné,
 // brouillons, reprise après fermeture inattendue).
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../core/session.dart';
 import '../../ui/icons.dart';
@@ -8,7 +9,10 @@ import '../../ui/social_kit.dart';
 import '../../ui/tokens.dart';
 import '../compose.dart' show ComposerScreen;
 import 'parcours_combine.dart';
+import '../profil/personnes.dart' show PersonneVue;
 import 'galerie.dart';
+import 'hashtags.dart';
+import 'mentions.dart';
 import 'memo.dart';
 import 'moment.dart';
 import 'publier.dart';
@@ -315,8 +319,8 @@ class _CreationScreenState extends State<CreationScreen> {
       ),
       Text('Une histoire, plusieurs parties.', style: YannText.titre24.copyWith(height: 1.45, color: c.texte)),
       _info(context, 'Assemblez des Posts et des Mémos dans un même contenu.'),
-      const LigneOption(icone: YannIcons.image, libelle: 'Post · Les ruelles de Porto', precision: 'Partie conservée dans le brouillon'),
-      const LigneOption(icone: YannIcons.fichier, libelle: 'Mémo · Prendre le temps'),
+      const LigneOption(icone: YannIcons.image, libelle: 'Post', precision: 'Photos ou vidéos, avec une légende'),
+      const LigneOption(icone: YannIcons.fichier, libelle: 'Mémo', precision: 'Un texte, avec un titre facultatif'),
       _info(context, 'Cette destination présente l’entrée du parcours. Le créateur complet sera conçu séparément.'),
       ActionCreation('Retour aux formats', onTap: () => setState(() => vue = VueCreation.principal)),
     ]);
@@ -430,4 +434,123 @@ class OutilsLegende extends StatelessWidget {
       puce('OK', onTerminer),
     ]);
   }
+}
+
+
+/// Retouches d'une vidéo avant publication : couverture (galerie), son, passage gardé (début / fin).
+class RetouchesVideo extends StatefulWidget {
+  const RetouchesVideo({super.key, required this.retouche, this.duree, this.onChange});
+  final RetoucheVideo retouche;
+  final Duration? duree;
+  final VoidCallback? onChange;
+  @override
+  State<RetouchesVideo> createState() => _RetouchesVideoState();
+}
+
+class _RetouchesVideoState extends State<RetouchesVideo> {
+  RetoucheVideo get r => widget.retouche;
+
+  static String _mmss(double s) {
+    final t = s.round();
+    return '${t ~/ 60}:${(t % 60).toString().padLeft(2, '0')}';
+  }
+
+  void _maj(VoidCallback f) {
+    setState(f);
+    widget.onChange?.call();
+  }
+
+  Future<void> _couverture() async {
+    final x = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1440, imageQuality: 88);
+    if (x == null) return;
+    final b = await x.readAsBytes();
+    _maj(() {
+      r.couverture = b;
+      r.couvertureNom = x.name;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = YannColors.of(context);
+    final total = (widget.duree?.inMilliseconds ?? 0) / 1000;
+    final debut = (r.debut ?? 0).clamp(0, total > 0 ? total : 0).toDouble();
+    final fin = (r.fin ?? total).clamp(debut, total > 0 ? total : 0).toDouble();
+    Widget interrupteur(bool v) => YannIcon(v ? YannIcons.interrupteurActif : YannIcons.interrupteur, taille: 20, couleur: c.texte);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      LigneOption(
+        icone: YannIcons.image,
+        libelle: 'Couverture',
+        precision: r.couverture == null ? 'Image de la vidéo · Toucher pour en choisir une' : 'Image choisie dans la galerie',
+        fin: r.couverture == null
+            ? null
+            : ClipRRect(borderRadius: BorderRadius.circular(4), child: Image.memory(r.couverture!, width: 36, height: 48, fit: BoxFit.cover)),
+        onTap: _couverture,
+      ),
+      LigneOption(
+        icone: r.muet ? YannIcons.volumeCoupe : YannIcons.volume,
+        libelle: r.muet ? 'Son désactivé' : 'Son activé',
+        fin: interrupteur(!r.muet),
+        onTap: () => _maj(() => r.muet = !r.muet),
+      ),
+      if (total > 1) ...[
+        const SizedBox(height: 12),
+        Text('Découper la vidéo', style: YannText.semi13.copyWith(color: c.texte)),
+        RangeSlider(
+          values: RangeValues(debut, fin),
+          min: 0,
+          max: total,
+          divisions: (total * 2).round().clamp(1, 1200),
+          labels: RangeLabels(_mmss(debut), _mmss(fin)),
+          activeColor: c.texte,
+          inactiveColor: c.bordure,
+          onChanged: (v) => _maj(() {
+            r.debut = v.start <= 0.05 ? null : v.start;
+            r.fin = v.end >= total - 0.05 ? null : v.end;
+          }),
+        ),
+        Row(children: [
+          PastilleCreation('Début ${_mmss(debut)}'),
+          const SizedBox(width: 8),
+          PastilleCreation('Fin ${_mmss(fin)}'),
+          const Spacer(),
+          Text('Durée ${_mmss(fin - debut)}', style: YannText.regular13h189.copyWith(color: c.texteSecondaire)),
+        ]),
+      ],
+    ]);
+  }
+}
+
+
+/// « Mentions et hashtags » d'une création : ouvre le choix puis ajoute le texte au champ.
+Future<void> ajouterMentionsHashtags(BuildContext context, TextEditingController champ) async {
+  final c = YannColors.of(context);
+  final choix = await showModalBottomSheet<String>(
+    context: context,
+    backgroundColor: c.surface,
+    builder: (ctx) => SafeArea(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        LigneOption(icone: YannIcons.arobase, libelle: 'Mentionner une personne', onTap: () => Navigator.pop(ctx, 'm')),
+        LigneOption(icone: YannIcons.diese, libelle: 'Ajouter des hashtags', onTap: () => Navigator.pop(ctx, 'h')),
+      ]),
+    ),
+  );
+  if (choix == null || !context.mounted) return;
+  String ajout = '';
+  if (choix == 'm') {
+    final l = await Navigator.of(context).push<List<PersonneVue>>(MaterialPageRoute(builder: (_) => const Scaffold(body: MentionsScreen())));
+    if (l != null) ajout = l.map((p) => '@${p.pseudo}').join(' ');
+  } else {
+    final l = await Navigator.of(context).push<List<String>>(MaterialPageRoute(builder: (_) => const Scaffold(body: HashtagsScreen(selection: [], coches: [], enDirect: true))));
+    if (l != null) ajout = l.map((h) => '#$h').join(' ');
+  }
+  if (ajout.isEmpty) return;
+  final v = champ.text.trim();
+  champ.text = v.isEmpty ? ajout : '$v $ajout';
+}
+
+/// Mentions et hashtags présents dans un texte (aperçu d'une option).
+String? tagsDe(String texte) {
+  final t = RegExp(r'[@#][\p{L}\p{N}_.]+', unicode: true).allMatches(texte).map((m) => m.group(0)!).toSet().take(4).join(' ');
+  return t.isEmpty ? null : t;
 }

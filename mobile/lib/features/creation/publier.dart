@@ -1,6 +1,7 @@
 // 07A — envoi commun des créations (publication, carrousel, Reel, Moment)
 // et dialogue d'abandon affiché quand on quitte une création modifiée.
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -14,6 +15,23 @@ import 'abandon.dart' show DialogueAbandon;
 /// Téléverse les fichiers (/api/upload) puis crée le contenu :
 /// /api/social/posts, ou /api/social/collab s'il y a des collaborateurs
 /// (rôle « invité » : coauteurs après acceptation).
+/// Retouches d'une vidéo choisies avant la publication (appliquées par le serveur).
+class RetoucheVideo {
+  /// Son coupé.
+  bool muet = false;
+  /// Passage gardé (secondes) ; null = du début / jusqu'à la fin.
+  double? debut, fin;
+  /// Image de couverture choisie dans la galerie (sinon une image de la vidéo).
+  Uint8List? couverture;
+  String couvertureNom = 'couverture.jpg';
+
+  Map<String, String> get champs => {
+        if (muet) 'muet': '1',
+        if (debut != null && debut! > 0) 'debut': debut!.toStringAsFixed(2),
+        if (fin != null) 'fin': fin!.toStringAsFixed(2),
+      };
+}
+
 Future<void> publierCreation(
   Session s, {
   required String format,
@@ -21,6 +39,7 @@ Future<void> publierCreation(
   String legende = '',
   String? lieu,
   List<PersonneVue> collaborateurs = const [],
+  RetoucheVideo? retouche,
 }) async {
   final libelle = switch (format) {
     'reel' => 'Reel',
@@ -36,11 +55,18 @@ Future<void> publierCreation(
     final parts = <Map<String, dynamic>>[];
     for (final (i, f) in fichiers.indexed) {
       final taille = octets[i].length;
-      final r = await s.api.upload(octets[i], f.name, mime: f.mimeType, progression: (p) {
+      final r = await s.api.upload(octets[i], f.name, mime: f.mimeType, fields: retouche?.champs ?? const {}, progression: (p) {
         if (total > 0) avance(0.92 * (faits + p * taille) / total);
       });
       faits += taille;
       parts.add({'type': r['type'], 'mediaType': r['type'], 'mediaUrl': r['url'], 'filename': f.name, 'content': ''});
+    }
+    String? couverture;
+    final c = retouche?.couverture;
+    if (c != null) {
+      try {
+        couverture = '${(await s.api.upload(c, retouche!.couvertureNom, mime: 'image/jpeg'))['url']}';
+      } catch (_) {}
     }
     avance(0.95);
     final album = parts.length > 1;
@@ -56,6 +82,7 @@ Future<void> publierCreation(
       'mediaType': type,
       'mediaUrl': album ? jsonEncode({'slides': parts, 'coverIndex': 0}) : (parts.isEmpty ? null : parts.first['mediaUrl']),
       'location': ?lieu,
+      'coverUrl': ?couverture,
       if (collaborateurs.isNotEmpty) 'collaborators': [for (final p in collaborateurs) {'id': p.id, 'type': 'student', 'role': 'invité'}],
     });
   });

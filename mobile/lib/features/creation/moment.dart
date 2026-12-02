@@ -9,7 +9,10 @@ import '../../core/session.dart';
 import '../../ui/icons.dart';
 import '../../ui/tokens.dart';
 import 'creation_screen.dart';
+import '../profil/personnes.dart' show PersonneVue;
 import 'galerie.dart';
+import 'lieux.dart';
+import 'mentions.dart';
 import 'publier.dart';
 
 enum FormatMoment { photo, video, texte }
@@ -55,6 +58,20 @@ class _MomentScreenState extends State<MomentScreen> {
   bool lecture = false, son = true;
   late ImageProvider? fond = widget.fond;
   late MediaGalerie? media = widget.media;
+  /// Ajouts réels : personnes mentionnées, lieu, légende sur la photo ou la vidéo.
+  List<String> _mentions = const [];
+  LieuVue? _lieu;
+  bool _legende = false;
+
+  Future<void> _mentionner() async {
+    final l = await Navigator.of(context).push<List<PersonneVue>>(MaterialPageRoute(builder: (_) => const Scaffold(body: MentionsScreen())));
+    if (mounted && l != null && l.isNotEmpty) setState(() => _mentions = {..._mentions, ...l.map((p) => '@${p.pseudo}')}.toList());
+  }
+
+  Future<void> _localiser() async {
+    final l = await Navigator.of(context).push<LieuVue>(MaterialPageRoute(builder: (_) => const Scaffold(body: LieuxScreen(enDirect: true))));
+    if (mounted && l != null) setState(() => _lieu = l);
+  }
 
   /// Photo ou vidéo : choix dans la galerie de l'appareil.
   Future<void> _choisirMedia(FormatMoment f) async {
@@ -96,7 +113,8 @@ class _MomentScreenState extends State<MomentScreen> {
         final s = SessionScope.of(context);
         final fichiers = media == null || format == FormatMoment.texte ? const <XFile>[] : await GalerieScreen.fichiersDe([media!]);
         if (!mounted) return;
-        await publierCreation(s, format: 'moment', fichiers: fichiers, legende: texte.text);
+        final legende = [texte.text.trim(), _mentions.join(' ')].where((t) => t.isNotEmpty).join('\n');
+        await publierCreation(s, format: 'moment', fichiers: fichiers, legende: legende, lieu: _lieu == null ? null : [_lieu!.nom, _lieu!.ville].where((t) => t.isNotEmpty).join(', '), retouche: format == FormatMoment.video && !son ? (RetoucheVideo()..muet = true) : null);
       }
       if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
     } catch (_) {
@@ -171,6 +189,25 @@ class _MomentScreenState extends State<MomentScreen> {
           FormatMoment.photo => const SizedBox.shrink(),
         },
     };
+    // Mentions, lieu et légende ajoutés (réels), posés sur le média.
+    final ajouts = <Widget>[
+      for (final m in _mentions) GestureDetector(onLongPress: () => setState(() => _mentions = [..._mentions]..remove(m)), child: bulle(m)),
+      if (_lieu != null) GestureDetector(onTap: _localiser, onLongPress: () => setState(() => _lieu = null), child: bulle('📍 ${_lieu!.nom}${_lieu!.ville.isEmpty ? '' : ' · ${_lieu!.ville}'}')),
+      if (_legende && format != FormatMoment.texte)
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(color: c.surface.withValues(alpha: .92), borderRadius: BorderRadius.circular(8)),
+          child: TextField(
+            controller: texte,
+            focusNode: focus,
+            maxLines: 3,
+            minLines: 1,
+            cursorColor: c.texte,
+            style: YannText.regular15.copyWith(color: c.texte),
+            decoration: const InputDecoration(isCollapsed: true, hintText: 'Ajouter une légende…', filled: false, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none),
+          ),
+        ),
+    ];
     final alignement = calque == CalqueMoment.mention || calque == CalqueMoment.lieu ? Alignment.centerLeft : Alignment.center;
     final colonne = <Widget>[
       bandeau(Wrap(spacing: 8, children: [
@@ -181,6 +218,14 @@ class _MomentScreenState extends State<MomentScreen> {
         bandeau(Wrap(spacing: 8, runSpacing: 8, children: [
           for (final o in const ['Texte', 'Dessin', 'Sticker', 'Mention', 'Localisation', 'Annuler', 'Rétablir']) PastilleCreation(o),
         ])),
+      if (calque == CalqueMoment.aucun && widget.clavier == null)
+        bandeau(Wrap(spacing: 8, runSpacing: 8, children: [
+          PastilleCreation('@ Mention', onTap: _mentionner),
+          PastilleCreation(_lieu == null ? '📍 Lieu' : '📍 ${_lieu!.nom}', active: _lieu != null, onTap: _localiser),
+          if (format != FormatMoment.texte) PastilleCreation('Aa Légende', active: _legende, onTap: () => setState(() => _legende = !_legende)),
+        ])),
+      if (ajouts.isNotEmpty && calque == CalqueMoment.aucun)
+        Align(alignment: Alignment.centerLeft, child: Wrap(spacing: 8, runSpacing: 8, children: ajouts)),
       if (widget.lien != null) bandeau(Text('${widget.lien} · Ouvrir le lien', style: YannText.regular13h189.copyWith(color: c.texte)), marge: const EdgeInsets.all(12)),
       Expanded(
         child: Align(

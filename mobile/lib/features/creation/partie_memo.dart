@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 
 import '../../ui/icons.dart';
 import '../../ui/tokens.dart';
+import 'assistance.dart';
 import 'combine.dart';
+import 'creation_screen.dart' show ajouterMentionsHashtags, tagsDe;
 import 'partie_post.dart';
 
 enum AvisMemo { aucun, limite, enregistre, echec }
@@ -107,9 +109,14 @@ class _PartieMemoScreenState extends State<PartieMemoScreen> {
     final compteur = YannText.apercu12.copyWith(color: c.texteSecondaire);
     final secondaire = YannText.regular13h189.copyWith(color: c.texteSecondaire);
     final sociales = [
-      OptionPartie('Mentions et hashtags', precision: '@ines.cree · #Porto', compacte: p),
-      OptionPartie('Localisation facultative', precision: 'Porto, Portugal', icone: YannIcons.repere, compacte: p),
-      OptionPartie('Assistance IA', precision: 'Confirmation avant insertion', icone: YannIcons.etincelles, compacte: p),
+      OptionPartie('Mentions et hashtags', precision: tagsDe(texte.text) ?? 'Ajouter au texte', compacte: p, onTap: () async {
+        await ajouterMentionsHashtags(context, texte);
+        if (mounted) setState(() {});
+      }),
+      OptionPartie('Assistance IA', precision: 'Confirmation avant insertion', icone: YannIcons.etincelles, compacte: p, onTap: () async {
+        final t = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => Scaffold(body: AssistanceScreen(texte: texte.text))));
+        if (mounted && t != null && t.trim().isNotEmpty) setState(() => texte.text = t);
+      }),
     ];
     final corps = <Widget>[
       Text(

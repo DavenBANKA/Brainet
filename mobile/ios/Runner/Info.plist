@@ -8,7 +8,10 @@
     <array>
         <string>fetch</string>
         <string>remote-notification</string>
+        <string>audio</string>
     </array>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>Proposer des lieux proches quand vous ajoutez une localisation à une publication.</string>
     <key>NSCameraUsageDescription</key>
     <string>Prendre une photo ou une vidéo à partager sur Yann.</string>
     <key>NSPhotoLibraryUsageDescription</key>

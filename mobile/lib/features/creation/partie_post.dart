@@ -5,6 +5,7 @@ import '../../ui/icons.dart';
 import '../../ui/tokens.dart';
 import 'assemblage.dart' show DialogueCombine, voileDialogue;
 import 'combine.dart';
+import 'creation_screen.dart' show ajouterMentionsHashtags, tagsDe;
 
 /// Option à chevron ou à icône, filet bas. [compacte] : version de la vue 01
 /// (57 de haut, libellé et précision séparés de 4).
@@ -176,8 +177,8 @@ class PartiePostScreen extends StatefulWidget {
     this.hauteurChamp,
     this.indication,
     this.legende = '',
-    this.mentions = '@ines.cree · #Porto',
-    this.lieu = 'Porto, Portugal',
+    this.mentions = '',
+    this.lieu = '',
     this.couverture,
     this.vignettes = const [],
     this.vignetteChoisie = 1,
@@ -264,24 +265,27 @@ class _PartiePostScreenState extends State<PartiePostScreen> {
       EtatPartie.pret => null,
     };
     final sociales = [
-      OptionPartie(p ? 'Mention et hashtags' : 'Mentions et hashtags', precision: widget.mentions, compacte: p),
-      OptionPartie('Localisation facultative', precision: widget.lieu, icone: YannIcons.repere, compacte: p),
-      OptionPartie('Texte alternatif', precision: 'Décrire ce média', compacte: p),
+      OptionPartie(p ? 'Mention et hashtags' : 'Mentions et hashtags', precision: tagsDe(legende.text) ?? (widget.mentions.isEmpty ? 'Ajouter à la légende' : widget.mentions), compacte: p, onTap: () async {
+        await ajouterMentionsHashtags(context, legende);
+        if (mounted) setState(() {});
+      }),
     ];
     final List<Widget> options;
     if (p && modif) {
       options = [
         const OptionPartie('Recadrer', precision: 'Original', icone: YannIcons.recadrer, compacte: true),
-        const OptionPartie('Ordre du carrousel', precision: 'Ruelle, façade, atelier · 3 médias', compacte: true),
-        const OptionPartie('Retirer un média', icone: YannIcons.cercleMoins, compacte: true),
-        OptionPartie('Couverture vidéo', precision: widget.couverture ?? 'Image à 00:08', compacte: true),
-        OptionPartie('Mentions, hashtags et localisation', precision: '${widget.mentions} · ${widget.lieu}', compacte: true),
+        if (widget.carrousel.isNotEmpty) OptionPartie('Ordre du carrousel', precision: '${widget.carrousel.length} médias', compacte: true),
+        if (widget.couverture != null) OptionPartie('Couverture vidéo', precision: widget.couverture, compacte: true),
+        OptionPartie('Mentions et hashtags', precision: tagsDe(legende.text) ?? 'Ajouter à la légende', compacte: true, onTap: () async {
+          await ajouterMentionsHashtags(context, legende);
+          if (mounted) setState(() {});
+        }),
       ];
     } else {
       options = [
         if (modif && widget.nature == 'Photo') const OptionPartie('Recadrer', precision: 'Original', icone: YannIcons.recadrer),
         if (widget.couverture != null) OptionPartie('Couverture de la partie Post', precision: widget.couverture),
-        if (widget.nature == 'Vidéo' && !modif) const OptionPartie('Son', precision: 'Son original activé', icone: YannIcons.volume),
+
         if (widget.vignettes.isNotEmpty) ...[
           const AvisPartie('Nouvelle couverture sélectionnée à 00:08. La vidéo est conservée.', icone: YannIcons.coche),
           SizedBox(height: 22, child: Text('Couverture de la partie Post', style: YannText.semi15.copyWith(height: 1.45, color: c.texte))),

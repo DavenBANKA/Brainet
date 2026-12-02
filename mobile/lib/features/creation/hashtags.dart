@@ -1,6 +1,11 @@
 // 07A — section 65 : « Ajouter des hashtags » (suggestions, recherche,
 // aucun résultat, nouveau hashtag, limite, chargement, caractères incompatibles).
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../core/session.dart';
 
 import '../../ui/icons.dart';
 import '../../ui/tokens.dart';
@@ -21,7 +26,10 @@ class HashtagsScreen extends StatefulWidget {
     this.clavier,
     this.maximum = 30,
     this.onTerminer,
+    this.enDirect = false,
   });
+  /// Vrais hashtags : populaires sur Yann, recherche, récents de l'appareil.
+  final bool enDirect;
   final List<String> suggestions, selection, recents;
   /// Suggestions marquées d'une coche (déjà ajoutées depuis la liste).
   final List<String> coches;
@@ -43,15 +51,54 @@ class _HashtagsScreenState extends State<HashtagsScreen> {
   late List<String> liste = widget.suggestions;
 
   static final _valide = RegExp(r'^[\p{L}\p{N}_]+$', unicode: true);
+  static const _cleRecents = 'yann.hashtags.recents';
+  late List<String> recents = widget.recents;
+  List<String> _populaires = const [];
+  Timer? _attente;
+
+  Future<void> _chargerEnDirect() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      if (mounted) setState(() => recents = p.getStringList(_cleRecents) ?? const []);
+    } catch (_) {}
+    try {
+      final r = await SessionScope.of(context).api.get('/api/social/search/hashtags', {'limit': '15'});
+      final l = [for (final h in (r is List ? r : const [])) if (h is Map && '${h['tag'] ?? ''}'.isNotEmpty) '${h['tag']}'];
+      if (mounted) {
+        setState(() {
+          _populaires = l;
+          if (etat == EtatHashtags.suggestions || etat == EtatHashtags.chargement) liste = l;
+          if (etat == EtatHashtags.chargement) etat = EtatHashtags.suggestions;
+        });
+      }
+    } catch (_) {
+      if (mounted && etat == EtatHashtags.chargement) setState(() => etat = EtatHashtags.suggestions);
+    }
+  }
+
+  Future<void> _memoriser() async {
+    if (!widget.enDirect || selection.isEmpty) return;
+    try {
+      final p = await SharedPreferences.getInstance();
+      final l = [...selection, ...(p.getStringList(_cleRecents) ?? const <String>[]).where((h) => !selection.contains(h))].take(12).toList();
+      await p.setStringList(_cleRecents, l);
+    } catch (_) {}
+  }
 
   @override
   void initState() {
     super.initState();
     focus.addListener(() => setState(() {}));
+    if (widget.enDirect) {
+      liste = const [];
+      etat = EtatHashtags.chargement;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _chargerEnDirect());
+    }
   }
 
   @override
   void dispose() {
+    _attente?.cancel();
     requete.dispose();
     focus.dispose();
     super.dispose();
@@ -75,6 +122,30 @@ class _HashtagsScreenState extends State<HashtagsScreen> {
 
   void _saisie(String v) {
     final q = v.trim().replaceFirst(RegExp(r'^#'), '').toLowerCase();
+    if (widget.enDirect) {
+      _attente?.cancel();
+      if (q.isEmpty) {
+        setState(() {
+          etat = EtatHashtags.suggestions;
+          liste = _populaires;
+        });
+        return;
+      }
+      _attente = Timer(const Duration(milliseconds: 350), () async {
+        try {
+          final r = await SessionScope.of(context).api.get('/api/social/search/hashtags', {'q': q, 'limit': '15'});
+          final l = [for (final h in (r is List ? r : const [])) if (h is Map && '${h['tag'] ?? ''}'.isNotEmpty) '${h['tag']}'];
+          if (!mounted || requete.text.trim().replaceFirst(RegExp(r'^#'), '').toLowerCase() != q) return;
+          setState(() {
+            liste = l;
+            etat = l.isEmpty ? EtatHashtags.aucun : EtatHashtags.recherche;
+          });
+        } catch (_) {
+          if (mounted) setState(() => etat = EtatHashtags.aucun);
+        }
+      });
+      return;
+    }
     setState(() {
       if (q.isEmpty) {
         etat = EtatHashtags.suggestions;
@@ -148,9 +219,12 @@ class _HashtagsScreenState extends State<HashtagsScreen> {
         const NoticeCreation('Chargement des suggestions…', 'Vos hashtags sélectionnés sont conservés.'),
       ] else ...[
         if (etat == EtatHashtags.limite) const NoticeCreation('Limite de hashtags atteinte', 'Retirez un hashtag pour en ajouter un autre.'),
-        Text(etat == EtatHashtags.recherche ? 'Suggestions pour votre recherche' : 'Suggestions liées à votre texte', style: info),
+        Text(etat == EtatHashtags.recherche ? 'Suggestions pour votre recherche' : (widget.enDirect ? 'Populaires sur Yann' : 'Suggestions liées à votre texte'), style: info),
         for (final h in liste) ligne(h),
-        if (etat != EtatHashtags.recherche) Text('Récents · ${widget.recents.map((h) => '#$h').join(' · ')}', style: info),
+        if (etat != EtatHashtags.recherche && recents.isNotEmpty) ...[
+          Text('Récents', style: info),
+          Wrap(spacing: 8, runSpacing: 8, children: [for (final h in recents) PastilleCreation('#$h', onTap: () => _ajouter(h))]),
+        ],
       ],
     ];
     return SafeArea(
@@ -162,6 +236,7 @@ class _HashtagsScreenState extends State<HashtagsScreen> {
           action: 'Terminer',
           actionActive: !_incompatible,
           onAction: () {
+            unawaited(_memoriser());
             widget.onTerminer?.call(selection);
             Navigator.maybePop(context, selection);
           },

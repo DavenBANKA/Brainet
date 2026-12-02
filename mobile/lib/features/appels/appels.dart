@@ -10,6 +10,7 @@ import 'package:just_audio/just_audio.dart';
 import '../../core/api.dart';
 import '../../core/notifications_tel.dart';
 import '../../core/session.dart';
+import '../../core/systeme.dart';
 import '../../core/temps_reel.dart';
 import 'rtc.dart';
 
@@ -266,6 +267,46 @@ class _AppelScreenState extends State<AppelScreen> {
 
   bool get _maCamera => _video ? _camera : _camAudio != null;
 
+  /// Partage d'écran (Android) : service au premier plan, capture, puis la piste remplace la caméra.
+  rtc.MediaStreamTrack? _ecran;
+  Future<void> _basculerEcran() async {
+    final m = _m;
+    if (m == null) return;
+    final e = _ecran;
+    if (e != null) {
+      _ecran = null;
+      await e.stop();
+      await Systeme.ecranFin();
+      rtc.MediaStreamTrack? cam;
+      if (_video && _camera) {
+        try {
+          final flux = await rtc.navigator.mediaDevices.getUserMedia({'audio': false, 'video': {'facingMode': 'user'}});
+          cam = flux.getVideoTracks().first;
+        } catch (_) {}
+      }
+      await m.definirEcran(cam ?? _camAudio);
+      _rendLocal.srcObject = m.local;
+      if (mounted) setState(() {});
+      return;
+    }
+    try {
+      await Systeme.ecranDebut();
+      final flux = await rtc.navigator.mediaDevices.getDisplayMedia({'video': true, 'audio': false});
+      final piste = flux.getVideoTracks().first;
+      _ecran = piste;
+      piste.onEnded = () {
+        if (_ecran == piste) unawaited(_basculerEcran());
+      };
+      await m.definirEcran(piste);
+      _rendLocal.srcObject = m.local;
+      if (mounted) setState(() {});
+      _info('Votre écran est partagé.');
+    } catch (_) {
+      await Systeme.ecranFin();
+      _info('Partage d’écran annulé.');
+    }
+  }
+
   /// Appel vocal : j'ouvre ma caméra (l'autre peut rester en audio).
   Future<void> _basculerCamera() async {
     final m = _m;
@@ -359,6 +400,10 @@ class _AppelScreenState extends State<AppelScreen> {
   @override
   void dispose() {
     _taire();
+    if (_ecran != null) {
+      unawaited(_ecran!.stop());
+      unawaited(Systeme.ecranFin());
+    }
     CentreAppels.enAppel = false;
     CentreAppels.repondreCourant = null;
     CentreAppels.refuserCourant = null;
@@ -391,7 +436,7 @@ class _AppelScreenState extends State<AppelScreen> {
     return h > 0 ? '$h:${p(d.inMinutes % 60)}:${p(d.inSeconds % 60)}' : '${p(d.inMinutes)}:${p(d.inSeconds % 60)}';
   }
 
-  Widget _rond(IconData i, String libelle, VoidCallback f, {Color fond = const Color(0x33FFFFFF), Color couleur = Colors.white, bool actif = false, double taille = 60}) => Semantics(
+  Widget _rond(IconData i, String libelle, VoidCallback f, {Color fond = const Color(0x33FFFFFF), Color couleur = Colors.white, bool actif = false, double taille = 54}) => Semantics(
         button: true,
         label: libelle,
         toggled: actif,
@@ -484,7 +529,8 @@ class _AppelScreenState extends State<AppelScreen> {
                   margin: const EdgeInsets.fromLTRB(16, 0, 16, 20),
                   padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
                   decoration: BoxDecoration(color: const Color(0xCC1F2C34), borderRadius: BorderRadius.circular(28)),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+                  // Jusqu'à 6 boutons : la rangée se réduit si l'écran est étroit.
+                  child: LayoutBuilder(builder: (_, cs) => FittedBox(fit: BoxFit.scaleDown, child: SizedBox(width: cs.maxWidth < 400 ? 400 : cs.maxWidth, child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
                     if (_video)
                       _rond(Icons.cameraswitch_outlined, 'Retourner', () => _m?.retournerCamera())
                     else
@@ -497,9 +543,10 @@ class _AppelScreenState extends State<AppelScreen> {
                       setState(() => _micro = !_micro);
                       _m?.micro(_micro);
                     }, actif: !_micro),
+                    if (_phase == _Phase.enCours) _rond(_ecran != null ? Icons.stop_screen_share_outlined : Icons.screen_share_outlined, _ecran != null ? 'Arrêter le partage' : 'Écran', _basculerEcran, actif: _ecran != null),
                     if (_phase == _Phase.enCours) _rond(Icons.person_add_alt_1, 'Inviter', _inviter),
                     _rond(Icons.call_end, 'Raccrocher', _raccrocher, fond: _rouge),
-                  ]),
+                  ])))),
                 ),
             ]),
           ),

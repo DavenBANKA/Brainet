@@ -14,6 +14,7 @@ import 'galerie.dart' show NoticeCreation;
 import 'hashtags.dart';
 import 'lieux.dart';
 import 'mentions.dart';
+import 'publier.dart' show RetoucheVideo;
 
 enum EtatReelCreation { normal, tropCourte, tropLongue, sousTitres, preparation, erreur, brouillon }
 
@@ -41,7 +42,10 @@ Widget _etape(BuildContext context, String t) => Container(
     );
 
 class ReelApercuScreen extends StatefulWidget {
-  const ReelApercuScreen({super.key, required this.image, this.horizontal = false, this.etat = EtatReelCreation.normal, this.son = true, this.outils = false, this.onSuivant});
+  const ReelApercuScreen({super.key, required this.image, this.horizontal = false, this.etat = EtatReelCreation.normal, this.son = true, this.outils = false, this.onSuivant, this.retouche, this.duree});
+  /// Vidéo réelle : couverture, son et découpage appliqués à la publication.
+  final RetoucheVideo? retouche;
+  final Duration? duree;
   final ImageProvider image;
   /// Vidéo horizontale : cadre vertical à placer.
   final bool horizontal;
@@ -58,7 +62,14 @@ class _ReelApercuScreenState extends State<ReelApercuScreen> {
   @override
   Widget build(BuildContext context) {
     final c = YannColors.of(context);
-    final e = widget.etat;
+    var e = widget.etat;
+    // Durée réellement gardée après découpage (3 s à 90 s).
+    final r = widget.retouche, d = widget.duree;
+    if (r != null && d != null && (e == EtatReelCreation.normal || e == EtatReelCreation.tropCourte || e == EtatReelCreation.tropLongue)) {
+      final total = d.inMilliseconds / 1000;
+      final garde = (r.fin ?? total) - (r.debut ?? 0);
+      e = garde < 3 ? EtatReelCreation.tropCourte : (garde > 90 ? EtatReelCreation.tropLongue : EtatReelCreation.normal);
+    }
     final bloque = e == EtatReelCreation.tropCourte || e == EtatReelCreation.tropLongue || e == EtatReelCreation.preparation || e == EtatReelCreation.erreur;
     final hauteur = widget.outils ? 384.0 : 432.0;
     final apercu = Container(
@@ -92,8 +103,11 @@ class _ReelApercuScreenState extends State<ReelApercuScreen> {
     Widget interrupteur(bool v) => YannIcon(v ? YannIcons.interrupteurActif : YannIcons.interrupteur, taille: 20, couleur: c.texte);
     final corps = <Widget>[
       apercu,
-      const BarreProgression(115 / 358),
-      Text('0:06 / 0:18 · Lecture en pause', style: YannText.regular11h16.copyWith(color: c.texteSecondaire)),
+      if (widget.retouche == null) ...[
+        const BarreProgression(115 / 358),
+        Text('0:06 / 0:18 · Lecture en pause', style: YannText.regular11h16.copyWith(color: c.texteSecondaire)),
+      ] else if (widget.duree != null)
+        Text('Durée de la vidéo : ${widget.duree!.inMinutes}:${(widget.duree!.inSeconds % 60).toString().padLeft(2, '0')}', style: YannText.regular11h16.copyWith(color: c.texteSecondaire)),
       if (widget.outils)
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final o in const ['Ajouter un son', 'Texte', 'Sous-titres', 'Vitesse', 'Couper', 'Volume', 'Voix off', 'Filtres légers']) PastilleCreation(o),
@@ -101,20 +115,24 @@ class _ReelApercuScreenState extends State<ReelApercuScreen> {
       else ...[
         ...switch (e) {
           EtatReelCreation.tropCourte => [const NoticeCreation('Cette vidéo est trop courte', 'Choisissez une vidéo correspondant aux durées autorisées. Votre légende est conservée.')],
-          EtatReelCreation.tropLongue => [const NoticeCreation('Cette vidéo est trop longue', 'Choisissez une vidéo correspondant aux durées autorisées. Votre légende est conservée.')],
+          EtatReelCreation.tropLongue => [const NoticeCreation('Cette vidéo est trop longue', 'Un Reel dure 90 secondes au plus : découpez la vidéo ci-dessous ou choisissez-en une autre.')],
           EtatReelCreation.sousTitres => [const NoticeCreation('Génération des sous-titres…', 'La vidéo originale est conservée.')],
           EtatReelCreation.preparation => [const NoticeCreation('Préparation de votre Reel…')],
           EtatReelCreation.erreur => [const NoticeCreation('Impossible de préparer le Reel', 'Votre vidéo et votre texte sont conservés.')],
           EtatReelCreation.brouillon => [const NoticeCreation('Brouillon enregistré', 'Dernière sauvegarde il y a quelques secondes')],
           EtatReelCreation.normal => const <Widget>[],
         },
-        const LigneOption(icone: YannIcons.image, libelle: 'Choisir la couverture'),
-        LigneOption(
-          icone: son ? YannIcons.volume : YannIcons.volumeCoupe,
-          libelle: son ? 'Son original' : 'Son désactivé',
-          fin: interrupteur(son),
-          onTap: () => setState(() => son = !son),
-        ),
+        if (widget.retouche != null)
+          RetouchesVideo(retouche: widget.retouche!, duree: widget.duree, onChange: () => setState(() {}))
+        else ...[
+          const LigneOption(icone: YannIcons.image, libelle: 'Choisir la couverture'),
+          LigneOption(
+            icone: son ? YannIcons.volume : YannIcons.volumeCoupe,
+            libelle: son ? 'Son original' : 'Son désactivé',
+            fin: interrupteur(son),
+            onTap: () => setState(() => son = !son),
+          ),
+        ],
         if (widget.horizontal) Text('Ajustez le cadrage avant de continuer. L’original reste conservé.', style: YannText.regular12.copyWith(height: 1.45, color: c.texteSecondaire)),
       ],
     ];
@@ -137,7 +155,7 @@ class ReelLegendeScreen extends StatefulWidget {
     super.key,
     this.miniature,
     this.legende = '',
-    this.couverture = 'Le Douro au petit matin',
+    this.couverture,
     this.confirmation = false,
     this.clavier,
     this.avatar,
@@ -146,7 +164,8 @@ class ReelLegendeScreen extends StatefulWidget {
     this.onPublier,
   });
   final ImageProvider? miniature;
-  final String legende, couverture;
+  final String legende;
+  final String? couverture;
   final bool confirmation;
   final Widget? clavier;
   final ImageProvider? avatar;
@@ -175,7 +194,7 @@ class _ReelLegendeScreenState extends State<ReelLegendeScreen> {
   }
 
   Future<void> _hashtags() async {
-    final l = await Navigator.of(context).push<List<String>>(MaterialPageRoute(builder: (_) => const Scaffold(body: HashtagsScreen(selection: [], coches: []))));
+    final l = await Navigator.of(context).push<List<String>>(MaterialPageRoute(builder: (_) => const Scaffold(body: HashtagsScreen(selection: [], coches: [], enDirect: true))));
     if (mounted && l != null && l.isNotEmpty) _ajouter(l.map((h) => '#$h').join(' '));
   }
 
@@ -272,7 +291,7 @@ class _ReelLegendeScreenState extends State<ReelLegendeScreen> {
         }),
         ActionCreation('Continuer à modifier', onTap: () => setState(() => confirmation = false)),
       ] else ...[
-        LigneOption(icone: YannIcons.image, libelle: 'Couverture', precision: widget.couverture),
+        LigneOption(icone: YannIcons.image, libelle: 'Couverture', precision: widget.couverture ?? 'Choisie à l’étape précédente', onTap: () => Navigator.maybePop(context)),
         LigneOption(icone: YannIcons.arobase, libelle: 'Mentionner une personne', onTap: _mentionner),
         LigneOption(icone: YannIcons.diese, libelle: 'Ajouter des hashtags', onTap: _hashtags),
         LigneOption(icone: YannIcons.repere, libelle: 'Ajouter une localisation', precision: lieu?.nom, onTap: _lieu),

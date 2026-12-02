@@ -107,8 +107,8 @@ class AbandonScreen extends StatelessWidget {
           ]),
         ),
         if (type == TypeAbandon.combine) ...[
-          const LigneOption(icone: YannIcons.image, libelle: 'Post · Les ruelles de Porto'),
-          const LigneOption(icone: YannIcons.fichier, libelle: 'Mémo · Prendre le temps'),
+          const LigneOption(icone: YannIcons.image, libelle: 'Post'),
+          const LigneOption(icone: YannIcons.fichier, libelle: 'Mémo'),
         ],
         if (!grand) champ('Légende', 112),
       ],

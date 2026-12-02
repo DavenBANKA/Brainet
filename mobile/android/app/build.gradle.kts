@@ -76,4 +76,6 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    // Chiffre sur l'icône de l'application selon le lanceur du téléphone.
+    implementation("me.leolin:ShortcutBadger:1.1.22@aar")
 }

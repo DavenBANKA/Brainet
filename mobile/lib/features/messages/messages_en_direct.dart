@@ -1107,7 +1107,8 @@ class EspaceEnDirect extends StatefulWidget {
   State<EspaceEnDirect> createState() => _EspaceEnDirectState();
 }
 
-class _EspaceEnDirectState extends State<EspaceEnDirect> {
+class _EspaceEnDirectState extends State<EspaceEnDirect> with _OptionsGroupe {
+  @override
   late final Session _s = SessionScope.of(context);
   final _champ = TextEditingController();
   final _defilement = ScrollController();
@@ -1116,6 +1117,7 @@ class _EspaceEnDirectState extends State<EspaceEnDirect> {
   Timer? _minuterie;
   StreamSubscription<EvenementTempsReel>? _direct;
 
+  @override
   String get _id => '${widget.groupe['id']}';
 
   @override
@@ -1123,9 +1125,12 @@ class _EspaceEnDirectState extends State<EspaceEnDirect> {
     super.didChangeDependencies();
     if (_minuterie == null) {
       _charger();
-      _direct = _s.tempsReel.ecouter(['group:post'], (e) {
-        if ('${e.donnees['groupId']}' == _id) _charger();
+      _direct = _s.tempsReel.ecouter(['group:post', 'group:typing'], (e) {
+        if ('${e.donnees['groupId']}' != _id) return;
+        if (e.type == 'group:typing') return _quelquUnEcrit('${e.donnees['name'] ?? ''}');
+        _charger();
       });
+      _champ.addListener(() => _signalerSaisie(_champ.text));
       _minuterie = Timer.periodic(const Duration(seconds: 45), (_) => _charger());
     }
   }
@@ -1134,11 +1139,13 @@ class _EspaceEnDirectState extends State<EspaceEnDirect> {
   void dispose() {
     _direct?.cancel();
     _minuterie?.cancel();
+    _finEcrit?.cancel();
     _champ.dispose();
     _defilement.dispose();
     super.dispose();
   }
 
+  @override
   Future<void> _charger() async {
     if (_lecture) return;
     _lecture = true;
@@ -1223,7 +1230,7 @@ class _EspaceEnDirectState extends State<EspaceEnDirect> {
       final nom = auteur['name'] != null ? '${auteur['name']}' : displayName(auteur);
       final heure = d == null ? '' : '${_deux(d.hour)}:${_deux(d.minute)}';
       final mien = moi.contains('${p['author_id']}');
-      final bulle = MessageVue.texte('${p['content'] ?? ''}', heure: heure, moi: mien, auteur: mien ? null : nom);
+      final bulle = MessageVue.texte('${p['content'] ?? ''}', heure: heure, moi: mien, auteur: mien ? null : nom, id: '${p['id'] ?? ''}');
       sortie.add(mien ? bulle : MessageVue.serie([bulle], avatar: _image(_s, auteur['avatar_url'] ?? auteur['logo_url']), initiales: _initiales(nom)));
     }
     return sortie;
@@ -1235,7 +1242,9 @@ class _EspaceEnDirectState extends State<EspaceEnDirect> {
     final posts = _posts;
     return ConversationScreen(
       nom: '${g['name'] ?? 'Groupe'}',
-      sousTitre: _membres(g).isEmpty ? null : _membres(g),
+      sousTitre: _ecrit != null ? '$_ecrit est en train d’écrire…' : (_membres(g).isEmpty ? null : _membres(g)),
+      sousTitreActif: _ecrit != null,
+      onAppuiLongMessage: (v) => _optionsGroupe(v.id, v.texte, v.moi),
       groupe: true,
       appels: !_erreur,
       etat: _erreur ? EtatConversation.inaccessible : (posts != null && posts.isEmpty ? EtatConversation.vide : EtatConversation.echanges),
@@ -1268,7 +1277,8 @@ class CommunauteEnDirect extends StatefulWidget {
   State<CommunauteEnDirect> createState() => _CommunauteEnDirectState();
 }
 
-class _CommunauteEnDirectState extends State<CommunauteEnDirect> {
+class _CommunauteEnDirectState extends State<CommunauteEnDirect> with _OptionsGroupe {
+  @override
   late final Session _s = SessionScope.of(context);
   late Map<String, dynamic> _g = widget.groupe;
   final _recherche = TextEditingController();
@@ -1277,6 +1287,7 @@ class _CommunauteEnDirectState extends State<CommunauteEnDirect> {
   int _onglet = 0;
   StreamSubscription<EvenementTempsReel>? _direct;
 
+  @override
   String get _id => '${widget.groupe['id']}';
   String? get _role => _g['myRole'] as String?;
   bool get _membre => _role != null && _g['myStatus'] != 'pending';
@@ -1298,6 +1309,7 @@ class _CommunauteEnDirectState extends State<CommunauteEnDirect> {
     super.dispose();
   }
 
+  @override
   Future<void> _charger() async {
     setState(() => _erreur = false);
     try {
@@ -1420,6 +1432,11 @@ class _CommunauteEnDirectState extends State<CommunauteEnDirect> {
       peutPublier: _peutPublier,
       onglet: _onglet,
       onOnglet: (i) => setState(() => _onglet = i),
+      onOptions: (p) {
+        final brut = (_posts ?? const <Map<String, dynamic>>[]).firstWhere((x) => '${x['id']}' == p.id, orElse: () => const {});
+        final moi = {'${_s.id}', '${_s.user?['uid'] ?? ''}'};
+        _optionsGroupe(p.id, '${brut['content'] ?? p.texte}', moi.contains('${brut['author_id']}'));
+      },
       avantPublications: [
         if (_cherche) ChampMessages(texte: 'Rechercher dans la communauté', actif: true, controleur: _recherche, onChanged: (_) => setState(() {})),
         if (!_membre && _posts != null)
@@ -1463,4 +1480,61 @@ class _SaisiePublicationState extends State<_SaisiePublication> {
           BoutonInverse('Publier', onTap: () => Navigator.pop(context, _champ.text.trim())),
         ]),
       );
+}
+
+
+/// Appui long / ⋯ sur un message de groupe ou de communauté : Copier, Partager, Supprimer (le sien),
+/// et « est en train d'écrire… » des autres membres.
+mixin _OptionsGroupe<T extends StatefulWidget> on State<T> {
+  Session get _s;
+  String get _id;
+  Future<void> _charger();
+  String? _ecrit;
+  Timer? _finEcrit;
+  DateTime _dernierSignal = DateTime(0);
+
+  void _signalerSaisie(String texte) {
+    if (texte.trim().isEmpty) return;
+    final t = DateTime.now();
+    if (t.difference(_dernierSignal) < const Duration(seconds: 3)) return;
+    _dernierSignal = t;
+    _s.api.post('/api/students/${_s.id}/groups/$_id/typing', {}).catchError((_) => null);
+  }
+
+  void _quelquUnEcrit(String nom) {
+    _finEcrit?.cancel();
+    if (!mounted) return;
+    setState(() => _ecrit = nom.isEmpty ? 'Quelqu’un' : nom.split(' ').first);
+    _finEcrit = Timer(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _ecrit = null);
+    });
+  }
+
+  Future<void> _optionsGroupe(String? id, String texte, bool moi) async {
+    if (id == null || id.isEmpty) return;
+    final choix = await _panneau<String>(
+      context,
+      (c) => PanneauLignes(titre: 'Message', lignes: [
+        LigneAction('Copier', YannIcons.copier, onTap: () => Navigator.pop(c, 'copier')),
+        LigneAction('Partager', YannIcons.partagerSysteme, onTap: () => Navigator.pop(c, 'partager')),
+        if (moi) LigneAction('Supprimer', YannIcons.poubelle, danger: true, onTap: () => Navigator.pop(c, 'supprimer')),
+      ]),
+    );
+    if (!mounted || choix == null) return;
+    switch (choix) {
+      case 'copier':
+        await Clipboard.setData(ClipboardData(text: texte));
+        if (mounted) showMessage(context, 'Message copié');
+      case 'partager':
+        await SharePlus.instance.share(ShareParams(text: texte));
+      case 'supprimer':
+        if (!await _confirmer(context, titre: 'Supprimer ce message ?', texte: 'Il sera supprimé pour tous les membres.', action: 'Supprimer')) return;
+        try {
+          await _s.api.delete('/api/students/${_s.id}/groups/$_id/feed/$id');
+          await _charger();
+        } catch (e) {
+          if (mounted) showError(context, e);
+        }
+    }
+  }
 }

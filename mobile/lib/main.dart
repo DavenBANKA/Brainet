@@ -21,6 +21,7 @@ import 'features/appels/appels.dart';
 import 'core/notifications_tel.dart';
 import 'core/liens.dart';
 import 'core/raccourcis.dart';
+import 'core/systeme.dart';
 import 'core/traduction.dart';
 import 'features/appels/lives.dart' show LiveSpectateur;
 import 'features/creation/creer.dart';
@@ -177,7 +178,10 @@ class _YannAppState extends State<YannApp> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final s = widget.session;
-    if (state == AppLifecycleState.resumed) unawaited(NotificationsTelephone.toutEffacer());
+    if (state == AppLifecycleState.resumed) {
+      unawaited(NotificationsTelephone.toutEffacer());
+      unawaited(Systeme.actualiserPastille(widget.session));
+    }
     if (state == AppLifecycleState.resumed && s.user != null) {
       s.notifications.restore(
         s.id,
@@ -206,6 +210,8 @@ class _YannAppState extends State<YannApp> with WidgetsBindingObserver {
     widget.session.notifications.onMessage = (message) {
       // Appels : l'écran d'appel s'ouvre par le temps réel et fait sonner le téléphone.
       if (message.data['type'] == 'call') return;
+      final b = int.tryParse('${message.data['badge'] ?? ''}');
+      if (b != null) unawaited(Systeme.pastille(b));
       if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
         unawaited(NotificationsTelephone.afficher(
           titre: message.title,
@@ -216,6 +222,8 @@ class _YannAppState extends State<YannApp> with WidgetsBindingObserver {
         ));
         return;
       }
+      // iPhone : la bannière système s'affiche déjà (présentation au premier plan).
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) return;
       messenger.currentState?.showSnackBar(
         SnackBar(
           content: Text(message.title),
@@ -240,6 +248,7 @@ class _YannAppState extends State<YannApp> with WidgetsBindingObserver {
       final l = await NotificationsTelephone.lancement();
       if (l != null) toucheLocale(l.payload, l.actionId);
       Raccourcis.brancher(ouvrirRaccourci);
+      unawaited(Systeme.actualiserPastille(widget.session));
       LiensEntrants.brancher(ouvrirLien);
     } finally {
       // Also release the native screen when initialization produces an error,

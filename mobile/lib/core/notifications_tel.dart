@@ -5,6 +5,9 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
+
+import 'api.dart';
+import 'session.dart' show SecureTokenStore;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
@@ -32,6 +35,7 @@ class NotificationsTelephone {
       await _plugin.initialize(
         settings: const InitializationSettings(android: AndroidInitializationSettings('ic_stat_yann')),
         onDidReceiveNotificationResponse: (r) => onTouche?.call(r.payload, r.actionId),
+        onDidReceiveBackgroundNotificationResponse: actionNotificationEnFond,
       );
       final l = await _plugin.getNotificationAppLaunchDetails();
       if (l?.didNotificationLaunchApp == true) _lancement = l!.notificationResponse;
@@ -125,4 +129,20 @@ class NotificationsTelephone {
     await initialiser();
     if (_pret) await _plugin.cancelAll();
   }
+}
+
+
+/// Bouton d'une notification touché application fermée (isolat d'arrière-plan) :
+/// « Refuser » un appel prévient l'appelant tout de suite.
+@pragma('vm:entry-point')
+Future<void> actionNotificationEnFond(NotificationResponse r) async {
+  if (r.actionId != 'refuser') return;
+  try {
+    DartPluginRegistrant.ensureInitialized();
+    final d = jsonDecode(r.payload ?? '{}') as Map;
+    if (d['type'] != 'call') return;
+    final api = YannApi()..token = await const SecureTokenStore().read();
+    if (api.token == null) return;
+    await api.post('/api/rtc/calls/${d['resource_id']}/decline', {});
+  } catch (_) {}
 }

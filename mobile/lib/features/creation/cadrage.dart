@@ -7,6 +7,7 @@ import '../../ui/icons.dart';
 import '../../ui/tokens.dart';
 import 'creation_screen.dart';
 import 'galerie.dart' show NoticeCreation;
+import 'publier.dart' show RetoucheVideo;
 
 enum TypeCadrage { photo, video, carrousel }
 
@@ -27,7 +28,12 @@ class CadrageScreen extends StatefulWidget {
     this.progression = 0.32,
     this.onSuivant,
     this.onAutreMedia,
+    this.retouche,
+    this.duree,
   });
+  /// Vidéo réelle : couverture, son et découpage appliqués à la publication.
+  final RetoucheVideo? retouche;
+  final Duration? duree;
   final ImageProvider image;
   final TypeCadrage type;
   final FormatCadrage format;
@@ -60,10 +66,14 @@ class _CadrageScreenState extends State<CadrageScreen> {
       Text(info, style: YannText.regular13h189.copyWith(color: c.texteSecondaire)),
       AspectRatio(aspectRatio: 1, child: _Apercu(image: widget.image, video: video)),
       if (video) ...[
+        if (widget.retouche != null)
+          RetouchesVideo(retouche: widget.retouche!, duree: widget.duree)
+        else ...[
         BarreProgression(widget.progression),
         const LigneOption(icone: YannIcons.image, libelle: 'Couverture', precision: 'Image sélectionnée dans la vidéo'),
         const LigneOption(icone: YannIcons.volume, libelle: 'Son activé'),
-        if (widget.decoupage) ...[
+        ],
+        if (widget.decoupage && widget.retouche == null) ...[
           const Wrap(spacing: 8, children: [PastilleCreation('Début 0:00'), PastilleCreation('Fin 0:18')]),
           Text('Déplacez les poignées pour ajuster le passage.', style: YannText.regular13h189.copyWith(color: c.texteSecondaire)),
         ],

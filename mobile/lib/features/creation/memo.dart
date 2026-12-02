@@ -80,12 +80,12 @@ class _MemoScreenState extends State<MemoScreen> {
   }
 
   Future<void> _hashtags() async {
-    final l = await _ouvrir<List<String>>(const HashtagsScreen(selection: [], coches: []));
+    final l = await _ouvrir<List<String>>(const HashtagsScreen(selection: [], coches: [], enDirect: true));
     if (mounted && l != null && l.isNotEmpty) _ajouter(l.map((h) => '#$h').join(' '));
   }
 
   Future<void> _lieu() async {
-    final l = await _ouvrir<LieuVue>(const LieuxScreen());
+    final l = await _ouvrir<LieuVue>(const LieuxScreen(enDirect: true));
     if (mounted && l != null) setState(() => lieu = l);
   }
 

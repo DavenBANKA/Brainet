@@ -122,7 +122,7 @@ class _ListePersonnesState extends State<ListePersonnes> {
           initiales: initialesDe(nom),
           avatar: av is String && av.isNotEmpty ? NetworkImage(_s.api.mediaUrl(av)) : null,
           officiel: a['is_verified'] == true,
-          suivi: widget.abonnements ? SuiviLigne.abonne : (row['isFollowing'] == true ? SuiviLigne.abonne : SuiviLigne.suivre),
+          suivi: widget.abonnements && (widget.userId == null || widget.userId == _s.id) ? SuiviLigne.abonne : (row['isFollowing'] == true ? SuiviLigne.abonne : SuiviLigne.suivre),
         ));
       }
       if (mounted) setState(() {
@@ -310,6 +310,7 @@ class _ListePersonnesState extends State<ListePersonnes> {
           for (final p in visibles)
             LignePersonne(
               p,
+              soi: p.id == _s.id || p.id == '${_s.user?['uid'] ?? ''}',
               onSuivre: () => _basculer(personnes.indexOf(p)),
               onOptions: () => _ouvrirMenu(p),
             ),
@@ -370,7 +371,9 @@ class _ListePersonnesState extends State<ListePersonnes> {
 
 /// « Ligne de membre » (76) : identité 194, bouton de suivi 108, options 44.
 class LignePersonne extends StatelessWidget {
-  const LignePersonne(this.p, {super.key, this.onSuivre, this.onOptions});
+  const LignePersonne(this.p, {super.key, this.onSuivre, this.onOptions, this.soi = false});
+  /// Ma propre ligne : ni « Suivre » ni options.
+  final bool soi;
   final PersonneVue p;
   final VoidCallback? onSuivre, onOptions;
   @override
@@ -414,7 +417,7 @@ class LignePersonne extends StatelessWidget {
                 ]),
               ),
               const SizedBox(width: 8),
-              Semantics(
+              if (!soi) Semantics(
                 button: true,
                 label: '$libelle ${p.nom}',
                 excludeSemantics: true,
@@ -436,8 +439,8 @@ class LignePersonne extends StatelessWidget {
             ]),
           ),
         ),
-        const SizedBox(width: 4),
-        Touche(libelle: 'Options pour ${p.nom}', onTap: onOptions, child: YannIcon(YannIcons.options, taille: 22, couleur: c.texte)),
+        if (soi) const SizedBox(width: 26) else const SizedBox(width: 4),
+        if (!soi) Touche(libelle: 'Options pour ${p.nom}', onTap: onOptions, child: YannIcon(YannIcons.options, taille: 22, couleur: c.texte)),
       ]),
     );
   }

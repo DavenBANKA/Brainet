@@ -13,6 +13,7 @@ import '../messages/messages_en_direct.dart' show demarrerConversation;
 import '../fil/detail.dart' show DetailPublication, chargerParties;
 import '../fil/fil_screen.dart' show publicationDepuisApi;
 import '../fil/lecture_combine.dart';
+import '../parametres/parcours_parametres.dart';
 import 'contenus.dart';
 import 'menu_profil.dart';
 import 'modifier.dart';
@@ -138,7 +139,15 @@ class ProfilScreenState extends State<ProfilScreen> {
   late VueProfil vue = widget.vue;
   OngletProfil onglet = OngletProfil.publications;
   late Relation relation = widget.relation;
-  bool get membre => widget.membreId != null;
+  /// Mon propre profil ouvert depuis le fil, une recherche… : jamais « Suivre » ni « Ne plus suivre ».
+  bool get moiMeme {
+    final id = widget.membreId;
+    if (id == null) return false;
+    final s = SessionScope.of(context);
+    return id == s.id || id == '${s.user?['uid'] ?? ''}' || id == '${s.user?['id'] ?? ''}';
+  }
+
+  bool get membre => widget.membreId != null && !moiMeme;
 
   @override
   void initState() {
@@ -240,7 +249,7 @@ class ProfilScreenState extends State<ProfilScreen> {
       color: c.fond,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         SizedBox(height: MediaQuery.paddingOf(context).top),
-        if (membre)
+        if (widget.membreId != null)
           _EnTeteMembre(titre: p == null ? '' : '@${p.pseudo}', onOptions: widget.onOptions ?? (p == null ? null : () => _menu(p)))
         else
           EnTeteMonProfil(
@@ -385,7 +394,7 @@ class ProfilScreenState extends State<ProfilScreen> {
                         .push(MaterialPageRoute(builder: (_) => Scaffold(body: ModifierProfil(profil: p))))
                         .then((_) => widget.profil == null ? charger() : null),
               ),
-              BoutonProfil('Partager le profil', compact: true, onTap: widget.onPartager),
+              BoutonProfil('Partager le profil', compact: true, onTap: widget.onPartager ?? () => _menu(p)),
             ],
           ),
           if (relation == Relation.bloque && membre)
@@ -472,7 +481,14 @@ class ProfilScreenState extends State<ProfilScreen> {
 
   void _menu(ProfilVue p) => MenuProfil.ouvrir(
         context,
-        MenuProfil(
+        moiMeme
+            ? MenuProfil(
+                pseudo: p.pseudo,
+                lien: 'https://yann.horyzonshq.tech/profil/${p.pseudo}',
+                etape: EtapeMenu.moi,
+                onParametres: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ParcoursParametres())),
+              )
+            : MenuProfil(
           pseudo: p.pseudo,
           lien: 'https://yann.horyzonshq.tech/profil/${p.pseudo}',
           etape: relation == Relation.bloque ? EtapeMenu.bloque : (widget.prive && relation != Relation.suivi ? EtapeMenu.prive : EtapeMenu.compact),

@@ -139,7 +139,7 @@ class _PresentationScreenState extends State<PresentationScreen> {
           if (widget.etat == EtatPresentation.erreurMedia)
             const BoutonCombine('Réessayer', principal: true)
           else
-            BoutonCombine('Suivant', principal: true, actif: !bloque, onTap: () => widget.onSuivant?.call(titre.text.trim(), presentation.text.trim())),
+            BoutonCombine('Suivant', principal: true, actif: !bloque, onTap: () => widget.onSuivant?.call(titre.text.trim(), presentation.text.trim(), _lieu == null ? null : [_lieu!.nom, _lieu!.ville].where((t) => t.isNotEmpty).join(', '))),
         ]),
         ?widget.clavier,
       ]),

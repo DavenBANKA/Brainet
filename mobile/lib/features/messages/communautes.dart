@@ -125,7 +125,6 @@ class CommunautesScreen extends StatelessWidget {
     this.controleur,
     this.onChanged,
     this.onOnglet,
-    this.onOptions,
     this.onOuvrir,
     this.onAction,
     this.onReessayer,
@@ -133,8 +132,6 @@ class CommunautesScreen extends StatelessWidget {
   final TextEditingController? controleur;
   final ValueChanged<String>? onChanged;
   final ValueChanged<int>? onOnglet;
-  /// ⋯ d'une publication (copier, partager, supprimer la sienne).
-  final ValueChanged<PublicationVue>? onOptions;
   final ValueChanged<CommunauteVue>? onOuvrir, onAction;
   final VoidCallback? onReessayer;
   final EtatCommunautes etat;
@@ -271,9 +268,12 @@ class FilCommunaute extends StatelessWidget {
     this.onRecherche,
     this.onReessayer,
     this.onOnglet,
+    this.onOptions,
     this.onglet = 0,
-    this.texteVide = 'Aucune publication pour le moment. Partagez votre premier regard sur Porto.',
+    this.texteVide = 'Aucune publication pour le moment. Partagez la première.',
   });
+  /// ⋯ d'une publication (copier, partager, supprimer la sienne).
+  final ValueChanged<PublicationVue>? onOptions;
   final VoidCallback? onPublier, onInfos, onRecherche, onReessayer;
   final ValueChanged<int>? onOnglet;
   final int onglet;

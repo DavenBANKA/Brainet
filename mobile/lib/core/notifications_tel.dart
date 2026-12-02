@@ -3,6 +3,7 @@
 // effacement des notifications (et de la pastille) quand on ouvre Yann.
 import 'dart:convert';
 import 'dart:typed_data';
+import 'dart:ui' show DartPluginRegistrant;
 
 import 'package:flutter/foundation.dart';
 

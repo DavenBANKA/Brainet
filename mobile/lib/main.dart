@@ -19,9 +19,13 @@ import 'features/notification_target.dart';
 import 'core/push.dart';
 import 'features/appels/appels.dart';
 import 'core/notifications_tel.dart';
+import 'core/liens.dart';
 import 'core/raccourcis.dart';
 import 'core/traduction.dart';
+import 'features/appels/lives.dart' show LiveSpectateur;
 import 'features/creation/creer.dart';
+import 'features/fil/detail.dart' show DetailPublication;
+import 'features/profil/profil_screen.dart' show ProfilScreen;
 import 'features/messages/messages_en_direct.dart';
 import 'features/profil/activite.dart';
 import 'ui/startup_screen.dart';
@@ -72,6 +76,35 @@ class _YannAppState extends State<YannApp> with WidgetsBindingObserver {
   final navigator = GlobalKey<NavigatorState>();
   bool signedIn = false;
   final messenger = GlobalKey<ScaffoldMessengerState>();
+  /// Lien Yann ouvert depuis WhatsApp, un SMS… : l'écran correspondant dans l'app.
+  void ouvrirLien(Uri u) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final nav = navigator.currentState;
+      final s = widget.session;
+      if (nav == null || s.user == null) return;
+      final seg = u.pathSegments.where((e) => e.isNotEmpty).toList();
+      if (seg.length < 2) return;
+      final id = Uri.decodeComponent(seg[1]);
+      Widget? ecran;
+      switch (seg.first) {
+        case 'publication':
+          ecran = Scaffold(body: DetailPublication(id: id));
+        case 'live' || 'lives':
+          if (id != 'studio') ecran = LiveSpectateur(liveId: id);
+        case 'u' || 'profil':
+          var membre = id;
+          if (!RegExp(r'^[0-9a-f-]{36}$').hasMatch(id)) {
+            try {
+              final r = await s.api.get('/api/students/by-username/${Uri.encodeComponent(id)}');
+              if (r is Map) membre = '${r['uid'] ?? r['id'] ?? id}';
+            } catch (_) {}
+          }
+          ecran = Scaffold(body: ProfilScreen(membreId: membre));
+      }
+      if (ecran != null) nav.push(MaterialPageRoute<void>(builder: (_) => ecran!));
+    });
+  }
+
   /// Raccourci de l'icône : ouvre l'écran demandé une fois connecté.
   void ouvrirRaccourci(String type) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -196,6 +229,7 @@ class _YannAppState extends State<YannApp> with WidgetsBindingObserver {
     widget.session.addListener(sessionChanged);
     unawaited(NotificationsTelephone.toutEffacer());
     unawaited(Raccourcis.installer());
+    unawaited(LiensEntrants.installer());
     initialize();
   }
 
@@ -206,6 +240,7 @@ class _YannAppState extends State<YannApp> with WidgetsBindingObserver {
       final l = await NotificationsTelephone.lancement();
       if (l != null) toucheLocale(l.payload, l.actionId);
       Raccourcis.brancher(ouvrirRaccourci);
+      LiensEntrants.brancher(ouvrirLien);
     } finally {
       // Also release the native screen when initialization produces an error,
       // so the user can see the retry action instead of an endless splash.
@@ -220,6 +255,7 @@ class _YannAppState extends State<YannApp> with WidgetsBindingObserver {
     widget.session.notifications.onMessage = null;
     NotificationsTelephone.onTouche = null;
     Raccourcis.brancher(null);
+    LiensEntrants.brancher(null);
     widget.session.removeListener(sessionChanged);
     super.dispose();
   }

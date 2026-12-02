@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart' as rtc;
+import 'package:just_audio/just_audio.dart';
 
 import '../../core/api.dart';
 import '../../core/notifications_tel.dart';
@@ -152,7 +153,27 @@ class _AppelScreenState extends State<AppelScreen> {
     }
   }
 
+  /// Tonalité de retour d'appel (« ça sonne chez l'autre ») tant que personne n'a décroché.
+  AudioPlayer? _tonalite;
+
+  Future<void> _sonner() async {
+    try {
+      final p = _tonalite ??= AudioPlayer();
+      await p.setAsset('assets/sons/tonalite_appel.wav');
+      await p.setLoopMode(LoopMode.one);
+      await p.setVolume(.8);
+      if (mounted && _phase == _Phase.sonnerie) unawaited(p.play());
+    } catch (_) {}
+  }
+
+  void _taire() {
+    final p = _tonalite;
+    _tonalite = null;
+    if (p != null) unawaited(p.dispose());
+  }
+
   Future<void> _sortant() async {
+    unawaited(_sonner());
     try {
       final r = await _s.api.post('/api/rtc/calls', {
         if (widget.conversationId != null) 'conversationId': widget.conversationId,
@@ -194,6 +215,7 @@ class _AppelScreenState extends State<AppelScreen> {
   }
 
   void _connecte() {
+    _taire();
     if (!mounted || _debut != null) return;
     _debut = DateTime.now();
     _chrono = Timer.periodic(const Duration(seconds: 1), (_) => setState(() => _duree = DateTime.now().difference(_debut!)));
@@ -319,6 +341,7 @@ class _AppelScreenState extends State<AppelScreen> {
   }
 
   void _terminer(String raison) {
+    _taire();
     final e = widget.entrant?['id'];
     if (e != null) unawaited(NotificationsTelephone.finAppel('$e'));
     if (_phase == _Phase.fin || !mounted) return;
@@ -335,6 +358,7 @@ class _AppelScreenState extends State<AppelScreen> {
 
   @override
   void dispose() {
+    _taire();
     CentreAppels.enAppel = false;
     CentreAppels.repondreCourant = null;
     CentreAppels.refuserCourant = null;

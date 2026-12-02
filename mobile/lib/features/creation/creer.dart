@@ -289,7 +289,7 @@ class _GalerieIntegreeState extends State<GalerieIntegree> {
           etat: d.inSeconds < 3 ? EtatReelCreation.tropCourte : (d.inSeconds > 90 ? EtatReelCreation.tropLongue : EtatReelCreation.normal),
           onSuivant: () => nav.push(page(ReelLegendeScreen(
             miniature: m.image,
-            onPublier: (legende) async => publierCreation(s, format: 'reel', fichiers: await GalerieScreen.fichiersDe([m]), legende: legende),
+            onPublier: (legende, lieu, collab) async => publierCreation(s, format: 'reel', fichiers: await GalerieScreen.fichiersDe([m]), legende: legende, lieu: lieu, collaborateurs: collab),
           ))),
         )));
       case FormatCreer.moment:

@@ -8,7 +8,12 @@ import '../../ui/icons.dart';
 import '../../ui/social_kit.dart';
 import '../../ui/tokens.dart';
 import 'creation_screen.dart';
+import '../profil/personnes.dart' show PersonneVue;
+import 'collaborateurs.dart';
 import 'galerie.dart' show NoticeCreation;
+import 'hashtags.dart';
+import 'lieux.dart';
+import 'mentions.dart';
 
 enum EtatReelCreation { normal, tropCourte, tropLongue, sousTitres, preparation, erreur, brouillon }
 
@@ -146,7 +151,7 @@ class ReelLegendeScreen extends StatefulWidget {
   final Widget? clavier;
   final ImageProvider? avatar;
   final String? nom, pseudo;
-  final Future<void> Function(String legende)? onPublier;
+  final Future<void> Function(String legende, String? lieu, List<PersonneVue> collaborateurs)? onPublier;
   @override
   State<ReelLegendeScreen> createState() => _ReelLegendeScreenState();
 }
@@ -156,6 +161,33 @@ class _ReelLegendeScreenState extends State<ReelLegendeScreen> {
   final focus = FocusNode();
   late bool confirmation = widget.confirmation;
   bool commentaires = true, fil = true, profil = true;
+  LieuVue? lieu;
+  List<PersonneVue> collaborateurs = const [];
+
+  void _ajouter(String t) {
+    final v = legende.text.trim();
+    setState(() => legende.text = v.isEmpty ? t : '$v $t');
+  }
+
+  Future<void> _mentionner() async {
+    final l = await Navigator.of(context).push<List<PersonneVue>>(MaterialPageRoute(builder: (_) => const Scaffold(body: MentionsScreen())));
+    if (mounted && l != null && l.isNotEmpty) _ajouter(l.map((p) => '@${p.pseudo}').join(' '));
+  }
+
+  Future<void> _hashtags() async {
+    final l = await Navigator.of(context).push<List<String>>(MaterialPageRoute(builder: (_) => const Scaffold(body: HashtagsScreen(selection: [], coches: []))));
+    if (mounted && l != null && l.isNotEmpty) _ajouter(l.map((h) => '#$h').join(' '));
+  }
+
+  Future<void> _lieu() async {
+    final l = await Navigator.of(context).push<LieuVue>(MaterialPageRoute(builder: (_) => const Scaffold(body: LieuxScreen())));
+    if (mounted && l != null) setState(() => lieu = l);
+  }
+
+  Future<void> _collaborateurs() async {
+    final l = await Navigator.of(context).push<List<PersonneVue>>(MaterialPageRoute(builder: (_) => Scaffold(body: CollaborateursScreen(selection: [for (final p in collaborateurs) p.id], recents: collaborateurs))));
+    if (mounted && l != null) setState(() => collaborateurs = l);
+  }
 
   @override
   void initState() {
@@ -231,21 +263,20 @@ class _ReelLegendeScreenState extends State<ReelLegendeScreen> {
           ]),
         ),
       ]),
-      if (actif)
-        Text('@ Mentionner · # Hashtag', style: YannText.regular13h189.copyWith(color: c.texteSecondaire))
-      else if (confirmation) ...[
+      if (actif && !confirmation) OutilsLegende(onMention: _mentionner, onHashtag: _hashtags, onTerminer: focus.unfocus),
+      if (confirmation) ...[
         const NoticeCreation('Confirmer la publication de ce Reel ?', 'Vérifiez vos droits sur la vidéo et le son, ainsi que les personnes mentionnées.'),
         ActionCreation('Confirmer et publier le Reel', principale: true, onTap: () async {
-          await widget.onPublier?.call(legende.text);
+          await widget.onPublier?.call(legende.text, lieu?.nom, collaborateurs);
           if (context.mounted) Navigator.of(context).popUntil((r) => r.isFirst);
         }),
         ActionCreation('Continuer à modifier', onTap: () => setState(() => confirmation = false)),
       ] else ...[
         LigneOption(icone: YannIcons.image, libelle: 'Couverture', precision: widget.couverture),
-        const LigneOption(icone: YannIcons.arobase, libelle: 'Mentionner une personne'),
-        const LigneOption(icone: YannIcons.diese, libelle: 'Ajouter des hashtags'),
-        const LigneOption(icone: YannIcons.repere, libelle: 'Ajouter une localisation'),
-        const LigneOption(icone: YannIcons.personnes, libelle: 'Inviter des collaborateurs'),
+        LigneOption(icone: YannIcons.arobase, libelle: 'Mentionner une personne', onTap: _mentionner),
+        LigneOption(icone: YannIcons.diese, libelle: 'Ajouter des hashtags', onTap: _hashtags),
+        LigneOption(icone: YannIcons.repere, libelle: 'Ajouter une localisation', precision: lieu?.nom, onTap: _lieu),
+        LigneOption(icone: YannIcons.personnes, libelle: 'Inviter des collaborateurs', precision: collaborateurs.isEmpty ? null : collaborateurs.map((p) => '@${p.pseudo}').join(' '), onTap: _collaborateurs),
         LigneOption(icone: YannIcons.bulle, libelle: 'Autoriser les commentaires', fin: interrupteur(commentaires), onTap: () => setState(() => commentaires = !commentaires)),
         LigneOption(icone: YannIcons.envoyer, libelle: 'Partager dans le fil', fin: interrupteur(fil), onTap: () => setState(() => fil = !fil)),
         LigneOption(icone: YannIcons.profil, libelle: 'Afficher sur le profil', fin: interrupteur(profil), onTap: () => setState(() => profil = !profil)),
@@ -254,7 +285,10 @@ class _ReelLegendeScreenState extends State<ReelLegendeScreen> {
     return SafeArea(
       bottom: widget.clavier == null,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        EnTeteCreation('Nouveau Reel', action: 'Publier', actionActive: true, onAction: () => setState(() => confirmation = true)),
+        EnTeteCreation('Nouveau Reel', action: 'Publier', actionActive: true, onAction: () {
+          focus.unfocus();
+          setState(() => confirmation = true);
+        }),
         _etape(context, '2 · Légende et partage'),
         Expanded(
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 24), children: [

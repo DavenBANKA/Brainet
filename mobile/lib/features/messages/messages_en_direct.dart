@@ -412,6 +412,18 @@ class _ConversationEnDirectState extends State<ConversationEnDirect> {
   int? _vuA;
   Timer? _presence;
   int _local = 0;
+  /// « Est en train d'écrire… » (comme WhatsApp) : reçu en temps réel, s'efface seul.
+  bool _ecrit = false;
+  Timer? _finEcrit;
+  DateTime _dernierSignal = DateTime(0);
+
+  void _signalerSaisie() {
+    if (_champ.text.trim().isEmpty) return;
+    final t = DateTime.now();
+    if (t.difference(_dernierSignal) < const Duration(seconds: 3)) return;
+    _dernierSignal = t;
+    _s.api.post('/api/messages/conversations/${widget.conversationId}/typing', {'active': true}).catchError((_) => null);
+  }
 
   @override
   void didChangeDependencies() {
@@ -419,8 +431,24 @@ class _ConversationEnDirectState extends State<ConversationEnDirect> {
     if (_lignes == null && !_lecture) {
       _charger();
       // Temps réel : nouveau message, message lu (coches bleues), message supprimé.
-      _direct = _s.tempsReel.ecouter(['message:new', 'message:read', 'message:deleted'], (e) {
+      _champ.addListener(_signalerSaisie);
+      _direct = _s.tempsReel.ecouter(['message:new', 'message:read', 'message:deleted', 'message:typing'], (e) {
         if ('${e.donnees['conversationId']}' != widget.conversationId) return;
+        if (e.type == 'message:typing') {
+          _finEcrit?.cancel();
+          final actif = e.donnees['active'] != false;
+          if (mounted) setState(() => _ecrit = actif);
+          if (actif) {
+            _finEcrit = Timer(const Duration(seconds: 6), () {
+              if (mounted) setState(() => _ecrit = false);
+            });
+          }
+          return;
+        }
+        if (e.type == 'message:new' && _ecrit) {
+          _finEcrit?.cancel();
+          setState(() => _ecrit = false);
+        }
         _charger();
         if (e.type == 'message:new') _lirePresence();
       });
@@ -455,6 +483,7 @@ class _ConversationEnDirectState extends State<ConversationEnDirect> {
     _direct?.cancel();
     _minuterie?.cancel();
     _presence?.cancel();
+    _finEcrit?.cancel();
     _champ.dispose();
     _defilement.dispose();
     _micro?.dispose();
@@ -716,7 +745,8 @@ class _ConversationEnDirectState extends State<ConversationEnDirect> {
     final prenom = widget.nom.split(' ').first;
     return ConversationScreen(
       nom: widget.nom,
-      sousTitre: widget.pseudo,
+      sousTitre: _ecrit ? 'est en train d’écrire…' : (_enLigne ? 'En ligne' : widget.pseudo),
+      sousTitreActif: _ecrit,
       prenom: prenom,
       etat: _erreur ? EtatConversation.inaccessible : (lignes != null && lignes.isEmpty ? EtatConversation.vide : EtatConversation.echanges),
       inaccessible: _erreur ? ('Conversation indisponible', 'Elle n’a pas pu être chargée. Vérifiez votre connexion.', 'Retour aux conversations') : null,

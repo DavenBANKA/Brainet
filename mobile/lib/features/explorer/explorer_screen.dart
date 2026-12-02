@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/api.dart';
 import '../../core/session.dart';
+import '../../core/suivis.dart';
 import '../../ui/icons.dart';
 import '../../ui/social_kit.dart';
 import '../../ui/tokens.dart';
@@ -154,7 +155,7 @@ class ExplorerScreenState extends State<ExplorerScreen> {
     final s = SessionScope.of(context);
     final nom = displayName(p);
     final avatar = '${p['avatar_url'] ?? ''}';
-    final suivi = p['is_following'] == true ? SuiviLigne.abonne : (p['follow_requested'] == true ? SuiviLigne.demande : (p['is_private'] == true ? SuiviLigne.demander : SuiviLigne.suivre));
+    final suivi = p['is_following'] == true || Suivis.instance.suit('${p['id']}') || Suivis.instance.suit('${p['uid'] ?? ''}') ? SuiviLigne.abonne : (p['follow_requested'] == true ? SuiviLigne.demande : (p['is_private'] == true ? SuiviLigne.demander : SuiviLigne.suivre));
     return PersonneVue(
       id: '${p['id']}',
       nom: nom,
@@ -179,7 +180,8 @@ class ExplorerScreenState extends State<ExplorerScreen> {
     remplacer(p.avec(suivant));
     setState(() => echecSuivi = false);
     try {
-      await s.api.post('/api/social/follow', {'followerId': s.id, 'followerType': s.identity['userType'], 'followingId': p.id, 'followingType': 'student'});
+      final r = await s.api.post('/api/social/follow', {'followerId': s.id, 'followerType': s.identity['userType'], 'followingId': p.id, 'followingType': 'student'});
+      if (r is Map) Suivis.instance.maj([p.id], r['followed'] == true);
     } catch (_) {
       if (!mounted) return;
       remplacer(p);
@@ -232,7 +234,7 @@ class ExplorerScreenState extends State<ExplorerScreen> {
       if (!mounted || n != _demande) return;
       setState(() {
         publications = [for (final p in rows(data, 'posts')) _tuile(p)];
-        personnes = [for (final p in rows(data, 'students')) _personne(p)];
+        personnes = [for (final p in rows(data, 'students')) if (!Suivis.estMoi(SessionScope.of(context), '${p['id']}') && !Suivis.estMoi(SessionScope.of(context), '${p['uid'] ?? ''}')) _personne(p)];
         communautes = [
           for (final g in rows(data, 'groups'))
             CommunauteVue(

@@ -220,16 +220,18 @@ class _LegendeScreenState extends State<LegendeScreen> {
           ]),
         ),
       ]),
-      if (_clavier)
-        Text('@ Mentionner · # Hashtag · Vos modifications sont conservées', style: YannText.regular12.copyWith(height: 1.45, color: c.texteSecondaire))
-      else ...[
+      if (_clavier) OutilsLegende(onMention: _mentionner, onHashtag: _hashtags, onTerminer: focus.unfocus),
+      ...[
         if (widget.etat == EtatLegende.preparation) const NoticeCreation('Préparation de votre publication…', 'Le texte et les médias restent conservés.'),
         if (widget.etat == EtatLegende.brouillon) const NoticeCreation('Brouillon enregistré', 'Dernière sauvegarde il y a quelques secondes'),
         ...(avances ? reglages : options),
       ],
     ];
     final page = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      EnTeteCreation('Nouvelle publication', retour: true, action: 'Publier', actionActive: publier, onAction: () => setState(() => confirmation = ConfirmationLegende.personnesAVerifier)),
+      EnTeteCreation('Nouvelle publication', retour: true, action: 'Publier', actionActive: publier, onAction: () {
+        focus.unfocus();
+        setState(() => confirmation = ConfirmationLegende.personnesAVerifier);
+      }),
       Container(
         height: 24,
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),

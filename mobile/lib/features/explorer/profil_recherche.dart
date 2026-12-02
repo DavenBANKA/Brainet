@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/session.dart';
+import '../../core/suivis.dart';
 import '../../ui/icons.dart';
 import '../../ui/pictos.dart';
 import '../../ui/social_kit.dart';
@@ -50,7 +51,7 @@ class _ProfilRechercheState extends State<ProfilRecherche> {
       final r = await s.api.get('/api/social/profile/${widget.membreId}', {'userType': 'student', 'viewerId': s.id});
       if (r is! Map) return;
       final m = Map<String, dynamic>.from(r);
-      final moi = widget.membreId == s.id;
+      final moi = Suivis.estMoi(s, widget.membreId) || m['isSelf'] == true;
       final suit = m['isFollowing'] == true;
       final estPrive = m['is_private'] == true || m['isPrivate'] == true;
       final f = moi || suit || !estPrive ? await s.api.get('/api/social/feed', {...s.identity, 'profileUserId': widget.membreId, 'limit': 60}) : const [];
@@ -89,7 +90,8 @@ class _ProfilRechercheState extends State<ProfilRecherche> {
           null => null,
         });
     try {
-      await s.api.post('/api/social/follow', {'followerId': s.id, 'followerType': s.identity['userType'], 'followingId': profil?.id ?? widget.membreId, 'followingType': 'student'});
+      final r = await s.api.post('/api/social/follow', {'followerId': s.id, 'followerType': s.identity['userType'], 'followingId': profil?.id ?? widget.membreId, 'followingType': 'student'});
+      if (r is Map) Suivis.instance.maj([profil?.id, widget.membreId], r['followed'] == true);
     } catch (_) {
       if (mounted) setState(() => suivi = avant);
     }

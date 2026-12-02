@@ -225,7 +225,7 @@ class _CreationScreenState extends State<CreationScreen> {
                     builder: (_) => Scaffold(
                       body: ReelLegendeScreen(
                         miniature: m.image,
-                        onPublier: (legende) async => publierCreation(s, format: 'reel', fichiers: await GalerieScreen.fichiersDe([m]), legende: legende),
+                        onPublier: (legende, lieu, collab) async => publierCreation(s, format: 'reel', fichiers: await GalerieScreen.fichiersDe([m]), legende: legende, lieu: lieu, collaborateurs: collab),
                       ),
                     ),
                   )),
@@ -397,5 +397,37 @@ class BarreProgression extends StatelessWidget {
         child: FractionallySizedBox(widthFactor: valeur.clamp(0, 1), child: Container(color: c.texte)),
       ),
     );
+  }
+}
+
+/// Barre au-dessus du clavier pendant la saisie d'une légende : « @ Mentionner », « # Hashtag », « OK ».
+class OutilsLegende extends StatelessWidget {
+  const OutilsLegende({super.key, required this.onMention, required this.onHashtag, required this.onTerminer});
+  final VoidCallback onMention, onHashtag, onTerminer;
+  @override
+  Widget build(BuildContext context) {
+    final c = YannColors.of(context);
+    Widget puce(String t, VoidCallback f) => Semantics(
+          button: true,
+          label: t,
+          excludeSemantics: true,
+          child: GestureDetector(
+            onTap: f,
+            child: Container(
+              height: 34,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(17), border: Border.all(color: c.bordure)),
+              child: Text(t, style: YannText.semi13.copyWith(color: c.texte)),
+            ),
+          ),
+        );
+    return Row(children: [
+      puce('@ Mentionner', onMention),
+      const SizedBox(width: 8),
+      puce('# Hashtag', onHashtag),
+      const Spacer(),
+      puce('OK', onTerminer),
+    ]);
   }
 }

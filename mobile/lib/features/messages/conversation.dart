@@ -58,8 +58,8 @@ class MessageVue {
   const MessageVue.date(String texte) : this._(TypeMessage.date, texte: texte);
   const MessageVue.texte(String texte, {required String heure, bool moi = false, bool? droite, String? contexte, String? auteur, String? id, int statut = 0, bool anime = false})
       : this._(TypeMessage.texte, texte: texte, heure: heure, moi: moi, droite: droite ?? moi, contexte: contexte, auteur: auteur, id: id, statut: statut, anime: anime);
-  const MessageVue.photo(ImageProvider image, {required String texte, required String heure, bool moi = false, double hauteur = 148, String? id, int statut = 0, double? progression, bool anime = false, String? video})
-      : this._(TypeMessage.photo, image: image, texte: texte, heure: heure, moi: moi, hauteurImage: hauteur, id: id, statut: statut, progression: progression, anime: anime, video: video);
+  const MessageVue.photo(ImageProvider image, {required String texte, required String heure, bool moi = false, bool? droite, double hauteur = 148, String? id, int statut = 0, double? progression, bool anime = false, String? video})
+      : this._(TypeMessage.photo, image: image, texte: texte, heure: heure, moi: moi, droite: droite ?? moi, hauteurImage: hauteur, id: id, statut: statut, progression: progression, anime: anime, video: video);
   const MessageVue.vocal({required String heure, bool moi = true, String? auteur, String vitesse = '1×', String ecoute = 'Non écouté', String? source, String? id, int statut = 0, double? progression, bool anime = false})
       : this._(TypeMessage.vocal, heure: heure, moi: moi, droite: moi, auteur: auteur, vitesse: vitesse, ecoute: ecoute, source: source, id: id, statut: statut, progression: progression, anime: anime);
 
@@ -267,6 +267,7 @@ class ConversationScreen extends StatelessWidget {
     super.key,
     required this.nom,
     this.sousTitre,
+    this.sousTitreActif = false,
     this.prenom = '',
     this.groupe = false,
     this.consigne = '',
@@ -320,6 +321,8 @@ class ConversationScreen extends StatelessWidget {
   final Widget? dialogue;
   final String nom, prenom, saisie;
   final String? sousTitre;
+  /// Sous-titre « est en train d'écrire… » : en vert, comme WhatsApp.
+  final bool sousTitreActif;
 
   /// Groupe : une seule commande (options), espacement de 16 entre les éléments.
   final bool groupe;
@@ -363,7 +366,7 @@ class ConversationScreen extends StatelessWidget {
               Semantics(header: true, child: Text(nom, maxLines: 1, style: YannText.titre16.copyWith(color: c.texte))),
               if (sousTitre != null) ...[
                 const SizedBox(height: 2),
-                Text(sousTitre!, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.regular11.copyWith(color: c.texteSecondaire)),
+                Text(sousTitre!, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.regular11.copyWith(color: sousTitreActif ? const Color(0xFF25D366) : c.texteSecondaire, fontStyle: sousTitreActif ? FontStyle.italic : FontStyle.normal)),
               ],
             ]),
           ),

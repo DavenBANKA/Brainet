@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/api.dart';
 import '../../core/session.dart';
+import '../../core/suivis.dart';
 import '../../ui/icons.dart';
 import '../../ui/social_kit.dart';
 import '../../ui/tokens.dart';
@@ -379,7 +380,7 @@ class RecommandationsFil extends ChangeNotifier {
       _s.api.get('/api/rtc/lives').catchError((_) => const []),
     ]);
     lives = [for (final m in rows(r[2])) Map<String, dynamic>.from(m)];
-    comptes = [for (final m in rows(r[0])) CompteSuggere.depuisApi(m, _s.api.mediaUrl)].where((p) => !_masques.contains(p.id)).toList();
+    comptes = [for (final m in rows(r[0])) CompteSuggere.depuisApi(m, _s.api.mediaUrl)].where((p) => !_masques.contains(p.id) && !Suivis.estMoi(_s, p.id) && !Suivis.instance.suit(p.id)).toList();
     communautes = [for (final m in rows(r[1])) CommunauteSuggeree.depuisApi(m, _s.api.mediaUrl)];
     notifyListeners();
   }
@@ -389,7 +390,11 @@ class RecommandationsFil extends ChangeNotifier {
     p.suivi = !avant;
     notifyListeners();
     try {
-      await _s.api.post('/api/social/follow', {'followerId': _s.id, 'followerType': _s.identity['userType'] ?? 'student', 'followingId': p.id, 'followingType': 'student'});
+      final suivi = await Suivis.instance.basculer(_s, p.id);
+      if (suivi != p.suivi) {
+        p.suivi = suivi;
+        notifyListeners();
+      }
     } catch (_) {
       p.suivi = avant;
       notifyListeners();

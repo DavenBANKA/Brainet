@@ -56,15 +56,19 @@ class _Eclat {
 }
 
 class _Monte {
-  _Monte()
+  /// [depart] : point de départ (coordonnées écran) ; sinon le bas droit, près du bouton J'aime.
+  _Monte([this.depart])
       : palette = _hasard.nextInt(_palettes.length),
-        taille = 22 + _hasard.nextDouble() * 14,
-        oscillation = (10 + _hasard.nextDouble() * 16) * (_hasard.nextBool() ? 1 : -1),
-        derive = -26 + _hasard.nextDouble() * 36,
-        duree = 2200 + _hasard.nextInt(1000),
+        // Tailles variées : beaucoup de petits cœurs, quelques grands (14 à 64 px).
+        taille = 14 + pow(_hasard.nextDouble(), 2.2).toDouble() * 50,
+        oscillation = (12 + _hasard.nextDouble() * 34) * (_hasard.nextBool() ? 1 : -1),
+        derive = (_hasard.nextDouble() - .5) * 260,
+        hauteur = .55 + _hasard.nextDouble() * .4,
+        duree = 2600 + _hasard.nextInt(2200),
         id = UniqueKey();
+  final Offset? depart;
   final int palette, duree;
-  final double taille, oscillation, derive;
+  final double taille, oscillation, derive, hauteur;
   final Key id;
 }
 
@@ -76,9 +80,13 @@ class Coeurs extends ChangeNotifier {
   Key comboId = UniqueKey();
   DateTime _dernier = DateTime(0);
 
-  void monter() {
-    if (_montes.length > 28) _montes.removeAt(0);
-    _montes.add(_Monte());
+  void monter([Offset? depart]) {
+    // Un appui lâche une petite volée de cœurs de tailles différentes.
+    final n = 1 + _hasard.nextInt(3);
+    for (var i = 0; i < n; i++) {
+      if (_montes.length > 60) _montes.removeAt(0);
+      _montes.add(_Monte(depart));
+    }
     notifyListeners();
   }
 
@@ -97,7 +105,7 @@ class Coeurs extends ChangeNotifier {
       if (_eclats.length > 6) _eclats.removeAt(0);
       _eclats.add(_Eclat(a));
     }
-    monter();
+    monter(a);
   }
 
   void _retirer(Object o) {
@@ -117,12 +125,13 @@ class CoucheCoeurs extends StatelessWidget {
         listenable: coeurs,
         builder: (_, _) => Stack(fit: StackFit.expand, children: [
           for (final e in coeurs._eclats) _VueEclat(key: e.id, e: e, fin: () => coeurs._retirer(e)),
-          Positioned(
-            right: 6,
-            bottom: 58 + MediaQuery.paddingOf(context).bottom,
-            width: 60,
-            height: 380,
-            child: Stack(clipBehavior: Clip.none, children: [for (final m in coeurs._montes) _VueMonte(key: m.id, m: m, fin: () => coeurs._retirer(m))]),
+          // Les cœurs flottent sur tout l'écran.
+          Positioned.fill(
+            child: LayoutBuilder(
+              builder: (_, cs) => Stack(clipBehavior: Clip.none, children: [
+                for (final m in coeurs._montes) _VueMonte(key: m.id, m: m, ecran: cs.biggest, bas: 58 + MediaQuery.paddingOf(context).bottom, fin: () => coeurs._retirer(m)),
+              ]),
+            ),
           ),
           if (coeurs.combo >= 2) Positioned(right: 70, bottom: 150 + MediaQuery.paddingOf(context).bottom, child: _Combo(key: coeurs.comboId, n: coeurs.combo)),
         ]),
@@ -211,8 +220,10 @@ class _VueEclatState extends State<_VueEclat> with SingleTickerProviderStateMixi
 }
 
 class _VueMonte extends StatefulWidget {
-  const _VueMonte({super.key, required this.m, required this.fin});
+  const _VueMonte({super.key, required this.m, required this.fin, required this.ecran, required this.bas});
   final _Monte m;
+  final Size ecran;
+  final double bas;
   final VoidCallback fin;
   @override
   State<_VueMonte> createState() => _VueMonteState();
@@ -233,10 +244,15 @@ class _VueMonteState extends State<_VueMonte> with SingleTickerProviderStateMixi
         final monte = Curves.easeOutCubic.transform(t);
         final entree = (t / .1).clamp(0.0, 1.0);
         final echelle = t < .1 ? .3 + .85 * entree : (t < .22 ? 1.15 - .15 * ((t - .1) / .12) : 1 - .2 * ((t - .22) / .78));
-        final x = sin(t * pi * 2.6) * m.oscillation * (1 - t * .4) + m.derive * t;
+        final e = widget.ecran;
+        final d = m.depart;
+        // Départ : point touché, sinon près du bouton J'aime (bas droit).
+        final x0 = d?.dx ?? (e.width - 34);
+        final y0 = d == null ? widget.bas : (e.height - d.dy);
+        final x = x0 - m.taille / 2 + sin(t * pi * 2.6) * m.oscillation * (1 - t * .4) + m.derive * t;
         return Positioned(
-          left: 8 + x,
-          bottom: 360 * monte,
+          left: x.clamp(-m.taille / 2, e.width - m.taille / 2),
+          bottom: y0 + (e.height * m.hauteur) * monte,
           child: Opacity(
             opacity: t > .8 ? (1 - t) / .2 : entree,
             child: Transform.rotate(angle: sin(t * pi * 2.6) * .18, child: Transform.scale(scale: echelle, child: CoeurDegrade(taille: m.taille, palette: m.palette))),
@@ -284,7 +300,7 @@ class _ComboState extends State<_Combo> with SingleTickerProviderStateMixin, _An
 
 Map<String, dynamic> _auteur(Map<String, dynamic> c) => Map<String, dynamic>.from(c['author'] as Map? ?? {});
 
-/// Commentaires qui montent sur la vidéo et disparaissent (6,5 s chacun).
+/// Commentaires qui montent sur la vidéo et disparaissent doucement (15 s chacun).
 class CommentairesFlottants extends StatelessWidget {
   const CommentairesFlottants({super.key, required this.session, required this.items, required this.fin});
   final Session session;
@@ -326,7 +342,7 @@ class _Flottant extends StatefulWidget {
 
 class _FlottantState extends State<_Flottant> with SingleTickerProviderStateMixin, _Anime {
   @override
-  int get dureeMs => 6500;
+  int get dureeMs => 15000;
   @override
   VoidCallback get fin => widget.fin;
   @override
@@ -336,8 +352,9 @@ class _FlottantState extends State<_Flottant> with SingleTickerProviderStateMixi
       animation: a,
       builder: (_, enfant) {
         final t = a.value;
-        final entree = Curves.easeOut.transform((t / .08).clamp(0.0, 1.0));
-        final sortie = ((t - .75) / .25).clamp(0.0, 1.0);
+        // Entrée en glissant (≈ 0,6 s), lecture tranquille, sortie en fondu (≈ 1,8 s).
+        final entree = Curves.easeOutCubic.transform((t / .04).clamp(0.0, 1.0));
+        final sortie = Curves.easeIn.transform(((t - .88) / .12).clamp(0.0, 1.0));
         return Opacity(
           opacity: (entree * (1 - sortie)).clamp(0.0, 1.0),
           child: Transform.translate(offset: Offset(0, 18 * (1 - entree) - 40 * sortie), child: enfant),

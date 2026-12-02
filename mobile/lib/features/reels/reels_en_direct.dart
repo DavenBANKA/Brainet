@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/api.dart';
 import '../../core/session.dart';
+import '../../core/suivis.dart';
 import '../../ui/icons.dart';
 import '../creation/creer.dart';
 import '../fil/commentaires.dart';
@@ -75,8 +76,8 @@ class _ReelsEnDirectState extends State<ReelsEnDirect> {
         if (p == null) continue;
         final a = m['author'] is Map ? Map<String, dynamic>.from(m['author']) : const <String, dynamic>{};
         final auteurId = '${m['author_id'] ?? a['id'] ?? ''}';
-        final mien = auteurId == _s.id || '${a['uid'] ?? ''}' == _s.id;
-        final suit = m['isFollowing'] == true || a['isFollowing'] == true || _flux == 1;
+        final mien = Suivis.estMoi(_s, auteurId) || Suivis.estMoi(_s, '${a['uid'] ?? ''}') || Suivis.estMoi(_s, '${a['id'] ?? ''}');
+        final suit = m['isFollowing'] == true || a['isFollowing'] == true || _flux == 1 || Suivis.instance.suit(auteurId) || Suivis.instance.suit('${a['uid'] ?? ''}');
         final texte = p.texte.isEmpty ? p.titre : p.texte;
         final court = texte.length > 90 ? '${texte.substring(0, 90).trimRight()}…' : texte;
         final url = '${m['media_url'] ?? ''}';
@@ -182,11 +183,25 @@ class _ReelsEnDirectState extends State<ReelsEnDirect> {
 
   Future<void> _suivre(_Reel r) async {
     final avant = r.vue;
+    if (avant.suivi == SuiviReel.abonne) return;
     _maj(r, _copie(avant, suivi: SuiviReel.abonne));
     try {
-      await _s.api.post('/api/social/follow', {'followerId': _s.id, 'followerType': _s.identity['userType'], 'followingId': r.auteurId, 'followingType': 'student'});
+      final suivi = await Suivis.instance.basculer(_s, r.auteurId);
+      // L'appui a annulé un abonnement existant (état périmé) : on le rétablit aussitôt.
+      if (!suivi) await Suivis.instance.basculer(_s, r.auteurId);
+      if (mounted) _actualiserSuivi();
     } catch (_) {
       if (mounted) _maj(r, avant);
+    }
+  }
+
+  /// Tous les Reels du même auteur prennent le nouvel état.
+  void _actualiserSuivi() {
+    for (final x in _reels ?? const <_Reel>[]) {
+      if (x.mien) continue;
+      final suit = Suivis.instance.suit(x.auteurId);
+      final voulu = suit ? SuiviReel.abonne : SuiviReel.suivre;
+      if (x.vue.suivi != voulu && suit) _maj(x, _copie(x.vue, suivi: voulu));
     }
   }
 

@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/session.dart';
+import '../../core/suivis.dart';
 import '../../ui/icons.dart';
 import '../../ui/pictos.dart';
 import '../../ui/social_kit.dart';
@@ -172,7 +173,8 @@ class _ListePersonnesState extends State<ListePersonnes> {
     });
     try {
       final p = avant.firstWhere((e) => e.pseudo == pseudo);
-      await _s.api.post('/api/social/follow', {'followerId': _s.id, 'followerType': _s.identity['userType'], 'followingId': p.id, 'followingType': 'student'});
+      final r = await _s.api.post('/api/social/follow', {'followerId': _s.id, 'followerType': _s.identity['userType'], 'followingId': p.id, 'followingType': 'student'});
+      if (r is Map) Suivis.instance.maj([p.id], r['followed'] == true);
       if (mounted) setState(() {
         total--;
         confirmation = 'Vous ne suivez plus @$pseudo.';

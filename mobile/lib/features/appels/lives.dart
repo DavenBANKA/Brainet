@@ -10,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../core/api.dart';
 import '../../core/session.dart';
+import '../../core/suivis.dart';
 import '../../core/temps_reel.dart';
 import 'appels.dart' show Visage;
 import 'live_ui.dart';
@@ -477,7 +478,7 @@ class _LiveSpectateurState extends State<LiveSpectateur> with _Salle {
         _live = l;
         spectateurs = (l['viewers'] as num?)?.toInt() ?? 0;
         likes = (l['likes'] as num?)?.toInt() ?? 0;
-        _suivi = l['following'] == true;
+        _suivi = l['following'] == true || Suivis.instance.suit('${(l['host'] is Map ? l['host']['id'] : '') ?? ''}');
         _invites = _profils(l['guests']);
       });
     } catch (e) {
@@ -581,7 +582,7 @@ class _LiveSpectateurState extends State<LiveSpectateur> with _Salle {
                           ]),
                         ),
                         const SizedBox(width: 8),
-                        if (_live != null && !_suivi)
+                        if (_live != null && !_suivi && !Suivis.estMoi(_s, '${h['id']}'))
                           Semantics(
                             button: true,
                             label: 'Suivre $nom',
@@ -589,8 +590,9 @@ class _LiveSpectateurState extends State<LiveSpectateur> with _Salle {
                             child: GestureDetector(
                               onTap: () async {
                                 try {
-                                  await _s.api.post('/api/social/follow', {'followerId': _s.id, 'followerType': _s.identity['userType'], 'followingId': '${h['id']}', 'followingType': 'student'});
-                                  if (mounted) setState(() => _suivi = true);
+                                  var suivi = await Suivis.instance.basculer(_s, '${h['id']}');
+                                  if (!suivi) suivi = await Suivis.instance.basculer(_s, '${h['id']}');
+                                  if (mounted) setState(() => _suivi = suivi);
                                 } catch (_) {}
                               },
                               child: Container(

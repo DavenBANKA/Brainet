@@ -8,7 +8,13 @@ import '../../ui/icons.dart';
 import '../../ui/social_kit.dart';
 import '../../ui/tokens.dart';
 import 'creation_screen.dart';
+import '../profil/personnes.dart' show PersonneVue;
+import 'assistance.dart';
+import 'collaborateurs.dart';
 import 'galerie.dart' show NoticeCreation;
+import 'hashtags.dart';
+import 'lieux.dart';
+import 'mentions.dart';
 import 'publier.dart';
 
 enum EtatMemo { normal, limite, brouillon, erreur, chargement, confirmation }
@@ -58,6 +64,40 @@ class _MemoScreenState extends State<MemoScreen> {
   late bool apercu = widget.apercu;
   late bool citation = widget.citation;
   bool commentaires = true;
+  LieuVue? lieu;
+  List<PersonneVue> collaborateurs = const [];
+
+  void _ajouter(String t) {
+    final v = texte.text.trim();
+    setState(() => texte.text = v.isEmpty ? t : '$v $t');
+  }
+
+  Future<T?> _ouvrir<T>(Widget w) => Navigator.of(context).push<T>(MaterialPageRoute(builder: (_) => Scaffold(body: w)));
+
+  Future<void> _mentionner() async {
+    final l = await _ouvrir<List<PersonneVue>>(const MentionsScreen());
+    if (mounted && l != null && l.isNotEmpty) _ajouter(l.map((p) => '@${p.pseudo}').join(' '));
+  }
+
+  Future<void> _hashtags() async {
+    final l = await _ouvrir<List<String>>(const HashtagsScreen(selection: [], coches: []));
+    if (mounted && l != null && l.isNotEmpty) _ajouter(l.map((h) => '#$h').join(' '));
+  }
+
+  Future<void> _lieu() async {
+    final l = await _ouvrir<LieuVue>(const LieuxScreen());
+    if (mounted && l != null) setState(() => lieu = l);
+  }
+
+  Future<void> _collaborateurs() async {
+    final l = await _ouvrir<List<PersonneVue>>(CollaborateursScreen(selection: [for (final p in collaborateurs) p.id], recents: collaborateurs));
+    if (mounted && l != null) setState(() => collaborateurs = l);
+  }
+
+  Future<void> _assistance() async {
+    final t = await _ouvrir<String>(AssistanceScreen(texte: texte.text));
+    if (mounted && t != null && t.trim().isNotEmpty) setState(() => texte.text = t);
+  }
 
   @override
   void initState() {
@@ -79,7 +119,7 @@ class _MemoScreenState extends State<MemoScreen> {
       if (widget.onPublier != null) {
         await widget.onPublier!(t);
       } else {
-        await publierCreation(SessionScope.of(context), format: 'text', legende: t);
+        await publierCreation(SessionScope.of(context), format: 'text', legende: t, lieu: lieu?.nom, collaborateurs: collaborateurs);
       }
       if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
     } catch (_) {
@@ -163,15 +203,16 @@ class _MemoScreenState extends State<MemoScreen> {
         if (etat != EtatMemo.confirmation) ...(widget.options || limite)
             ? [
                 LigneOption(icone: YannIcons.oeil, libelle: 'Aperçu dans le fil', onTap: () => setState(() => apercu = true)),
-                const LigneOption(icone: YannIcons.reglagesHorizontaux, libelle: 'Options du Mémo', precision: 'Mentions, hashtags, lieu et collaborateurs'),
+                LigneOption(icone: YannIcons.reglagesHorizontaux, libelle: 'Options du Mémo', precision: 'Mentions, hashtags, lieu et collaborateurs', onTap: _hashtags),
                 autoriser,
               ]
             : [
-                const LigneOption(icone: YannIcons.arobase, libelle: 'Mentionner'),
-                const LigneOption(icone: YannIcons.diese, libelle: 'Hashtags'),
-                const LigneOption(icone: YannIcons.repere, libelle: 'Localisation'),
-                const LigneOption(icone: YannIcons.personnes, libelle: 'Collaborateurs'),
-                const LigneOption(icone: YannIcons.etincelles, libelle: 'Assistance IA'),
+                if (actif) OutilsLegende(onMention: _mentionner, onHashtag: _hashtags, onTerminer: focus.unfocus),
+                LigneOption(icone: YannIcons.arobase, libelle: 'Mentionner', onTap: _mentionner),
+                LigneOption(icone: YannIcons.diese, libelle: 'Hashtags', onTap: _hashtags),
+                LigneOption(icone: YannIcons.repere, libelle: 'Localisation', precision: lieu?.nom, onTap: _lieu),
+                LigneOption(icone: YannIcons.personnes, libelle: 'Collaborateurs', precision: collaborateurs.isEmpty ? null : collaborateurs.map((p) => '@${p.pseudo}').join(' '), onTap: _collaborateurs),
+                LigneOption(icone: YannIcons.etincelles, libelle: 'Assistance IA', onTap: _assistance),
                 autoriser,
               ],
       ],
@@ -182,7 +223,10 @@ class _MemoScreenState extends State<MemoScreen> {
       child: SafeArea(
       bottom: widget.clavier == null,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        EnTeteCreation('Nouveau Mémo', action: 'Publier', actionActive: publier, onAction: () => setState(() => etat = EtatMemo.confirmation)),
+        EnTeteCreation('Nouveau Mémo', action: 'Publier', actionActive: publier, onAction: () {
+          focus.unfocus();
+          setState(() => etat = EtatMemo.confirmation);
+        }),
         Expanded(
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 24), children: [
             for (final (i, x) in corps.indexed) ...[if (i > 0) const SizedBox(height: 8), x],

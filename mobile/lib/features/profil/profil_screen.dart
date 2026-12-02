@@ -13,6 +13,7 @@ import '../messages/messages_en_direct.dart' show demarrerConversation;
 import '../fil/detail.dart' show DetailPublication, chargerParties;
 import '../fil/fil_screen.dart' show publicationDepuisApi;
 import '../fil/lecture_combine.dart';
+import '../../core/suivis.dart';
 import '../parametres/parcours_parametres.dart';
 import 'contenus.dart';
 import 'menu_profil.dart';
@@ -140,9 +141,13 @@ class ProfilScreenState extends State<ProfilScreen> {
   OngletProfil onglet = OngletProfil.publications;
   late Relation relation = widget.relation;
   /// Mon propre profil ouvert depuis le fil, une recherche… : jamais « Suivre » ni « Ne plus suivre ».
+  /// Le serveur a reconnu mon propre profil (autre clé que celle de la session).
+  bool _soi = false;
+
   bool get moiMeme {
     final id = widget.membreId;
     if (id == null) return false;
+    if (_soi) return true;
     final s = SessionScope.of(context);
     return id == s.id || id == '${s.user?['uid'] ?? ''}' || id == '${s.user?['id'] ?? ''}';
   }
@@ -164,6 +169,7 @@ class ProfilScreenState extends State<ProfilScreen> {
       final r = await _s.api.get('/api/social/profile/$cible', {'userType': 'student', 'viewerId': _s.id});
       if (r is! Map) throw StateError('profil');
       final p = profilDepuisApi(Map<String, dynamic>.from(r), _s.api.mediaUrl);
+      if (r['isSelf'] == true) _soi = true;
       if (r['isFollowing'] == true) {
         relation = Relation.suivi;
       } else if (r['followRequested'] == true || r['isRequested'] == true) {
@@ -542,7 +548,12 @@ class ProfilScreenState extends State<ProfilScreen> {
     final avant = relation;
     setState(() => relation = relation == Relation.nonSuivi ? (widget.prive ? Relation.demandeEnvoyee : Relation.suivi) : Relation.nonSuivi);
     try {
-      await _s.api.post('/api/social/follow', {'followerId': _s.id, 'followerType': _s.identity['userType'], 'followingId': widget.membreId, 'followingType': 'student'});
+      final r = await _s.api.post('/api/social/follow', {'followerId': _s.id, 'followerType': _s.identity['userType'], 'followingId': widget.membreId, 'followingType': 'student'});
+      if (r is Map && mounted) {
+        final suivi = r['followed'] == true;
+        Suivis.instance.maj([widget.membreId, profil?.id], suivi);
+        setState(() => relation = suivi ? Relation.suivi : (r['requested'] == true ? Relation.demandeEnvoyee : Relation.nonSuivi));
+      }
     } catch (_) {
       if (mounted) setState(() => relation = avant);
     }

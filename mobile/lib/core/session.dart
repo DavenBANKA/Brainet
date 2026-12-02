@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'suivis.dart';
 import 'traduction.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -136,6 +137,7 @@ class Session extends ChangeNotifier {
           .restore(id, enabled: actives)
           .then((_) => notifications.proposer(id, enabled: actives)),
     );
+    unawaited(Suivis.instance.charger(this, forcer: true));
     notifyListeners();
   }
 

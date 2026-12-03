@@ -70,4 +70,6 @@ export function authToken(): string {
 export function clearSession() {
   localStorage.removeItem('brainet_token')
   localStorage.removeItem('brainet_user')
+  // Déconnexion aussi de Firebase (sinon le compte Firebase resterait ouvert dans le navigateur).
+  void import('./firebase').then((m) => m.signOutFirebase()).catch(() => undefined)
 }

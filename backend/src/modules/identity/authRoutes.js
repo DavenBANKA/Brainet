@@ -6,7 +6,8 @@ import { supabase } from '../../config/supabase.js';
 import { generateToken, authenticateToken } from '../../middleware/auth.js';
 import { accessCodeService } from '../../services/accessCodeService.js';
 import { issueMemberToken, revokeSessions } from '../member/sessions.js';
-import { sendVerificationEmail } from '../member/identityRoutes.js';
+import { sendVerificationEmail, verifyMemberPassword } from '../member/identityRoutes.js';
+import { firebasePasswordReady, setFirebasePassword } from '../../platform/firebasePassword.js';
 import { emails } from '../../platform/emails.js';
 
 const router = express.Router();
@@ -111,6 +112,10 @@ router.post('/register', async (req, res) => {
 
     if (error) throw error;
     publish({ type: 'admin:signup', audience: 'admins', data: { id: student.id, provider: 'password' } });
+    // Le mot de passe est aussi enregistré dans Firebase (référence des connexions).
+    if (firebasePasswordReady()) {
+      setFirebasePassword({ email: student.email, password, displayName: `${firstName} ${lastName}`.trim(), emailVerified: false }).catch(() => {});
+    }
 
     // Générer un token JWT
     const token = await issueMemberToken(req, student);
@@ -160,14 +165,15 @@ router.post('/unified-login', async (req, res) => {
       .single();
 
     if (student && !studentError) {
-      // Compte créé avec Google : pas de mot de passe enregistré.
-      if (!student.password_hash) {
+      // Mot de passe Firebase s'il existe, sinon ancien mot de passe Yann (repris dans Firebase).
+      const check = await verifyMemberPassword(student, password);
+      if (!check.ok && !check.hasPassword) {
         return res.status(401).json({
           code: 'GOOGLE_ACCOUNT',
           error: 'Ce compte a été créé avec Google. Connectez-vous avec Google, ou choisissez un mot de passe avec « Mot de passe oublié ».'
         });
       }
-      const isPasswordValid = await bcrypt.compare(password, student.password_hash);
+      const isPasswordValid = check.ok;
 
       if (isPasswordValid) {
         const token = await issueMemberToken(req, student);
@@ -266,7 +272,7 @@ router.post('/login', async (req, res) => {
     const { data: student, error } = await supabase
       .from('students')
       .select('*')
-      .eq('email', email)
+      .ilike('email', String(email).trim().replace(/[\\%_]/g, (c) => '\\' + c))
       .single();
 
     if (error || !student) {
@@ -292,8 +298,8 @@ router.post('/login', async (req, res) => {
       });
     }
 
-    // Vérifier le mot de passe
-    const isPasswordValid = await bcrypt.compare(password, student.password_hash);
+    // Vérifier le mot de passe (Firebase, ou ancien mot de passe Yann)
+    const isPasswordValid = (await verifyMemberPassword(student, password)).ok;
 
     if (!isPasswordValid) {
       return res.status(401).json({
@@ -393,15 +399,24 @@ router.post('/change-password', authenticateToken, async (req, res) => {
     const table = userType === 'organization' ? 'organizations' : 'students';
 
     // 1. Récupérer l'utilisateur pour vérifier l'ancien mot de passe
-    const sel = supabase.from(table).select(table === 'students' ? 'id, password_hash, email, first_name' : 'id, password_hash, email');
+    const sel = supabase.from(table).select(table === 'students' ? 'id, password_hash, email, first_name, last_name' : 'id, password_hash, email');
     const { data: user, error: fetchError } = await (table === 'students' ? byStudentKey(sel, userId) : sel.eq('id', userId)).maybeSingle();
 
-    if (fetchError || !user || !user.password_hash) {
-      return res.status(404).json({ error: 'Utilisateur non trouvé ou compte externe' });
+    if (fetchError || !user) {
+      return res.status(404).json({ error: 'Utilisateur non trouvé' });
     }
 
-    // 2. Vérifier l'ancien mot de passe
-    const isMatch = await bcrypt.compare(currentPassword, user.password_hash);
+    // 2. Vérifier l'ancien mot de passe (Firebase pour les membres, sinon mot de passe Yann)
+    let isMatch;
+    if (table === 'students') {
+      const check = await verifyMemberPassword(user, currentPassword);
+      if (!check.ok && !check.hasPassword) {
+        return res.status(400).json({ error: 'Ce compte n’a pas encore de mot de passe (connexion Google). Utilisez « Mot de passe oublié » pour en créer un.', code: 'NO_PASSWORD' });
+      }
+      isMatch = check.ok;
+    } else {
+      isMatch = user.password_hash ? await bcrypt.compare(currentPassword, user.password_hash) : false;
+    }
     if (!isMatch) {
       return res.status(401).json({ error: 'Le mot de passe actuel est incorrect' });
     }
@@ -414,6 +429,9 @@ router.post('/change-password', authenticateToken, async (req, res) => {
       .eq('id', user.id);
 
     if (updateError) throw updateError;
+    if (table === 'students' && firebasePasswordReady()) {
+      await setFirebasePassword({ email: user.email, password: newPassword, displayName: [user.first_name, user.last_name].filter(Boolean).join(' '), emailVerified: true });
+    }
 
     // Par sécurité, les autres appareils du membre sont déconnectés.
     let otherSessionsRevoked = 0;

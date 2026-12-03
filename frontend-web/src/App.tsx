@@ -10,6 +10,7 @@ import { lazyRoute, preloadRoutes } from './lib/lazyRoute'
 import { logoOfficiel } from './lib/brandAssets'
 import {
   AuthCallbackPage,
+  FirebaseActionPage,
   ForgotPasswordPage,
   LaunchPage,
   LoginPage,
@@ -122,6 +123,7 @@ export default function App() {
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/auth/callback" element={<AuthCallbackPage />} />
+      <Route path="/auth/action" element={<FirebaseActionPage />} />
       <Route path="/cookies" element={<CookiePolicyPage />} />
       <Route path="/politique-cookies" element={<Navigate to="/cookies" replace />} />
 

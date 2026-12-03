@@ -8,11 +8,24 @@ import { Check, Field, PasswordField, PrimaryButton, SecondaryButton, TextButton
 import { api, ApiError, clearSession, persistSession } from '../lib/api'
 import { useMe } from '../lib/session'
 import { fetchMe, savePersonal, updateProfile } from '../lib/yann'
-import { TurnstileBox } from '../components/Turnstile'
-import { turnstileHeader } from '../lib/turnstile'
+import type { User } from 'firebase/auth'
 import { logoOfficiel } from '../lib/brandAssets'
 
 type AsyncState = 'idle' | 'loading' | 'success' | 'error'
+type Student = { id: string; firstName: string; lastName: string; email: string; avatar_url?: string }
+
+/** Connexion Yann à partir d'un compte Firebase (Google ou e-mail + mot de passe). */
+async function sessionFromFirebase(user: User, names?: { firstName?: string; lastName?: string }) {
+  const idToken = await user.getIdToken(true)
+  const result = await api<{ token: string; created?: boolean; student: Student }>('/auth/firebase', { method: 'POST', body: JSON.stringify({ idToken, ...names }) })
+  persistSession(result.token, result.student)
+  return result
+}
+
+/** Inscription ou connexion en attente de la confirmation de l'adresse e-mail. */
+type Pending = { mode: 'register' | 'login'; email: string; returnTo?: string; profile?: { firstName: string; lastName: string; birthDate: string }; referralCode?: string }
+const PENDING = 'brainet_pending'
+const readPending = (): Pending | null => { try { return JSON.parse(sessionStorage.getItem(PENDING) || 'null') as Pending | null } catch { return null } }
 
 function Title({ children, subtitle, small }: { children: React.ReactNode; subtitle?: string; small?: boolean }) {
   return <div className={'auth-intro' + (small ? ' auth-intro--27' : '')}><h1>{children}</h1>{subtitle && <p>{subtitle}</p>}</div>
@@ -99,13 +112,32 @@ export function LoginPage() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setStatus('loading'); setError('')
     const data = new FormData(event.currentTarget)
+    const email = String(data.get('email') || '').trim()
+    const password = String(data.get('password') || '')
+    const returnTo = new URLSearchParams(window.location.search).get('returnTo') || '/home'
     try {
-      const result = await api<{ token: string; student: { id:string; firstName:string; lastName:string; email:string; avatar_url?:string } }>('/auth/login', { method: 'POST', headers: turnstileHeader(), body: JSON.stringify({ email: data.get('email'), password: data.get('password') }) })
-      persistSession(result.token, result.student); await fetchMe().catch(() => undefined); setStatus('success')
+      const fb = await import('../lib/firebase')
+      let user: User
+      try {
+        user = await fb.signInEmail(email, password)
+      } catch (reason) {
+        if (!fb.isCredentialError(reason)) throw new Error(fb.firebaseMessage(reason, 'Connexion impossible.'))
+        // Compte créé avant Firebase : repris dans Firebase si le mot de passe est le bon.
+        await api('/auth/firebase/legacy', { method: 'POST', body: JSON.stringify({ email, password }), suppressAuthEvent: true })
+        user = await fb.signInEmail(email, password)
+      }
+      if (!user.emailVerified) {
+        await fb.resendVerification(user).catch(() => undefined)
+        sessionStorage.setItem(PENDING, JSON.stringify({ mode: 'login', email: user.email || email, returnTo } satisfies Pending))
+        navigate('/home')
+        return
+      }
+      await sessionFromFirebase(user)
+      await fetchMe().catch(() => undefined); setStatus('success')
       // Cookies acceptés avec les Conditions (mention « En continuant… ») : plus de bandeau.
       if (!getConsent()) saveConsent({ preferences: true, analytics: true }, 'accept_all')
-      navigate(new URLSearchParams(window.location.search).get('returnTo') || '/home')
-    } catch (reason) { setStatus('error'); setError(reason instanceof Error ? reason.message : 'Connexion impossible.'); window.turnstile?.reset?.() }
+      navigate(returnTo)
+    } catch (reason) { setStatus('error'); setError(reason instanceof Error ? reason.message : 'Connexion impossible.') }
   }
   return (
     <AuthShell narrow tight>
@@ -117,7 +149,6 @@ export function LoginPage() {
         </div>
         <Check checked={remember} onChange={setRemember}>Rester connecté sur cet appareil</Check>
         <Link className="auth-link" to="/forgot-password">Mot de passe oublié ?</Link>
-        <TurnstileBox />
         {error && <Feedback tone="error">{error}</Feedback>}
         <PrimaryButton disabled={status === 'loading'}>{status === 'loading' && <LoaderCircle className="spin" size={18} />}Se connecter</PrimaryButton>
         <p className="auth-or">ou</p>
@@ -162,7 +193,6 @@ export function RegisterPage() {
           <PasswordField label="Confirmer le mot de passe" name="confirmPassword" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} autoComplete="new-password" placeholder="Saisissez-le à nouveau" required />
         </div>
         <details className="auth-referral" open={Boolean(invitedBy) || undefined}><summary>J’ai un code de parrainage</summary><Field label="Code de parrainage" name="referralCode" placeholder="Saisissez votre code" defaultValue={invitedBy} /></details>
-        <TurnstileBox field="turnstileToken" />
         <Check checked={accepted} onChange={(v) => { setAccepted(v); if (v) saveConsent({ preferences: true, analytics: true }, 'accept_all') }}>J’accepte les Conditions d’utilisation, la Politique de confidentialité et l’utilisation des cookies décrite dans la Politique de cookies.</Check>
         {error && <Feedback tone="error">{error}</Feedback>}
         <PrimaryButton disabled={loading || !canSubmit}>Créer mon compte</PrimaryButton>
@@ -216,19 +246,17 @@ export function OnboardingPage() {
       }
       return
     }
+    if (!registration.email || !registration.password) { setStatus('error'); setError('Votre inscription a expiré. Recommencez depuis « Créer un compte ».'); return }
     try {
-      const result = await api<{ token: string; student: { id:string; firstName:string; lastName:string; email:string; avatar_url?:string } }>('/auth/register', {
-        method: 'POST',
-        headers: turnstileHeader(registration.turnstileToken),
-        body: JSON.stringify({ email: registration.email, password: registration.password, referralCode: registration.referralCode || undefined, ...profile }),
-      })
-      persistSession(result.token, result.student)
+      const fb = await import('../lib/firebase')
+      try {
+        // Compte Firebase + e-mail de confirmation envoyé par Firebase.
+        await fb.createEmailAccount(registration.email, registration.password, `${profile.firstName} ${profile.lastName}`.trim())
+      } catch (reason) { throw new Error(fb.firebaseMessage(reason, 'Inscription impossible.')) }
+      sessionStorage.setItem(PENDING, JSON.stringify({ mode: 'register', email: String(registration.email).trim(), profile, referralCode: registration.referralCode || '' } satisfies Pending))
       sessionStorage.removeItem('brainet_registration')
-      await savePersonal({ birthDate }).catch(() => undefined)
-      await fetchMe().catch(() => undefined)
-      sessionStorage.setItem('brainet_profile', JSON.stringify(profile))
       setStatus('success')
-      navigate('/terms')
+      navigate('/home')
     } catch (reason) {
       setStatus('error')
       setError(reason instanceof Error ? reason.message : 'Inscription impossible.')
@@ -310,9 +338,9 @@ export function UsernamePage() {
 export function ReferralPage() {
   const navigate = useNavigate(); const [params] = useSearchParams(); const initial = params.get('ref') || ''; const [code, setCode] = useState(initial); const [status, setStatus] = useState<AsyncState>('idle'); const [message, setMessage] = useState('')
   async function validate() {
-    if (!code) { navigate('/verify-email'); return }
+    if (!code) { navigate('/home'); return }
     setStatus('loading')
-    try { await api('/referrals/attribute', { method: 'POST', token: localStorage.getItem('brainet_token') || '', body: JSON.stringify({ code }) }); setStatus('success'); setMessage('Code de parrainage associé.'); window.setTimeout(() => navigate('/verify-email'), 500) }
+    try { await api('/referrals/attribute', { method: 'POST', token: localStorage.getItem('brainet_token') || '', body: JSON.stringify({ code }) }); setStatus('success'); setMessage('Code de parrainage associé.'); window.setTimeout(() => navigate('/home'), 500) }
     catch (reason) { setStatus('error'); setMessage(reason instanceof Error ? reason.message : 'Code non reconnu.') }
   }
   return (
@@ -321,7 +349,7 @@ export function ReferralPage() {
       <Field label="Code de parrainage" name="referral" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Saisissez votre code" />
       <div className="auth-group auth-group--10">
         <PrimaryButton onClick={validate} disabled={!code || status === 'loading'}>{status === 'loading' && <LoaderCircle className="spin" size={18} />}Valider le code</PrimaryButton>
-        <TextButton onClick={() => navigate('/verify-email')}>Passer pour le moment</TextButton>
+        <TextButton onClick={() => navigate('/home')}>Passer pour le moment</TextButton>
       </div>
       {message && <Feedback tone={status === 'success' ? 'success' : 'error'}>{message}</Feedback>}
       <div className="auth-rules"><p>Une fois votre adresse e-mail vérifiée et votre profil complété, votre parrain recevra une remise de 10 % sur le badge Yann.</p><p>Une seule remise peut être utilisée par paiement. Les remises ne sont pas cumulables.</p></div>
@@ -330,34 +358,83 @@ export function ReferralPage() {
 }
 
 export function VerificationPage() {
-  const navigate = useNavigate(); const [sent, setSent] = useState(false); const [status, setStatus] = useState<AsyncState>('idle'); const [error, setError] = useState('')
-  const user = useMemo(() => { try { return JSON.parse(localStorage.getItem('brainet_user') || '{}') as { email?: string } } catch { return {} } }, [])
-  async function sendVerification() {
+  const navigate = useNavigate()
+  const pending = useMemo(readPending, [])
+  const [user, setUser] = useState<User | null>(null)
+  const [status, setStatus] = useState<AsyncState>('idle')
+  const [error, setError] = useState('')
+  const [info, setInfo] = useState('')
+  const [lost, setLost] = useState(false)
+
+  useEffect(() => {
+    if (!pending) { navigate(localStorage.getItem('brainet_token') ? '/home' : '/login', { replace: true }); return }
+    let stop = false
+    void import('../lib/firebase').then((fb) => fb.currentFirebaseUser()).then((u) => { if (!stop) { if (u) setUser(u); else setLost(true) } })
+    return () => { stop = true }
+  }, [navigate, pending])
+
+  async function finish(u: User) {
+    if (!pending) return
     setStatus('loading'); setError('')
     try {
-      await api('/auth/email/verify/send', { method: 'POST', body: '{}' })
-      setSent(true); setStatus('success')
-    } catch (reason) { setStatus('error'); setError(reason instanceof Error ? reason.message : 'Envoi impossible.') }
+      await sessionFromFirebase(u, pending.mode === 'register' && pending.profile ? { firstName: pending.profile.firstName, lastName: pending.profile.lastName } : undefined)
+      if (!getConsent()) saveConsent({ preferences: true, analytics: true }, 'accept_all')
+      sessionStorage.removeItem(PENDING)
+      if (pending.mode === 'register' && pending.profile) {
+        await savePersonal({ birthDate: pending.profile.birthDate }).catch(() => undefined)
+        if (pending.referralCode) await api('/referrals/attribute', { method: 'POST', body: JSON.stringify({ code: pending.referralCode }) }).catch(() => undefined)
+        sessionStorage.setItem('brainet_profile', JSON.stringify(pending.profile))
+        await fetchMe().catch(() => undefined)
+        navigate('/terms', { replace: true })
+      } else {
+        const me = await fetchMe().catch(() => null)
+        navigate(me && !me.username ? '/onboarding' : (pending.returnTo || '/home'), { replace: true })
+      }
+    } catch (reason) { setStatus('error'); setError(reason instanceof Error ? reason.message : 'Connexion impossible.') }
   }
+
+  async function check(manual: boolean) {
+    if (!user) return
+    try {
+      await user.reload()
+      if (user.emailVerified) { await finish(user); return }
+      if (manual) setError('Votre adresse n’est pas encore confirmée. Ouvrez le lien reçu par e-mail, puis réessayez.')
+    } catch (reason) { if (manual) setError(reason instanceof Error ? reason.message : 'Vérification impossible.') }
+  }
+
+  // Confirmation détectée toute seule quand le lien est ouvert (ici ou sur un autre appareil).
+  useEffect(() => {
+    if (!user) return
+    const timer = window.setInterval(() => { void check(false) }, 4000)
+    return () => window.clearInterval(timer)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user])
+
+  async function resend() {
+    if (!user) return
+    setError(''); setInfo('')
+    try { const fb = await import('../lib/firebase'); await fb.resendVerification(user); setInfo('Un nouveau lien vient d’être envoyé.') }
+    catch (reason) { const fb = await import('../lib/firebase'); setError(fb.firebaseMessage(reason, 'Envoi impossible.')) }
+  }
+
+  if (lost) return (
+    <AuthShell>
+      <Title subtitle="Reconnectez-vous avec votre adresse e-mail et votre mot de passe pour terminer.">Session expirée</Title>
+      <Link className="auth-btn auth-btn--primary" to="/login">Se connecter</Link>
+    </AuthShell>
+  )
   return (
     <AuthShell>
-      <Title subtitle="Nous vous enverrons un lien pour confirmer votre adresse.">Vérifiez votre adresse e-mail</Title>
-      <p className="auth-email">{user.email || ''}</p>
-      {sent && <Feedback tone="success">E-mail envoyé. Consultez votre boîte de réception.</Feedback>}
-      <div className="auth-group auth-group--12">
-        {sent ? (
-          <>
-            <PrimaryButton onClick={() => navigate('/home')}>Continuer vers Yann</PrimaryButton>
-            <SecondaryButton onClick={sendVerification} disabled={status === 'loading'}>{status === 'loading' && <LoaderCircle className="spin" size={18} />}Renvoyer l’e-mail</SecondaryButton>
-          </>
-        ) : (
-          <>
-            <PrimaryButton onClick={sendVerification} disabled={status === 'loading'}>{status === 'loading' && <LoaderCircle className="spin" size={18} />}Envoyer le lien de vérification</PrimaryButton>
-            <TextButton onClick={() => navigate('/home')}>Plus tard</TextButton>
-          </>
-        )}
-      </div>
+      <Title subtitle="Nous avons envoyé un lien de confirmation à cette adresse. Ouvrez-le pour activer votre compte : cette page se mettra à jour toute seule.">Confirmez votre adresse e-mail</Title>
+      <p className="auth-email">{pending?.email || user?.email || ''}</p>
+      {info && <Feedback tone="success">{info}</Feedback>}
       {error && <Feedback tone="error">{error}</Feedback>}
+      <div className="auth-group auth-group--12">
+        <PrimaryButton onClick={() => void check(true)} disabled={!user || status === 'loading'}>{status === 'loading' && <LoaderCircle className="spin" size={18} />}J’ai confirmé mon adresse</PrimaryButton>
+        <SecondaryButton onClick={() => void resend()} disabled={!user}>Renvoyer le lien</SecondaryButton>
+        <TextButton onClick={() => { sessionStorage.removeItem(PENDING); void import('../lib/firebase').then((fb) => fb.signOutFirebase()); navigate('/login') }}>Utiliser une autre adresse</TextButton>
+      </div>
+      <p className="auth-switch">Pensez à regarder dans les courriers indésirables.</p>
     </AuthShell>
   )
 }
@@ -406,8 +483,17 @@ export function ForgotPasswordPage() {
   const [sent, setSent] = useState(false); const [email, setEmail] = useState(''); const [error, setError] = useState(''); const [loading, setLoading] = useState(false)
   async function submit(e: FormEvent) {
     e.preventDefault(); setLoading(true); setError('')
-    try { await api('/auth/password/forgot', { method: 'POST', headers: turnstileHeader(), body: JSON.stringify({ email: email.trim() }), suppressAuthEvent: true }); setSent(true) }
-    catch (reason) { setError(reason instanceof Error ? reason.message : 'Envoi impossible.'); window.turnstile?.reset?.() }
+    const fb = await import('../lib/firebase')
+    try {
+      // Les anciens comptes Yann reçoivent d'abord un compte Firebase, pour que Firebase envoie le lien.
+      await api('/auth/firebase/prepare-reset', { method: 'POST', body: JSON.stringify({ email: email.trim() }), suppressAuthEvent: true })
+      await fb.sendResetEmail(email)
+      setSent(true)
+    } catch (reason) {
+      const code = (reason as { code?: string })?.code
+      if (code === 'auth/user-not-found') setSent(true)
+      else setError(reason instanceof ApiError || !code ? (reason instanceof Error ? reason.message : 'Envoi impossible.') : fb.firebaseMessage(reason, 'Envoi impossible.'))
+    }
     finally { setLoading(false) }
   }
   return (
@@ -416,14 +502,13 @@ export function ForgotPasswordPage() {
       {!sent ? (
         <form onSubmit={submit}>
           <Field label="Adresse e-mail" name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="vous@exemple.com" required />
-          <TurnstileBox />
           {error && <Feedback tone="error">{error}</Feedback>}
           <PrimaryButton disabled={!email.trim() || loading}>Envoyer le lien</PrimaryButton>
           <Link className="auth-btn auth-btn--text" to="/login">Retour à la connexion</Link>
         </form>
       ) : (
         <>
-          <Feedback tone="success">Si cette adresse existe, un lien vient d’être envoyé.</Feedback>
+          <Feedback tone="success">Si un compte existe avec cette adresse, un lien de réinitialisation vient d’être envoyé. Pensez à regarder dans les courriers indésirables.</Feedback>
           <Link className="auth-btn auth-btn--secondary" to="/login">Retour à la connexion</Link>
         </>
       )}
@@ -432,11 +517,18 @@ export function ForgotPasswordPage() {
 }
 
 export function ResetPasswordPage() {
-  const [params] = useSearchParams(); const token = params.get('token') || ''; const navigate = useNavigate()
+  const [params] = useSearchParams(); const oobCode = params.get('oobCode') || ''; const token = params.get('token') || oobCode; const navigate = useNavigate()
   const [password, setPassword] = useState(''); const [confirm, setConfirm] = useState(''); const valid = useMemo(() => password.length >= 12 && password === confirm, [password, confirm])
   const [error, setError] = useState(''); const [done, setDone] = useState(false)
   async function submit(e: FormEvent) {
     e.preventDefault(); setError('')
+    if (oobCode) {
+      // Lien envoyé par Firebase (page d'action personnalisée).
+      const fb = await import('../lib/firebase')
+      try { await fb.confirmReset(oobCode, password); setDone(true); window.setTimeout(() => navigate('/login'), 1500) }
+      catch (reason) { setError(fb.firebaseMessage(reason, 'Lien invalide ou expiré.')) }
+      return
+    }
     try { await api('/auth/password/reset', { method: 'POST', body: JSON.stringify({ token, password }), suppressAuthEvent: true }); setDone(true); window.setTimeout(() => navigate('/login'), 1500) }
     catch (reason) { setError(reason instanceof Error ? reason.message : 'Lien invalide ou expiré.') }
   }
@@ -457,16 +549,40 @@ function GoogleButton({ onError }: { onError: (message: string) => void }) {
   const navigate = useNavigate()
   async function connect() {
     try {
-      const { idToken, user } = await (await import('../lib/firebase')).signInWithGoogle()
+      const fb = await import('../lib/firebase')
+      const { user } = await fb.signInWithGoogle().catch((reason) => { throw new Error(fb.firebaseMessage(reason, 'Connexion Google impossible.')) })
       const [firstName, ...rest] = (user.displayName || '').split(' ')
-      const result = await api<{ token:string; created?: boolean; student:{ id:string; firstName:string; lastName:string; email:string; avatar_url?:string } }>('/auth/firebase', { method:'POST', body:JSON.stringify({ idToken, firstName: firstName || undefined, lastName: rest.join(' ') || undefined }) })
-      persistSession(result.token, result.student)
+      await sessionFromFirebase(user, { firstName: firstName || undefined, lastName: rest.join(' ') || undefined })
       const me = await fetchMe().catch(() => null)
       // Compte neuf : mêmes étapes que l'inscription par e-mail (profil, règles, pseudo). Compte existant : fil.
       navigate(me && !me.username ? '/onboarding' : '/home')
     } catch (reason) { onError(reason instanceof Error ? reason.message : 'Connexion Google impossible.') }
   }
   return <SecondaryButton type="button" onClick={connect}>Continuer avec Google</SecondaryButton>
+}
+
+/** Page d'action Firebase (/auth/action) : confirmation d'adresse ou nouveau mot de passe. */
+export function FirebaseActionPage() {
+  const [params] = useSearchParams()
+  const mode = params.get('mode'); const code = params.get('oobCode') || ''
+  const [state, setState] = useState<'checking' | 'done' | 'error'>('checking'); const [message, setMessage] = useState('')
+  useEffect(() => {
+    if (mode !== 'verifyEmail') return
+    void import('../lib/firebase').then(async (fb) => {
+      try { await fb.applyCode(code); setState('done') } catch (reason) { setState('error'); setMessage(fb.firebaseMessage(reason, 'Ce lien est invalide ou a déjà été utilisé.')) }
+    })
+  }, [mode, code])
+  if (mode === 'resetPassword') return <ResetPasswordPage />
+  if (mode !== 'verifyEmail') return <AuthShell center><StatusIcon tone="error"><CircleAlert /></StatusIcon><Title subtitle="Ce lien n’est pas reconnu.">Lien invalide</Title><Link className="auth-btn auth-btn--primary" to="/login">Retour à la connexion</Link></AuthShell>
+  if (state === 'checking') return <AuthShell center><StatusIcon><img className="spin" src="/brand/auth/loader-circle.svg" alt="" /></StatusIcon><Title subtitle="Un instant, s’il vous plaît.">Vérification de votre adresse…</Title></AuthShell>
+  const ok = state === 'done'
+  return (
+    <AuthShell center>
+      <StatusIcon tone={ok ? 'success' : 'error'}>{ok ? <CheckIcon /> : <CircleAlert />}</StatusIcon>
+      <Title subtitle={ok ? 'Votre adresse est confirmée. Revenez sur la page d’inscription ou connectez-vous.' : message}>{ok ? 'Adresse vérifiée' : 'Impossible de vérifier ce lien'}</Title>
+      <Link className="auth-btn auth-btn--primary" to={readPending() ? '/verify-email' : '/login'}>Continuer</Link>
+    </AuthShell>
+  )
 }
 
 export function AuthCallbackPage() {

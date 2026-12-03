@@ -25,6 +25,10 @@ import { issueMemberToken } from './sessions.js';
 import { verifyFirebaseToken, isFirebaseConfigured } from '../../platform/firebaseAdmin.js';
 import { emails } from '../../platform/emails.js';
 import { isMailConfigured } from '../../platform/mailer.js';
+import bcrypt from 'bcrypt';
+import {
+  firebasePasswordReady, firebaseUserByEmail, hasPasswordProvider, checkFirebasePassword, setFirebasePassword, randomPassword,
+} from '../../platform/firebasePassword.js';
 
 export const authRouter = express.Router();
 export const meIdentityRouter = express.Router();
@@ -134,6 +138,70 @@ authRouter.post(['/firebase', '/google'], handler(async (req, res) => {
   const { status, body } = await firebaseSignIn(req);
   res.status(status);
   return body;
+}));
+
+// --- Mots de passe gérés par Firebase ------------------------------------------------
+const pattern = (email) => String(email || '').trim().replace(/[\\%_]/g, (c) => '\\' + c);
+const fullName = (s) => [s.first_name, s.last_name].filter(Boolean).join(' ').trim();
+
+/**
+ * Vérifie le mot de passe d'un membre : Firebase s'il y a un mot de passe Firebase,
+ * sinon l'ancien mot de passe Yann (repris alors dans Firebase).
+ * Renvoie { ok, firebase: bool, hasPassword: bool }.
+ */
+export async function verifyMemberPassword(student, password) {
+  const fb = await firebaseUserByEmail(student.email).catch(() => null);
+  if (fb && hasPasswordProvider(fb)) {
+    return { ok: Boolean(await checkFirebasePassword(student.email, password)), firebase: true, hasPassword: true };
+  }
+  const hash = String(student.password_hash || '');
+  const ok = hash.startsWith('$2') ? await bcrypt.compare(String(password || ''), hash).catch(() => false) : false;
+  if (ok && firebasePasswordReady()) {
+    setFirebasePassword({ email: student.email, password: String(password), displayName: fullName(student), emailVerified: true }).catch(() => {});
+  }
+  return { ok, firebase: false, hasPassword: hash.startsWith('$2') };
+}
+
+/**
+ * Reprise d'un ancien compte : le site ou l'app n'a pas pu se connecter à Firebase avec ce mot de passe.
+ * Si c'est le bon mot de passe Yann, le compte Firebase est créé (adresse considérée comme vérifiée)
+ * et l'app se reconnecte à Firebase.
+ */
+authRouter.post('/firebase/legacy', handler(async (req) => {
+  const email = String(req.body?.email || '').trim();
+  const password = String(req.body?.password || '');
+  if (!email || !password) throw httpError(400, 'Email et mot de passe requis');
+  const student = must(await db().from('students').select('*').ilike('email', pattern(email)).maybeSingle());
+  if (!student) throw httpError(401, 'Email ou mot de passe incorrect');
+  if (student.status === 'banned') throw httpError(403, 'Ce compte a été suspendu définitivement.', 'ACCOUNT_BANNED');
+  const fb = await firebaseUserByEmail(student.email);
+  if (fb && hasPasswordProvider(fb)) throw httpError(401, 'Email ou mot de passe incorrect');
+  const hash = String(student.password_hash || '');
+  if (!hash.startsWith('$2')) {
+    throw httpError(401, 'Ce compte a été créé avec Google. Connectez-vous avec Google, ou choisissez un mot de passe avec « Mot de passe oublié ».', 'GOOGLE_ACCOUNT');
+  }
+  if (!(await bcrypt.compare(password, hash).catch(() => false))) throw httpError(401, 'Email ou mot de passe incorrect');
+  if (!firebasePasswordReady()) throw httpError(503, 'La connexion est momentanément indisponible. Réessayez dans quelques minutes.');
+  await setFirebasePassword({ email: student.email, password, displayName: fullName(student), emailVerified: true });
+  return { migrated: true };
+}));
+
+/**
+ * Avant « Mot de passe oublié » (e-mail envoyé par Firebase depuis le site ou l'app) :
+ * un compte Yann sans compte Firebase en reçoit un, pour que Firebase puisse envoyer le lien.
+ * Réponse identique que l'adresse existe ou non.
+ */
+authRouter.post('/firebase/prepare-reset', handler(async (req) => {
+  const email = String(req.body?.email || '').trim();
+  if (!email || !email.includes('@')) throw httpError(400, 'Adresse e-mail invalide.');
+  if (!firebasePasswordReady()) return { ok: true };
+  const student = must(await db().from('students').select('id, email, first_name, last_name, status').ilike('email', pattern(email)).maybeSingle());
+  if (!student || student.status === 'banned') return { ok: true };
+  const fb = await firebaseUserByEmail(student.email);
+  if (!fb || !hasPasswordProvider(fb)) {
+    await setFirebasePassword({ email: student.email, password: randomPassword(), displayName: fullName(student), emailVerified: true });
+  }
+  return { ok: true };
 }));
 
 // --- Vérification d'e-mail (comptes à mot de passe Yann) -------------------------

@@ -429,6 +429,40 @@ test('Firebase : Google crée le compte, Apple se relie par e-mail vérifié, e-
   }
 });
 
+test('Firebase mot de passe : reprise d’un ancien compte et préparation de la récupération', async () => {
+  const { setFirebasePasswordBackend } = await import('../../platform/firebasePassword.js');
+  const bcrypt = (await import('bcrypt')).default;
+  const users = new Map();
+  const fakeAuth = {
+    async getUserByEmail(e) { const u = users.get(e); if (!u) { const err = new Error('absent'); err.code = 'auth/user-not-found'; throw err; } return u; },
+    async createUser({ email, password, emailVerified }) { const u = { uid: `fb-${users.size + 1}`, email, password, emailVerified, providerData: [{ providerId: 'password' }] }; users.set(email, u); return u; },
+    async updateUser(uid, patch) { for (const u of users.values()) if (u.uid === uid) { Object.assign(u, patch); if (patch.password && !u.providerData.some((p) => p.providerId === 'password')) u.providerData.push({ providerId: 'password' }); } },
+  };
+  setFirebasePasswordBackend({ isReady: () => true, auth: () => fakeAuth, check: async (e, pw) => (users.get(e)?.password === pw ? users.get(e).uid : null) });
+  try {
+    const email = `ancien.${Date.now()}@exemple.test`;
+    const id = await addStudent(db, { email });
+    await db.query('UPDATE students SET password_hash=$1 WHERE id=$2', [await bcrypt.hash('Ancien-mot-de-passe-1', 4), id]);
+
+    assert.equal((await call(null, 'POST', '/api/auth/firebase/legacy', { email, password: 'faux' })).status, 401);
+    assert.equal(users.size, 0);
+    const ok = await call(null, 'POST', '/api/auth/firebase/legacy', { email: email.toUpperCase(), password: 'Ancien-mot-de-passe-1' });
+    assert.equal(ok.status, 200);
+    assert.equal(users.get(email).password, 'Ancien-mot-de-passe-1');
+    assert.equal(users.get(email).emailVerified, true);
+    // Firebase fait désormais foi : l'ancien chemin est refusé.
+    assert.equal((await call(null, 'POST', '/api/auth/firebase/legacy', { email, password: 'Ancien-mot-de-passe-1' })).status, 401);
+
+    const autre = `oubli.${Date.now()}@exemple.test`;
+    await addStudent(db, { email: autre });
+    assert.deepEqual((await call(null, 'POST', '/api/auth/firebase/prepare-reset', { email: autre })).body, { ok: true });
+    assert.ok(users.get(autre));
+    assert.deepEqual((await call(null, 'POST', '/api/auth/firebase/prepare-reset', { email: `inconnu.${Date.now()}@exemple.test` })).body, { ok: true });
+  } finally {
+    setFirebasePasswordBackend();
+  }
+});
+
 test('vérification d’e-mail et alerte de nouvel appareil', async () => {
   const outbox = captureMail();
   const email = `verif.${Date.now()}@exemple.test`;

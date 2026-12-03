@@ -32,6 +32,8 @@ const RULES = {
   'POST /api/organization/login': { windowMs: 15 * 60e3, perIp: 30, perAccount: 8 },
   'POST /api/auth/firebase': { windowMs: 15 * 60e3, perIp: 40 },
   'POST /api/auth/google': { windowMs: 15 * 60e3, perIp: 40 },
+  'POST /api/auth/firebase/legacy': { windowMs: 15 * 60e3, perIp: 30, perAccount: 8 },
+  'POST /api/auth/firebase/prepare-reset': { windowMs: 60 * 60e3, perIp: 15, perAccount: 5, countAll: true },
   'POST /api/auth/register': { windowMs: 60 * 60e3, perIp: 15, countAll: true },
   'POST /api/organization/register': { windowMs: 60 * 60e3, perIp: 10, countAll: true },
   'POST /api/auth/password/reset': { windowMs: 15 * 60e3, perIp: 20 },

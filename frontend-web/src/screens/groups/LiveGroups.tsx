@@ -8,7 +8,8 @@ import { Choices, GroupWizard } from '../../features/groups/GroupWizard'
 import { joinChoices, postChoices } from '../../features/groups/wizard'
 import { Info, Link2, LogOut, Phone, Trash2, Video } from 'lucide-react'
 import { askConfirm } from '../../lib/confirm'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { onRealtime } from '../../lib/realtime'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '../../lib/api'
 import { useApi, invalidate } from '../../lib/useApi'
@@ -166,6 +167,34 @@ function Chat({ id, kind }: { id: string; kind: GroupKind }) {
   }
   const exit = useGroupExit(kind)
   const info = () => navigate(`${base(kind)}/${id}/infos`)
+  // « X est en train d’écrire… » et suppressions en direct (comme l'app).
+  const [ecrit, setEcrit] = useState<string | null>(null)
+  const finEcrit = useRef<number | undefined>(undefined)
+  const dernierSignal = useRef(0)
+  const signalerSaisie = () => {
+    const t = Date.now()
+    if (t - dernierSignal.current < 3000) return
+    dernierSignal.current = t
+    void api(`/students/${encodeURIComponent(myId())}/groups/${encodeURIComponent(id)}/typing`, { method: 'POST', body: '{}' }).catch(() => undefined)
+  }
+  useEffect(() => onRealtime((e) => {
+    const d = e.data as { groupId?: string; name?: string; deleted?: string }
+    if (String(d.groupId) !== String(id)) return
+    if (e.type === 'group:typing') {
+      window.clearTimeout(finEcrit.current)
+      setEcrit(d.name || 'Quelqu’un')
+      finEcrit.current = window.setTimeout(() => setEcrit(null), 6000)
+    } else if (e.type === 'group:post') {
+      setEcrit(null)
+      refresh()
+    }
+  }), [id, refresh])
+  const supprimer = async (postId: string) => {
+    try {
+      await api(`/students/${encodeURIComponent(myId())}/groups/${encodeURIComponent(id)}/feed/${encodeURIComponent(postId)}`, { method: 'DELETE' })
+      feed.setData((l) => (l || []).filter((p) => p.id !== postId))
+    } catch (e) { toast(err(e, 'Suppression impossible')) }
+  }
   const groupPerson = toPerson({ name: g.data?.name || '…' } as ApiAuthor, id)
   if (g.error) return <PaneScroll title="Groupe" back={base(kind)}><State title="Ce groupe est introuvable ou privé" text={err(g.error, '')} retry={g.refresh} /></PaneScroll>
   const messages: ChatMessage[] = [...(feed.data || [])].reverse().map((p) => ({
@@ -192,6 +221,10 @@ function Chat({ id, kind }: { id: string; kind: GroupKind }) {
         <button type="button" className="bn-wa-icon" aria-label="Informations" title="Informations" onClick={info}><Info size={20} /></button>
       </>}
       group
+      typing={Boolean(ecrit)}
+      typingLabel={ecrit ? `${ecrit} est en train d’écrire…` : undefined}
+      onTyping={isMember && !readOnly ? signalerSaisie : undefined}
+      onDeleteMessage={supprimer}
       messages={messages}
       loading={g.loading || (canRead && feed.loading)}
       error={Boolean(feed.error)}

@@ -5,7 +5,7 @@
  */
 import { locale } from './i18n'
 import { invalidate, mutateMatching } from './useApi'
-import { api, authToken, getSessionUser, persistSession, type YannUser } from './api'
+import { api, API_URL, ApiError, authToken, getSessionUser, persistSession, type YannUser } from './api'
 import type { Person } from '../data/people'
 import type { Post, Comment } from '../data/feed'
 
@@ -327,6 +327,29 @@ export async function toggleFavorite(postId: string): Promise<{ saved: boolean }
 }
 
 /** Envoi d'un fichier (photo, vidéo, audio, document) → URL publique. */
+/** Envoi avec progression (0 → 1), comme l'app : la bulle affiche le pourcentage. */
+export function uploadFileProgress(file: File, kind: 'media' | 'audio', onProgress: (ratio: number) => void): Promise<{ url: string; type?: string; thumbnail?: string | null }> {
+  const form = new FormData()
+  form.append('file', file)
+  form.append('userId', myId())
+  form.append('userType', 'student')
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', `${API_URL}/upload/${kind}`)
+    const token = authToken()
+    if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`)
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(Math.min(0.99, e.loaded / e.total)) }
+    xhr.onload = () => {
+      let body: { url?: string; error?: string } = {}
+      try { body = JSON.parse(xhr.responseText || '{}') } catch { /* réponse vide */ }
+      if (xhr.status >= 200 && xhr.status < 300 && body.url) { onProgress(1); resolve(body as { url: string }) }
+      else reject(new ApiError(body.error || 'Envoi impossible.', xhr.status))
+    }
+    xhr.onerror = () => reject(new ApiError('Connexion impossible. Vérifiez votre réseau puis réessayez.', 0))
+    xhr.send(form)
+  })
+}
+
 export async function uploadFile(file: File, kind: 'media' | 'avatar' | 'cover' | 'audio' = 'media'): Promise<{ url: string; type?: string; thumbnail?: string | null }> {
   const form = new FormData()
   form.append(kind === 'avatar' ? 'avatar' : kind === 'cover' ? 'cover' : 'file', file)

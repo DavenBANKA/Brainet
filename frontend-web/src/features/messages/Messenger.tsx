@@ -6,12 +6,16 @@
  */
 import { locale } from '../../lib/i18n'
 import { PageLoader } from '../../ui/PageLoader'
-import { ArrowLeft, Check, CheckCheck, Clock3, Compass, Copy, MessageSquarePlus, Paperclip, Plus, Search, SendHorizontal, Share2, Smile, Trash2, Users, X } from 'lucide-react'
+import { ArrowLeft, Check, CheckCheck, Clock3, Compass, Copy, EllipsisVertical, MessageSquarePlus, Paperclip, Plus, Search, SendHorizontal, Share2, Smile, Trash2, Users, X } from 'lucide-react'
+import { AttachMenu, EmojiPanel, Linkified, MediaViewer, MicButton, VoiceBar, VoiceNote, useVoiceRecorder } from './chatExtras'
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { fetchMyGroups } from '../../lib/groups'
-import { fetchConversations, isMe, toPerson, type ApiAuthor } from '../../lib/yann'
+import { fetchConversations, isMe, myId, toPerson, type ApiAuthor } from '../../lib/yann'
+import { api } from '../../lib/api'
+import { askConfirm } from '../../lib/confirm'
 import { useApi } from '../../lib/useApi'
+import { toast } from '../../lib/store'
 import type { Person } from '../../data/people'
 import { AppLayout } from '../../layout/AppLayout'
 import { Avatar } from '../../ui/Avatar'
@@ -37,9 +41,13 @@ const shortTime = (iso?: string | null) => {
   return d.toLocaleDateString(locale(), { day: '2-digit', month: '2-digit' })
 }
 
-function Row({ to, active, person, title, preview, time, unread }: { to: string; active: boolean; person: Person; title: string; preview: string; time?: string; unread?: number }) {
+function Row({ to, active, person, title, preview, time, unread, onMenu }: { to: string; active: boolean; person: Person; title: string; preview: string; time?: string; unread?: number; onMenu?: (x: number, y: number) => void }) {
+  const appui = useRef<number | undefined>(undefined)
   return (
-    <Link to={to} className={'bn-wa-row' + (active ? ' is-active' : '')} aria-current={active ? 'page' : undefined}>
+    <Link to={to} className={'bn-wa-row' + (active ? ' is-active' : '')} aria-current={active ? 'page' : undefined}
+      onContextMenu={onMenu ? (e) => { e.preventDefault(); onMenu(e.clientX, e.clientY) } : undefined}
+      onTouchStart={onMenu ? (e) => { const t = e.touches[0]; window.clearTimeout(appui.current); appui.current = window.setTimeout(() => onMenu(t.clientX, t.clientY), 480) } : undefined}
+      onTouchEnd={() => window.clearTimeout(appui.current)} onTouchMove={() => window.clearTimeout(appui.current)}>
       <Avatar person={person} size={48} />
       <span className="bn-wa-row__body">
         <span className="bn-wa-row__top">
@@ -66,6 +74,18 @@ function ListPane({ tab, activeId }: { tab: MessengerTab; activeId?: string }) {
     const t = window.setInterval(refreshConvs, 60_000) // secours du temps réel
     return () => window.clearInterval(t)
   }, [tab, refreshConvs])
+  // Appui long / clic droit sur une discussion : la supprimer (comme l'app).
+  const [menuConv, setMenuConv] = useState<{ id: string; x: number; y: number } | null>(null)
+  const supprimerConv = async (cid: string) => {
+    setMenuConv(null)
+    if (!(await askConfirm({ title: 'Supprimer cette conversation ?', text: 'Les messages disparaîtront de votre côté. Vous pourrez toujours réécrire à cette personne.', confirm: 'Supprimer', danger: true }))) return
+    try {
+      await api(`/messages/conversations/${encodeURIComponent(cid)}?userId=${encodeURIComponent(myId())}&userType=student`, { method: 'DELETE' })
+      toast('Conversation supprimée')
+      convs.refresh()
+      if (cid === activeId) navigate('/messages', { replace: true })
+    } catch (e) { toast(e instanceof Error ? e.message : 'Suppression impossible') }
+  }
   const needle = q.trim().toLocaleLowerCase('fr')
   const base = tabs.find((t) => t.id === tab)!.to
   const newTo = tab === 'messages' ? '/messages/nouveau' : `${base}/nouveau`
@@ -80,7 +100,7 @@ function ListPane({ tab, activeId }: { tab: MessengerTab; activeId?: string }) {
         const last = c.lastMessage
         const media = last?.media_type && last.media_type !== 'text'
         const preview = last ? `${isMe(last.sender_id) ? 'Vous : ' : ''}${media ? '📎 ' : ''}${last.content || (media ? 'Pièce jointe' : '')}` : 'Nouvelle discussion'
-        return <Row key={c.id} to={`/messages/conversations/${c.id}`} active={c.id === activeId} person={p} title={p.name} preview={preview} time={shortTime(last?.created_at || c.last_message_at)} unread={Number(c.unread_count ?? c.unreadCount ?? 0)} />
+        return <Row key={c.id} to={`/messages/conversations/${c.id}`} active={c.id === activeId} person={p} title={p.name} preview={preview} time={shortTime(last?.created_at || c.last_message_at)} unread={Number(c.unread_count ?? c.unreadCount ?? 0)} onMenu={(x, y) => setMenuConv({ id: c.id, x, y })} />
       })
   } else {
     rows = (groups.data || [])
@@ -92,6 +112,13 @@ function ListPane({ tab, activeId }: { tab: MessengerTab; activeId?: string }) {
   }
   return (
     <section className="bn-wa-list" aria-label="Discussions">
+      {menuConv ? (
+        <div className="bn-wa-menu-voile" onClick={() => setMenuConv(null)} onContextMenu={(e) => { e.preventDefault(); setMenuConv(null) }}>
+          <div role="menu" className="bn-wa-menu" style={{ left: Math.min(menuConv.x, window.innerWidth - 240), top: Math.min(menuConv.y, window.innerHeight - 80) }} onClick={(e) => e.stopPropagation()}>
+            <button type="button" role="menuitem" className="is-danger" onClick={() => void supprimerConv(menuConv.id)}><Trash2 size={17} /> Supprimer la conversation</button>
+          </div>
+        </div>
+      ) : null}
       <header className="bn-wa-list__head">
         <h1>Discussions</h1>
         <div className="bn-wa-list__actions">
@@ -171,7 +198,7 @@ export function PaneScroll({ title, back, children, actions }: { title: string; 
   )
 }
 
-export type ChatMessage = { id: string; mine: boolean; text?: string | null; time: string; author?: Person; mediaUrl?: string | null; mediaType?: string | null; read?: boolean; delivered?: boolean; pending?: boolean; failed?: boolean; moment?: { thumb?: string | null; text?: string } | null }
+export type ChatMessage = { id: string; mine: boolean; text?: string | null; time: string; author?: Person; mediaUrl?: string | null; mediaType?: string | null; read?: boolean; delivered?: boolean; pending?: boolean; failed?: boolean; progress?: number; moment?: { thumb?: string | null; text?: string } | null }
 
 /** Rappel du Moment auquel le message répond (miniature + libellé), comme Instagram. */
 function MomentRef({ mine, moment }: { mine: boolean; moment: { thumb?: string | null; text?: string } }) {
@@ -183,11 +210,12 @@ function MomentRef({ mine, moment }: { mine: boolean; moment: { thumb?: string |
   )
 }
 
-function Media({ url, type }: { url: string; type: string }) {
-  if (type.includes('image')) return <a href={url} target="_blank" rel="noopener noreferrer"><img src={url} alt="" className="bn-wa-media" /></a>
-  if (type.includes('video')) return <video src={url} controls playsInline className="bn-wa-media" />
-  if (type.includes('audio')) return <audio src={url} controls className="bn-wa-audio" />
-  return <a href={url} target="_blank" rel="noopener noreferrer" className="bn-wa-file"><Paperclip size={16} aria-hidden="true" /> Pièce jointe</a>
+function Media({ url, type, mine, progress, onOpen }: { url: string; type: string; mine: boolean; progress?: number; onOpen: (t: 'image' | 'video') => void }) {
+  const avance = progress != null && progress < 1 ? <span className="bn-wa-progress" aria-label={`Envoi ${Math.round(progress * 100)} %`}>{Math.round(progress * 100)} %</span> : null
+  if (type.includes('image')) return <button type="button" className="bn-wa-mediabtn" onClick={() => onOpen('image')} aria-label="Agrandir la photo"><img src={url} alt="" className="bn-wa-media" />{avance}</button>
+  if (type.includes('video')) return <button type="button" className="bn-wa-mediabtn" onClick={() => onOpen('video')} aria-label="Lire la vidéo"><video src={url} muted playsInline preload="metadata" className="bn-wa-media" /><span className="bn-wa-mediabtn__play" aria-hidden="true">▶</span>{avance}</button>
+  if (type.includes('audio')) return <>{avance}<VoiceNote url={url} mine={mine} /></>
+  return <a href={url} target="_blank" rel="noopener noreferrer" className="bn-wa-file"><Paperclip size={16} aria-hidden="true" /> {decodeURIComponent(url.split('/').pop()?.split('?')[0] || 'Pièce jointe').replace(/^\d{10,}[-_]/, '')}{avance}</a>
 }
 
 const dayLabel = (iso: string) => {
@@ -201,8 +229,14 @@ const dayLabel = (iso: string) => {
 
 /** Discussion : en-tête, messages (seule zone qui défile), barre de saisie. */
 export function ChatPane({
-  back, person, title, subtitle, onTitle, actions, messages, loading, error, onRetry, onSend, onAttach, footer, group, onDeleteMessage, onTyping, typing,
+  back, person, title, subtitle, onTitle, actions, messages, loading, error, onRetry, onSend, onAttach, footer, group, onDeleteMessage, onTyping, typing, onVoice, menuItems, typingLabel,
 }: {
+  /** Texte affiché pendant la saisie (groupes : « Awa est en train d’écrire… »). */
+  typingLabel?: string
+  /** Message vocal enregistré (micro). */
+  onVoice?: (audio: Blob) => Promise<void>
+  /** Menu ⋯ de l'en-tête (bloquer, supprimer la conversation…). */
+  menuItems?: { label: string; danger?: boolean; onClick: () => void }[]
   back: string
   person: Person
   title: string
@@ -245,6 +279,34 @@ export function ChatPane({
   const area = useRef<HTMLTextAreaElement>(null)
   const file = useRef<HTMLInputElement>(null)
   const stick = useRef(true)
+  const [emojis, setEmojis] = useState(false)
+  const [pieces, setPieces] = useState(false)
+  const [viewer, setViewer] = useState<{ url: string; type: 'image' | 'video' } | null>(null)
+  const [menuTete, setMenuTete] = useState(false)
+  const voix = useVoiceRecorder()
+  const insererEmoji = (e: string) => {
+    const el = area.current
+    const debut = el?.selectionStart ?? text.length
+    const fin = el?.selectionEnd ?? text.length
+    setText((t) => t.slice(0, debut) + e + t.slice(fin))
+    onTyping?.()
+    window.requestAnimationFrame(() => { el?.focus(); const p = debut + e.length; el?.setSelectionRange(p, p) })
+  }
+  const choisirFichier = (accept: string, capture?: boolean) => {
+    setPieces(false)
+    const el = file.current
+    if (!el) return
+    el.accept = accept
+    if (capture) el.setAttribute('capture', 'environment'); else el.removeAttribute('capture')
+    el.click()
+  }
+  const enregistrer = async () => {
+    try { await voix.start() } catch (e) { toast(e instanceof Error ? e.message : 'Micro indisponible') }
+  }
+  const envoyerVoix = async () => {
+    const b = await voix.send()
+    if (b && onVoice) { stick.current = true; await onVoice(b) }
+  }
   useLayoutEffect(() => {
     const el = scroller.current
     if (el && stick.current) el.scrollTop = el.scrollHeight
@@ -282,8 +344,8 @@ export function ChatPane({
           {group && !m.mine && first && m.author ? <Avatar person={m.author} size={28} className="bn-wa-msg__avatar" /> : group && !m.mine ? <span className="bn-wa-msg__spacer" /> : null}
           <div className={'bn-wa-bubble' + (m.pending ? ' is-pending' : '')}>
             {group && !m.mine && first && m.author ? <p className="bn-wa-bubble__author">{m.author.name}<VerifiedMark show={m.author.verified} /></p> : null}
-            {m.moment ? <MomentRef mine={m.mine} moment={m.moment} /> : m.mediaUrl ? <Media url={m.mediaUrl} type={(m.mediaType || '').toLowerCase()} /> : null}
-            {m.text ? <p className="bn-wa-bubble__text">{m.text}</p> : null}
+            {m.moment ? <MomentRef mine={m.mine} moment={m.moment} /> : m.mediaUrl ? <Media url={m.mediaUrl} type={(m.mediaType || '').toLowerCase()} mine={m.mine} progress={m.pending ? m.progress : undefined} onOpen={(t) => setViewer({ url: m.mediaUrl!, type: t })} /> : null}
+            {m.text ? <p className="bn-wa-bubble__text"><Linkified text={m.text} /></p> : null}
             <span className="bn-wa-bubble__meta">
               {new Date(m.time).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })}
               {m.mine ? (m.failed ? <X size={14} className="is-failed" aria-label="Échec de l’envoi" />
@@ -320,33 +382,54 @@ export function ChatPane({
           <Avatar person={person} size={40} />
           <span>
             <span className="bn-wa-chat__name">{title}</span>
-            {typing ? <span className="bn-wa-chat__sub is-typing">est en train d’écrire…</span> : subtitle ? <span className="bn-wa-chat__sub">{subtitle}</span> : null}
+            {typing ? <span className="bn-wa-chat__sub is-typing">{typingLabel || 'est en train d’écrire…'}</span> : subtitle ? <span className="bn-wa-chat__sub">{subtitle}</span> : null}
           </span>
         </button>
-        <div className="bn-wa-chat__actions">{actions}</div>
+        <div className="bn-wa-chat__actions">
+          {actions}
+          {menuItems?.length ? (
+            <span className="bn-wa-headmenu">
+              <button type="button" className="bn-wa-icon" aria-label="Plus d’options" title="Plus d’options" aria-expanded={menuTete} onClick={() => setMenuTete((v) => !v)}><EllipsisVertical size={20} /></button>
+              {menuTete ? <>
+                <div className="bn-wa-menu-voile is-clear" onClick={() => setMenuTete(false)} />
+                <div role="menu" className="bn-wa-menu bn-wa-menu--head">
+                  {menuItems.map((it) => <button key={it.label} type="button" role="menuitem" className={it.danger ? 'is-danger' : undefined} onClick={() => { setMenuTete(false); it.onClick() }}>{it.label}</button>)}
+                </div>
+              </> : null}
+            </span>
+          ) : null}
+        </div>
       </header>
       <div ref={scroller} className="bn-wa-chat__scroll" aria-live="polite" onScroll={(e) => { const el = e.currentTarget; stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80 }}>
         {loading ? <PageLoader compact label="Chargement des messages…" /> : error ? (
           <p className="bn-wa-note">Les messages n’ont pas pu être chargés. {onRetry ? <button type="button" className="bn-wa-link" onClick={onRetry}>Réessayer</button> : null}</p>
         ) : !messages.length ? <p className="bn-wa-note">Aucun message pour l’instant. Dites bonjour 👋</p> : <Fragment>{items}</Fragment>}
       </div>
-      {footer ?? (onSend ? (
-        <form className="bn-wa-compose" onSubmit={(e) => { e.preventDefault(); void send() }}>
-          <div className="bn-wa-compose__field">
-            <button type="button" className="bn-wa-icon" aria-label="Insérer un émoji" title="Émoji" onClick={() => { setText((t) => t + '🙂'); area.current?.focus() }}><Smile size={22} /></button>
-            <textarea ref={area} rows={1} value={text} placeholder="Écrire un message" aria-label="Écrire un message"
-              onChange={(e) => { setText(e.target.value); if (e.target.value.trim()) onTyping?.() }}
-              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send() } }} />
-            {onAttach ? (
-              <>
-                <button type="button" className="bn-wa-icon" aria-label="Joindre un fichier" title="Joindre un fichier" onClick={() => file.current?.click()}><Paperclip size={20} /></button>
-                <input ref={file} type="file" hidden accept="image/*,video/*,audio/*,.pdf,.doc,.docx" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) { stick.current = true; void onAttach(f) } }} />
-              </>
-            ) : null}
-          </div>
-          <button type="submit" className="bn-wa-send" aria-label="Envoyer" title="Envoyer" disabled={sending || !text.trim()}><SendHorizontal size={20} /></button>
-        </form>
-      ) : null)}
+      {viewer ? <MediaViewer url={viewer.url} type={viewer.type} onClose={() => setViewer(null)} /> : null}
+      {footer ?? (onSend ? (voix.state === 'recording' ? (
+        <div className="bn-wa-compose"><VoiceBar seconds={voix.seconds} onCancel={() => void voix.cancel()} onSend={() => void envoyerVoix()} /></div>
+      ) : (
+        <div className="bn-wa-composewrap">
+          {emojis ? <EmojiPanel onPick={insererEmoji} /> : null}
+          <form className="bn-wa-compose" onSubmit={(e) => { e.preventDefault(); void send() }}>
+            <div className="bn-wa-compose__field">
+              <button type="button" className={'bn-wa-icon' + (emojis ? ' is-active' : '')} aria-label="Émojis" aria-expanded={emojis} title="Émojis" onClick={() => setEmojis((v) => !v)}><Smile size={22} /></button>
+              <textarea ref={area} rows={1} value={text} placeholder="Écrire un message" aria-label="Écrire un message"
+                onChange={(e) => { setText(e.target.value); if (e.target.value.trim()) onTyping?.() }}
+                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send() } }} />
+              {onAttach ? (
+                <span className="bn-wa-attachwrap">
+                  <button type="button" className="bn-wa-icon" aria-label="Joindre un fichier" title="Joindre un fichier" aria-expanded={pieces} onClick={() => setPieces((v) => !v)}><Paperclip size={20} /></button>
+                  {pieces ? <AttachMenu onPick={choisirFichier} onClose={() => setPieces(false)} /> : null}
+                  <input ref={file} type="file" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) { stick.current = true; void onAttach(f) } }} />
+                </span>
+              ) : null}
+            </div>
+            {onVoice && !text.trim() ? <MicButton onClick={() => void enregistrer()} disabled={sending} />
+              : <button type="submit" className="bn-wa-send" aria-label="Envoyer" title="Envoyer" disabled={sending || !text.trim()}><SendHorizontal size={20} /></button>}
+          </form>
+        </div>
+      )) : null)}
     </div>
   )
 }

@@ -687,3 +687,47 @@
 @media (prefers-reduced-motion: reduce) { .bn-wa-msg.is-new .bn-wa-bubble, .bn-wa-menu { animation: none; } }
 
 .bn-wa-chat__sub.is-typing { color: #25d366; font-style: italic; }
+
+/* ───── Fonctions reprises de l'app (émojis, vocaux, visionneuse, pièces jointes, menu ⋯) ───── */
+.bn-wa-composewrap { flex: none; display: flex; flex-direction: column; }
+.bn-wa-emojis { border-top: 1px solid var(--etat-selection); background: var(--surface-fond); padding: 6px 12px 0; }
+.bn-wa-emojis .EmojiPickerReact { --epr-bg-color: var(--surface-fond); --epr-category-label-bg-color: var(--surface-fond); --epr-text-color: var(--texte-principal); --epr-search-input-bg-color: var(--etat-survol); border: 0 !important; }
+.bn-wa-icon.is-active { color: var(--texte-principal); background: var(--etat-selection); }
+.bn-wa-menu-voile.is-clear { background: transparent; }
+.bn-wa-attachwrap, .bn-wa-headmenu { position: relative; display: inline-flex; }
+.bn-wa-attach { position: absolute; bottom: 48px; right: 0; z-index: 61; min-width: 210px; padding: 6px; border-radius: 14px; background: var(--fond-surface, #1f1f1f); border: 1px solid var(--etat-selection); box-shadow: 0 10px 40px rgba(0,0,0,.35); animation: bn-wa-pop .16s ease-out; }
+[data-theme='light'] .bn-wa-attach, [data-theme='light'] .bn-wa-menu { background: #fff; box-shadow: 0 10px 40px rgba(0,0,0,.14); }
+.bn-wa-attach button { display: flex; width: 100%; align-items: center; gap: 10px; height: 42px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; font-size: 14px; cursor: pointer; text-align: left; }
+.bn-wa-attach button:hover, .bn-wa-attach button:focus-visible { background: rgba(127,127,127,.14); }
+.bn-wa-menu--head { position: absolute; top: 44px; right: 0; left: auto; z-index: 61; min-width: 230px; }
+
+.bn-wa-voicebar { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 0 0 4px; }
+.bn-wa-voicebar__dot { width: 10px; height: 10px; border-radius: 50%; background: #ff4f4f; animation: bn-wa-pulse 1s ease-in-out infinite; }
+.bn-wa-voicebar__time { font-variant-numeric: tabular-nums; font-weight: 500; }
+.bn-wa-voicebar__hint { flex: 1; color: var(--texte-secondaire); font-size: 14px; }
+@keyframes bn-wa-pulse { 50% { opacity: .3; } }
+
+.bn-wa-voice { display: flex; align-items: center; gap: 10px; min-width: 220px; max-width: 300px; padding: 4px 0 18px; }
+.bn-wa-voice__play { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--texte-principal); color: var(--surface-fond); cursor: pointer; }
+.bn-wa-voice.is-mine .bn-wa-voice__play { background: #f2f2f2; color: #111; }
+[data-theme='light'] .bn-wa-voice.is-mine .bn-wa-voice__play { background: #111; color: #fff; }
+.bn-wa-voice__wave { flex: 1; height: 28px; display: flex; align-items: center; gap: 2px; cursor: pointer; }
+.bn-wa-voice__wave span { flex: 1; min-width: 2px; border-radius: 2px; background: currentColor; opacity: .35; }
+.bn-wa-voice__wave span.is-on { opacity: 1; }
+.bn-wa-voice__time { font-size: 12px; opacity: .75; font-variant-numeric: tabular-nums; min-width: 34px; text-align: right; }
+
+.bn-wa-mediabtn { position: relative; display: block; padding: 0; border: 0; background: none; cursor: zoom-in; color: inherit; }
+.bn-wa-mediabtn__play { position: absolute; left: 50%; top: calc(50% - 8px); transform: translate(-50%, -50%); width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 18px; }
+.bn-wa-progress { position: absolute; right: 8px; top: 8px; padding: 2px 8px; border-radius: 999px; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.bn-wa-file { position: relative; }
+.bn-wa-file .bn-wa-progress { position: static; margin-left: 6px; }
+.bn-wa-linktext { color: inherit !important; text-decoration: underline !important; text-underline-offset: 2px; word-break: break-all; }
+
+.bn-wa-viewer { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: rgba(0,0,0,.92); animation: bn-wa-pop .16s ease-out; }
+.bn-wa-viewer img, .bn-wa-viewer video { max-width: 94vw; max-height: 90vh; border-radius: 6px; display: block; }
+.bn-wa-viewer__close { position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .bn-wa-voicebar__dot, .bn-wa-attach, .bn-wa-viewer { animation: none; } }
+.bn-wa-emojis .EmojiPickerReact .epr-emoji-category-label { text-transform: none; font-weight: 500; font-size: 13px; color: var(--texte-secondaire); }
+.bn-wa-emojis .EmojiPickerReact { --epr-search-border-color: var(--etat-selection); --epr-search-border-color-active: var(--texte-discret); --epr-highlight-color: var(--texte-principal); }
+.bn-wa-emojis input { border: 1px solid var(--etat-selection) !important; border-radius: 12px !important; box-shadow: none !important; outline: none !important; }
+.bn-wa-emojis input:focus { border-color: var(--texte-discret) !important; }

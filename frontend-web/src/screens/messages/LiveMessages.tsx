@@ -1,13 +1,14 @@
 import { useCalls } from '../../features/calls/CallProvider'
 /** Messages réels façon WhatsApp : liste + discussion (API /api/messages), nouveau message, pièces jointes. */
-import { Ban, Phone, UserRound, Video } from 'lucide-react'
+import { Ban, Phone, Video } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useApi } from '../../lib/useApi'
 import {
-  fetchConversations, fetchMessages, isMe, mediaUrl, myId, openConversation, searchUsers, sendMessage, toPerson, unblockUser, uploadFile,
+  fetchConversations, fetchMessages, isMe, mediaUrl, myId, openConversation, searchUsers, sendMessage, toPerson, unblockUser, uploadFileProgress,
 } from '../../lib/yann'
 import { api } from '../../lib/api'
+import { askConfirm } from '../../lib/confirm'
 import { onRealtime } from '../../lib/realtime'
 import { toast } from '../../lib/store'
 import { ChatPane, Messenger, PaneScroll, type ChatMessage } from '../../features/messages/Messenger'
@@ -123,16 +124,38 @@ function Chat({ id }: { id: string }) {
   }
   const attach = async (f: File) => {
     const type = f.type.startsWith('image') ? 'image' : f.type.startsWith('video') ? 'video' : f.type.startsWith('audio') ? 'audio' : 'file'
-    // Aperçu local dans la discussion pendant le transfert.
-    const local: ChatMessage = { id: `local-${Date.now()}`, mine: true, text: '', time: new Date().toISOString(), pending: true, mediaUrl: URL.createObjectURL(f), mediaType: type }
+    // Aperçu local dans la discussion pendant le transfert, avec le pourcentage envoyé.
+    const local: ChatMessage = { id: `local-${Date.now()}`, mine: true, text: '', time: new Date().toISOString(), pending: true, progress: 0, mediaUrl: URL.createObjectURL(f), mediaType: type }
     setAttente((l) => [...l, local])
     try {
-      const r = await uploadFile(f, f.type.startsWith('audio') ? 'audio' : 'media')
+      const r = await uploadFileProgress(f, type === 'audio' ? 'audio' : 'media', (p) => setAttente((l) => l.map((x) => (x.id === local.id ? { ...x, progress: p } : x))))
       await send('', { url: r.url, type }, local)
     } catch (e) {
       setAttente((l) => l.map((x) => (x.id === local.id ? { ...x, pending: false, failed: true } : x)))
       toast(e instanceof Error ? e.message : 'Envoi impossible')
     }
+  }
+  // Message vocal : envoyé comme un fichier audio.
+  const voix = async (b: Blob) => {
+    const ext = b.type.includes('mp4') ? 'm4a' : b.type.includes('ogg') ? 'ogg' : 'webm'
+    await attach(new File([b], `vocal-${Date.now()}.${ext}`, { type: b.type || 'audio/webm' }))
+  }
+  const bloquee = Boolean(conv?.blockedByMe)
+  const basculerBlocage = async () => {
+    try {
+      await api(`/messages/conversations/${encodeURIComponent(id)}/${bloquee ? 'unblock' : 'block'}`, { method: 'POST', body: JSON.stringify({ userId: myId(), userType: 'student' }) })
+      toast(bloquee ? 'Contact débloqué' : 'Contact bloqué')
+      convs.refresh()
+    } catch (e) { toast(e instanceof Error ? e.message : 'Action impossible') }
+  }
+  const supprimerConversation = async () => {
+    if (!(await askConfirm({ title: 'Supprimer cette conversation ?', text: 'Les messages disparaîtront de votre côté. Vous pourrez toujours réécrire à cette personne.', confirm: 'Supprimer', danger: true }))) return
+    try {
+      await api(`/messages/conversations/${encodeURIComponent(id)}?userId=${encodeURIComponent(myId())}&userType=student`, { method: 'DELETE' })
+      toast('Conversation supprimée')
+      convs.refresh()
+      navigate('/messages', { replace: true })
+    } catch (e) { toast(e instanceof Error ? e.message : 'Suppression impossible') }
   }
   const supprimer = async (mid: string) => {
     try {
@@ -152,7 +175,6 @@ function Chat({ id }: { id: string }) {
       actions={<>
         <button type="button" className="bn-wa-icon" aria-label="Appel audio" title="Appel audio" disabled={calls.busy} onClick={() => calls.start({ conversationId: id, kind: 'audio', title: person.name, avatar: (conv?.otherParticipant as { avatar_url?: string | null } | undefined)?.avatar_url })}><Phone size={20} /></button>
         <button type="button" className="bn-wa-icon" aria-label="Appel vidéo" title="Appel vidéo" disabled={calls.busy} onClick={() => calls.start({ conversationId: id, kind: 'video', title: person.name, avatar: (conv?.otherParticipant as { avatar_url?: string | null } | undefined)?.avatar_url })}><Video size={20} /></button>
-        {profileHref ? <button type="button" className="bn-wa-icon" aria-label="Voir le profil" title="Voir le profil" onClick={() => navigate(profileHref)}><UserRound size={20} /></button> : null}
       </>}
       messages={list}
       loading={msgs.loading}
@@ -160,7 +182,13 @@ function Chat({ id }: { id: string }) {
       onRetry={msgs.refresh}
       onSend={(t) => send(t)}
       onAttach={attach}
+      onVoice={voix}
       onDeleteMessage={supprimer}
+      menuItems={[
+        ...(profileHref ? [{ label: 'Voir le profil', onClick: () => navigate(profileHref) }] : []),
+        { label: bloquee ? 'Débloquer ce contact' : 'Bloquer ce contact', onClick: () => void basculerBlocage() },
+        { label: 'Supprimer la conversation', danger: true, onClick: () => void supprimerConversation() },
+      ]}
       footer={conv?.blockedByMe ? (
         <div className="bn-wa-footer">
           <Ban size={18} aria-hidden="true" /> Vous avez bloqué ce compte.

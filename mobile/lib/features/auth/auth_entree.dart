@@ -7,6 +7,7 @@ import '../../core/session.dart';
 import '../../ui/icons.dart';
 import '../../ui/tokens.dart';
 import 'auth_common.dart';
+import 'auth_verification.dart';
 import 'auth_recuperation.dart';
 import 'auth_ui.dart';
 
@@ -116,6 +117,8 @@ class _ConnexionScreenState extends State<ConnexionScreen> {
     try {
       await s.authenticate(email.text, motDePasse.text);
       if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
+    } on EmailNonVerifie catch (e) {
+      if (mounted) Navigator.push(context, versEcran(AttenteConfirmationScreen(email: e.email)));
     } catch (e) {
       if (mounted) setState(() => erreur = messageErreur(e));
     } finally {
@@ -478,12 +481,28 @@ class _ProfilEtapeScreenState extends State<ProfilEtapeScreen> {
         if (genre != null) 'gender': _valeursGenre[genre],
       };
       if (widget.onSuivant == null) {
-        await s.register({
-          'firstName': prenom.text.trim(),
-          'lastName': nom.text.trim(),
-          'email': widget.email,
-          'password': widget.motDePasse,
-        });
+        try {
+          await s.register({
+            'firstName': prenom.text.trim(),
+            'lastName': nom.text.trim(),
+            'email': widget.email,
+            'password': widget.motDePasse,
+          });
+        } on EmailNonVerifie catch (e) {
+          // Compte Firebase créé : la session s'ouvre une fois l'adresse confirmée.
+          if (!mounted) return;
+          await Navigator.push(context, versEcran(AttenteConfirmationScreen(
+            email: e.email,
+            prenom: prenom.text.trim(),
+            nom: nom.text.trim(),
+            apresConnexion: () async {
+              try {
+                await s.api.patch('/api/me/personal', {'birthDate': iso});
+              } catch (_) {}
+            },
+          )));
+          return;
+        }
       }
       try {
         await s.api.patch('/api/me/personal', {'birthDate': iso});

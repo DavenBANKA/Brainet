@@ -57,7 +57,7 @@ class _RecuperationScreenState extends State<RecuperationScreen> with CompteAReb
       erreur = null;
     });
     try {
-      await SessionScope.of(context).api.post('/api/auth/password/forgot', {'email': champ.text.trim()});
+      await SessionScope.of(context).motDePasseOublie(champ.text);
       if (!mounted) return;
       setState(() => etat = EtatRecuperation.envoyee);
       demarrerCompte();

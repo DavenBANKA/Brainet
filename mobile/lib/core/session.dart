@@ -10,6 +10,40 @@ import 'package:firebase_core/firebase_core.dart';
 import 'api.dart';
 import 'temps_reel.dart';
 import 'push.dart';
+import 'firebase.dart';
+
+/// L'adresse du compte doit être confirmée (lien envoyé par Firebase).
+class EmailNonVerifie implements Exception {
+  final String email;
+  const EmailNonVerifie(this.email);
+  @override
+  String toString() => 'Confirmez votre adresse e-mail : un lien vous a été envoyé à $email.';
+}
+
+bool erreurIdentifiants(String code) =>
+    const {'invalid-credential', 'wrong-password', 'user-not-found', 'invalid-login-credentials', 'INVALID_LOGIN_CREDENTIALS'}.contains(code);
+
+/// Message clair pour chaque erreur Firebase.
+String messageFirebase(FirebaseAuthException e) {
+  switch (e.code) {
+    case 'invalid-email':
+      return 'Adresse e-mail invalide.';
+    case 'email-already-in-use':
+      return 'Un compte existe déjà avec cette adresse. Connectez-vous, ou utilisez « Mot de passe oublié ».';
+    case 'weak-password':
+      return 'Mot de passe trop faible.';
+    case 'user-disabled':
+      return 'Ce compte a été désactivé. Contactez le support.';
+    case 'too-many-requests':
+      return 'Trop de tentatives. Patientez quelques minutes puis réessayez.';
+    case 'network-request-failed':
+      return 'Connexion réseau impossible. Vérifiez votre connexion Internet.';
+    case 'operation-not-allowed':
+      return 'Ce mode de connexion n’est pas activé. Contactez le support.';
+    default:
+      return erreurIdentifiants(e.code) ? 'Email ou mot de passe incorrect' : 'Une erreur est survenue. Réessayez.';
+  }
+}
 
 abstract class TokenStore {
   Future<String?> read();
@@ -141,13 +175,42 @@ class Session extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Connexion par e-mail et mot de passe : Firebase (référence des mots de passe),
+  /// avec reprise des comptes créés avant Firebase.
   Future<void> authenticate(String email, String password) async {
+    if (!await configureFirebase()) {
+      await _connexionHistorique(email, password);
+      return;
+    }
+    final auth = FirebaseAuth.instance;
+    User? u;
+    try {
+      u = (await auth.signInWithEmailAndPassword(email: email.trim(), password: password)).user;
+    } on FirebaseAuthException catch (e) {
+      if (!erreurIdentifiants(e.code)) throw ApiException(messageFirebase(e));
+      // Compte créé avant Firebase : repris dans Firebase si le mot de passe est le bon.
+      await api.post('/api/auth/firebase/legacy', {'email': email.trim(), 'password': password});
+      try {
+        u = (await auth.signInWithEmailAndPassword(email: email.trim(), password: password)).user;
+      } on FirebaseAuthException catch (e2) {
+        throw ApiException(messageFirebase(e2));
+      }
+    }
+    if (u == null) throw const ApiException('Connexion impossible. Réessayez.');
+    if (!u.emailVerified) {
+      try {
+        await u.sendEmailVerification();
+      } catch (_) {}
+      throw EmailNonVerifie(u.email ?? email.trim());
+    }
+    await connexionFirebase(u);
+  }
+
+  Future<void> _connexionHistorique(String email, String password) async {
     final result = await api.post('/api/auth/unified-login', {
       'email': email.trim(),
       'password': password,
     });
-    // Profil complet (/me) lu AVANT de prévenir l'interface : sinon l'écran
-    // d'étapes s'affichait un instant, le temps de savoir que le profil est complet.
     await accept(
       result['token'],
       Map<String, dynamic>.from(result['user']),
@@ -161,13 +224,66 @@ class Session extends ChangeNotifier {
     }
   }
 
+  /// Session Yann à partir du compte Firebase (adresse vérifiée).
+  Future<void> connexionFirebase(User u, {String? prenom, String? nom}) async {
+    final idToken = await u.getIdToken(true);
+    final r = await api.post('/api/auth/firebase', {
+      'idToken': idToken,
+      if (prenom != null && prenom.isNotEmpty) 'firstName': prenom,
+      if (nom != null && nom.isNotEmpty) 'lastName': nom,
+    });
+    // Profil complet (/me) lu AVANT de prévenir l'interface : sinon l'écran
+    // d'étapes s'affichait un instant, le temps de savoir que le profil est complet.
+    await accept(r['token'], Map<String, dynamic>.from(r['student']), 'student', notifier: false);
+    try {
+      await refreshUser();
+    } catch (_) {
+      notifyListeners();
+    }
+  }
+
+  /// Inscription : compte Firebase + e-mail de confirmation envoyé par Firebase.
+  /// La session Yann s'ouvre une fois l'adresse confirmée ([connexionFirebase]).
   Future<void> register(Map<String, dynamic> data) async {
-    final result = await api.post('/api/auth/register', data);
-    await accept(
-      result['token'],
-      Map<String, dynamic>.from(result['student']),
-      'student',
-    );
+    if (!await configureFirebase()) {
+      final result = await api.post('/api/auth/register', data);
+      await accept(result['token'], Map<String, dynamic>.from(result['student']), 'student');
+      return;
+    }
+    final email = '${data['email']}'.trim();
+    try {
+      final cred = await FirebaseAuth.instance.createUserWithEmailAndPassword(email: email, password: '${data['password']}');
+      final u = cred.user;
+      if (u == null) throw const ApiException('Inscription impossible. Réessayez.');
+      final nomComplet = '${data['firstName'] ?? ''} ${data['lastName'] ?? ''}'.trim();
+      if (nomComplet.isNotEmpty) {
+        try {
+          await u.updateDisplayName(nomComplet);
+        } catch (_) {}
+      }
+      try {
+        await u.sendEmailVerification();
+      } catch (_) {}
+    } on FirebaseAuthException catch (e) {
+      throw ApiException(messageFirebase(e));
+    }
+    throw EmailNonVerifie(email);
+  }
+
+  /// « Mot de passe oublié » : lien envoyé par Firebase.
+  Future<void> motDePasseOublie(String email) async {
+    if (!await configureFirebase()) {
+      await api.post('/api/auth/password/forgot', {'email': email.trim()});
+      return;
+    }
+    // Les anciens comptes Yann reçoivent d'abord un compte Firebase, pour que Firebase envoie le lien.
+    await api.post('/api/auth/firebase/prepare-reset', {'email': email.trim()});
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email.trim());
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'user-not-found') return;
+      throw ApiException(messageFirebase(e));
+    }
   }
 
   Future<void> accept(

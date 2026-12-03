@@ -2,6 +2,7 @@
 // cours, envoyé, échec) et 11 Résultat (lien ouvert depuis l'e-mail).
 import 'dart:async';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -309,4 +310,115 @@ class _ResultatEmailScreenState extends State<ResultatEmailScreen> {
             ],
           ),
       };
+}
+
+
+/// Attente de la confirmation de l'adresse (lien envoyé par Firebase) après
+/// l'inscription ou une connexion avec une adresse non confirmée.
+/// L'écran détecte seul la confirmation, puis ouvre la session Yann.
+class AttenteConfirmationScreen extends StatefulWidget {
+  const AttenteConfirmationScreen({super.key, required this.email, this.prenom, this.nom, this.apresConnexion});
+  final String email;
+  final String? prenom;
+  final String? nom;
+  /// Après l'ouverture de la session (ex. date de naissance de l'inscription).
+  final Future<void> Function()? apresConnexion;
+  @override
+  State<AttenteConfirmationScreen> createState() => _AttenteConfirmationScreenState();
+}
+
+class _AttenteConfirmationScreenState extends State<AttenteConfirmationScreen> with CompteARebours<AttenteConfirmationScreen> {
+  Timer? _veille;
+  bool occupe = false;
+  String? erreur;
+  String? info;
+
+  @override
+  void initState() {
+    super.initState();
+    secondes = 60;
+    demarrerCompte();
+    _veille = Timer.periodic(const Duration(seconds: 4), (_) => verifier(false));
+  }
+
+  @override
+  void dispose() {
+    _veille?.cancel();
+    super.dispose();
+  }
+
+  Future<void> verifier(bool manuel) async {
+    final u = FirebaseAuth.instance.currentUser;
+    if (u == null || occupe) {
+      if (manuel && u == null) setState(() => erreur = 'Session expirée. Reconnectez-vous avec votre e-mail et votre mot de passe.');
+      return;
+    }
+    try {
+      await u.reload();
+      final frais = FirebaseAuth.instance.currentUser;
+      if (frais != null && frais.emailVerified) {
+        await terminer(frais);
+      } else if (manuel && mounted) {
+        setState(() => erreur = 'Votre adresse n’est pas encore confirmée. Ouvrez le lien reçu par e-mail, puis réessayez.');
+      }
+    } catch (e) {
+      if (manuel && mounted) setState(() => erreur = messageErreur(e));
+    }
+  }
+
+  Future<void> terminer(User u) async {
+    _veille?.cancel();
+    setState(() {
+      occupe = true;
+      erreur = null;
+    });
+    final s = SessionScope.of(context);
+    try {
+      await s.connexionFirebase(u, prenom: widget.prenom, nom: widget.nom);
+      await widget.apresConnexion?.call();
+      if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          occupe = false;
+          erreur = messageErreur(e);
+        });
+      }
+    }
+  }
+
+  Future<void> renvoyer() async {
+    final u = FirebaseAuth.instance.currentUser;
+    if (u == null) return;
+    try {
+      await u.sendEmailVerification();
+      if (!mounted) return;
+      setState(() {
+        info = 'Un nouveau lien vient d’être envoyé.';
+        erreur = null;
+        secondes = 60;
+      });
+      demarrerCompte();
+    } on FirebaseAuthException catch (e) {
+      if (mounted) setState(() => erreur = messageFirebase(e));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AuthPage(
+      contenu: [
+        const SymboleEtat(icone: YannIcons.courrier),
+        Introduction('Confirmez votre adresse e-mail', description: 'Un lien de confirmation a été envoyé à ${widget.email}. Ouvrez-le : cet écran se mettra à jour tout seul.'),
+        const Aide('Vous ne voyez pas le message ? Pensez à vérifier vos courriers indésirables.'),
+        if (info != null) AlerteYann(info!),
+        if (erreur != null) AlerteYann(erreur!, erreur: true),
+      ],
+      actions: [
+        BoutonYann('J’ai confirmé mon adresse', onPressed: occupe ? null : () => verifier(true), enCours: occupe ? 'Connexion…' : null),
+        BoutonYann('Ouvrir ma messagerie', secondaire: true, onPressed: () => unawaited(ouvrirMessagerie())),
+        LienAction(libelleRenvoi, attenue: secondes > 0, onTap: secondes > 0 ? null : renvoyer),
+      ],
+    );
+  }
 }

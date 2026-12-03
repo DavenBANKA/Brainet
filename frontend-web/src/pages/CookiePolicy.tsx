@@ -94,7 +94,7 @@ export function CookiePolicyPage() {
 
         <h2>7. Vos droits</h2>
         <p>Vous disposez d’un droit d’accès, de rectification, d’effacement, d’opposition et de portabilité sur vos données. Pour les exercer, écrivez-nous depuis le Centre d’aide (Aide › Assistance). Vous pouvez aussi adresser une réclamation à l’autorité de protection des données de votre pays (en France, la CNIL : cnil.fr).</p>
-        <p>Voir aussi : <Link to={authToken() ? '/help/confidentialite' : '/terms'}>Politique de confidentialité</Link> · <Link to={authToken() ? '/help/conditions' : '/terms'}>Conditions d’utilisation</Link></p>
+        <p>Voir aussi : <Link to="/faq">Foire aux questions (FAQ)</Link> · <Link to={authToken() ? '/help/confidentialite' : '/terms'}>Politique de confidentialité</Link> · <Link to={authToken() ? '/help/conditions' : '/terms'}>Conditions d’utilisation</Link></p>
       </article>
     </main>
   )

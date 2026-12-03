@@ -77,7 +77,7 @@ export async function notifyStudentPush({ recipientId, title, body, data = {} })
   let recipientInternal = String(recipientId);
   let nonLues = 0;
   try {
-    const { data: st } = await supabase.from('students').select('id, uid').or(`id.eq.${uid},uid.eq.${uid}`).limit(1);
+    const { data: st } = await byStudentKey(supabase.from('students').select('id, uid'), uid).limit(1);
     if (st?.[0]?.id) recipientInternal = String(st[0].id);
     const cles = [...new Set([String(recipientId), String(uid), recipientInternal])];
     const { count } = await supabase.from('student_notifications').select('id', { count: 'exact', head: true }).in('student_id', cles).eq('read', false);

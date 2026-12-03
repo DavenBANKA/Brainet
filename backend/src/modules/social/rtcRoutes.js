@@ -58,7 +58,7 @@ const h = (f) => async (req, res) => {
 
 async function profil(id) {
   try {
-    const { data } = await db().from('students').select('id, uid, first_name, last_name, avatar_url, settings').or(`id.eq.${id},uid.eq.${id}`).limit(1);
+    const { data } = await db().from('students').select('id, uid, first_name, last_name, avatar_url, settings').or(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id)) ? `id.eq.${id},uid.eq.${id}` : `uid.eq.${id}`).limit(1);
     const s = data?.[0];
     if (!s) return { id: String(id), name: 'Membre' };
     return { id: String(id), name: [s.first_name, s.last_name].filter(Boolean).join(' ') || s.settings?.username || 'Membre', username: s.settings?.username || null, avatar_url: s.avatar_url || null };

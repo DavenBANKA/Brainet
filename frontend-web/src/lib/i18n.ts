@@ -11,8 +11,12 @@ export type Lang = 'fr' | 'en'
 const KEY = 'brainet_lang'
 const DICT = EN as Record<string, string>
 
+/** Langue choisie dans Paramètres > Langue ; sinon celle du navigateur (français s'il est en français, anglais sinon). */
 export function getLang(): Lang {
-  return prefStorage.get(KEY) === 'en' ? 'en' : 'fr'
+  const choisie = prefStorage.get(KEY)
+  if (choisie === 'en' || choisie === 'fr') return choisie
+  const langues = navigator.languages?.length ? navigator.languages : [navigator.language || 'fr']
+  return langues[0]?.toLowerCase().startsWith('fr') ? 'fr' : 'en'
 }
 
 export function setLang(lang: Lang) {

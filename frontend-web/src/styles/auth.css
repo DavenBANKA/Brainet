@@ -151,17 +151,3 @@ span.auth-progress__label { cursor: default; }
 .auth-criteria b:empty { display: inline-block; width: 9px; height: 9px; margin: 0 1px 0 1px; border: 1px solid rgba(255,255,255,.42); border-radius: 50%; vertical-align: -1px; }
 .auth-referral { line-height: 15px; } .auth-referral summary { display: flex; width: max-content; height: 15px; }
 
-.auth-lang {
-  align-self: flex-start;
-  margin-top: 12px;
-  padding: 6px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 999px;
-  background: none;
-  color: inherit;
-  font: 500 13px/1 inherit;
-  cursor: pointer;
-}
-.auth-lang:hover {
-  background: rgba(255, 255, 255, 0.08);
-}

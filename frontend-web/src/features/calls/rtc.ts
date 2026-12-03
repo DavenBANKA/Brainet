@@ -27,14 +27,23 @@ export class Mesh {
   screen = false
   onChange: () => void = () => {}
   private pending = new Map<string, RTCIceCandidateInit[]>()
+  private reconnectTimers = new Map<string, number>()
+  private restarted = new Set<string>()
 
   /** `videoSlot` : réserver une voie vidéo (appels), pour ouvrir la caméra en cours d'appel. */
   constructor(private target: { callId?: string; liveId?: string }, private ice: RTCIceServer[], private videoSlot = false) {}
 
+  get reconnecting() {
+    for (const pc of this.peers.values()) {
+      if (pc.iceConnectionState === 'disconnected' || pc.connectionState === 'disconnected') return true
+    }
+    return false
+  }
+
   async startLocal(video: boolean, audio = true) {
     this.local = await navigator.mediaDevices.getUserMedia({
       audio: audio ? { echoCancellation: true, noiseSuppression: true, autoGainControl: true } : false,
-      video: video ? { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' } : false,
+      video: video ? { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 30 }, facingMode: 'user' } : false,
     })
     this.video = this.local.getVideoTracks()[0] || null
     this.onChange()
@@ -45,10 +54,38 @@ export class Mesh {
     return api('/rtc/signal', { method: 'POST', body: JSON.stringify({ ...this.target, to, data }) }).catch(() => undefined)
   }
 
+  private clearReconnect(id: string) {
+    const t = this.reconnectTimers.get(id)
+    if (t) { window.clearTimeout(t); this.reconnectTimers.delete(id) }
+  }
+
+  private scheduleIceRestart(id: string, pc: RTCPeerConnection) {
+    if (this.reconnectTimers.has(id) || this.restarted.has(id)) return
+    const timer = window.setTimeout(async () => {
+      this.reconnectTimers.delete(id)
+      if (this.peers.get(id) !== pc) return
+      if (!['disconnected', 'failed'].includes(pc.iceConnectionState) && !['disconnected', 'failed'].includes(pc.connectionState)) return
+      this.restarted.add(id)
+      try {
+        const offer = await pc.createOffer({ iceRestart: true })
+        await pc.setLocalDescription(offer)
+        await this.send(id, { type: 'offer', sdp: offer.sdp || '' })
+      } catch {
+        this.drop(id)
+      }
+    }, 2500)
+    this.reconnectTimers.set(id, timer)
+  }
+
   private peer(id: string, receiveOnly = false) {
     let pc = this.peers.get(id)
     if (pc) return pc
-    pc = new RTCPeerConnection({ iceServers: this.ice })
+    pc = new RTCPeerConnection({
+      iceServers: this.ice,
+      iceCandidatePoolSize: 4,
+      bundlePolicy: 'max-bundle',
+      rtcpMuxPolicy: 'require',
+    })
     this.peers.set(id, pc)
     if (this.local) for (const t of this.local.getTracks()) pc.addTrack(t, this.local)
     else if (receiveOnly) { pc.addTransceiver('video', { direction: 'recvonly' }); pc.addTransceiver('audio', { direction: 'recvonly' }) }
@@ -62,8 +99,29 @@ export class Mesh {
       this.remote.set(id, s)
       this.onChange()
     }
+    pc.oniceconnectionstatechange = () => {
+      if (!pc) return
+      if (pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') {
+        this.clearReconnect(id)
+        this.restarted.delete(id)
+      } else if (pc.iceConnectionState === 'disconnected' || pc.iceConnectionState === 'failed') {
+        this.scheduleIceRestart(id, pc)
+      }
+      this.onChange()
+    }
     pc.onconnectionstatechange = () => {
-      if (pc && ['failed', 'closed'].includes(pc.connectionState)) this.drop(id)
+      if (!pc) return
+      if (pc.connectionState === 'connected') {
+        this.clearReconnect(id)
+        this.restarted.delete(id)
+      } else if (pc.connectionState === 'disconnected') {
+        this.scheduleIceRestart(id, pc)
+      } else if (pc.connectionState === 'failed') {
+        if (!this.restarted.has(id)) this.scheduleIceRestart(id, pc)
+        else this.drop(id)
+      } else if (pc.connectionState === 'closed') {
+        this.drop(id)
+      }
       this.onChange()
     }
     return pc
@@ -95,6 +153,10 @@ export class Mesh {
     if (s.type === 'offer' && s.reset) this.drop(from)
     const pc = this.peer(from, receiveOnly)
     if (s.type === 'offer') {
+      // Protection glare SDP : si une offre locale est déjà en cours, rollback propre.
+      if (pc.signalingState !== 'stable') {
+        await pc.setLocalDescription({ type: 'rollback' }).catch(() => undefined)
+      }
       await pc.setRemoteDescription({ type: 'offer', sdp: s.sdp })
       // Voie vidéo réservée par l'autre : on peut y envoyer notre caméra plus tard.
       if (this.videoSlot) {
@@ -109,6 +171,7 @@ export class Mesh {
       this.pending.delete(from)
       if (this.videoSlot) void this.send(from, { type: 'state', cam: Boolean(this.video) && !this.screen, screen: this.screen })
     } else if (s.type === 'answer') {
+      if (pc.signalingState !== 'have-local-offer') return
       await pc.setRemoteDescription({ type: 'answer', sdp: s.sdp })
       for (const c of this.pending.get(from) || []) await pc.addIceCandidate(c).catch(() => undefined)
       this.pending.delete(from)
@@ -120,6 +183,8 @@ export class Mesh {
   }
 
   drop(id: string) {
+    this.clearReconnect(id)
+    this.restarted.delete(id)
     this.peers.get(id)?.close()
     this.peers.delete(id)
     this.remote.delete(id)

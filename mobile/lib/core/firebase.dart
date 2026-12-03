@@ -1,8 +1,12 @@
+import 'dart:io' show Platform;
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
 Future<bool> configureFirebase() async {
   if (Firebase.apps.isNotEmpty) return true;
+  // Tests : pas de Firebase natif (l'initialisation attendrait sans fin).
+  if (!kIsWeb && Platform.environment.containsKey('FLUTTER_TEST')) return false;
   const key = String.fromEnvironment('FIREBASE_API_KEY');
   if (key.isEmpty) {
     // Android : configuration native (android/app/google-services.json).

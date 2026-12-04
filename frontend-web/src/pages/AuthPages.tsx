@@ -547,6 +547,8 @@ function StatusIcon({ children, tone = 'neutral' }: { children: React.ReactNode;
 
 function GoogleButton({ onError }: { onError: (message: string) => void }) {
   const navigate = useNavigate()
+  // Google Identity Services prêt avant le clic (sur téléphone, la fenêtre doit s'ouvrir tout de suite).
+  useEffect(() => { void import('../lib/firebase').then((m) => m.preloadGoogle()).catch(() => undefined) }, [])
   async function connect() {
     try {
       const fb = await import('../lib/firebase')

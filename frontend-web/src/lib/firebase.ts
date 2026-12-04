@@ -1,6 +1,6 @@
 import { initializeApp, getApps } from 'firebase/app'
 import {
-  getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+  getAuth, GoogleAuthProvider, signInWithPopup, signInWithCredential, signInWithEmailAndPassword, createUserWithEmailAndPassword,
   sendEmailVerification, sendPasswordResetEmail, updateProfile, confirmPasswordReset, verifyPasswordResetCode,
   applyActionCode, onAuthStateChanged, type User,
 } from 'firebase/auth'
@@ -51,13 +51,63 @@ export function firebaseMessage(reason: unknown, fallback = 'Une erreur est surv
     'auth/operation-not-allowed': 'Ce mode de connexion n’est pas activé. Contactez le support.',
   }
   if (messages[code]) return messages[code]
+  if (code.startsWith('gis/') && reason instanceof Error) return reason.message
   return reason instanceof Error && !code ? reason.message : fallback
 }
 
 const CREDENTIAL_ERRORS = new Set(['auth/invalid-credential', 'auth/invalid-login-credentials', 'auth/wrong-password', 'auth/user-not-found'])
 export const isCredentialError = (reason: unknown) => CREDENTIAL_ERRORS.has((reason as { code?: string })?.code || '')
 
+/* Connexion Google sur téléphone : la fenêtre Firebase (firebaseapp.com) échoue dans les navigateurs
+   mobiles qui cloisonnent le stockage (« missing initial state »). On passe alors par Google Identity
+   Services, qui ouvre directement accounts.google.com et rend la main au site sans redirection. */
+const GOOGLE_WEB_CLIENT_ID = import.meta.env.VITE_GOOGLE_WEB_CLIENT_ID || '660766549988-g4mco8qnessagidaq98kpc8i86d4k0f4.apps.googleusercontent.com'
+type GisTokenResponse = { access_token?: string; error?: string; error_description?: string }
+type GisWindow = { google?: { accounts?: { oauth2?: { initTokenClient: (cfg: {
+  client_id: string; scope: string; prompt?: string
+  callback: (r: GisTokenResponse) => void
+  error_callback?: (e: { type?: string }) => void
+}) => { requestAccessToken: (o?: { prompt?: string }) => void } } } } }
+
+let gis: Promise<void> | null = null
+/** Charge Google Identity Services à l'avance (le clic doit ouvrir la fenêtre sans attendre). */
+export function preloadGoogle(): Promise<void> {
+  if ((window as unknown as GisWindow).google?.accounts?.oauth2) return Promise.resolve()
+  if (!gis) {
+    gis = new Promise((resolve, reject) => {
+      const tag = document.createElement('script')
+      tag.src = 'https://accounts.google.com/gsi/client'
+      tag.async = true
+      tag.onload = () => resolve()
+      tag.onerror = () => { gis = null; reject(new Error('Connexion Google indisponible. Vérifiez votre connexion Internet.')) }
+      document.head.appendChild(tag)
+    })
+  }
+  return gis
+}
+
+const mobile = () => typeof window !== 'undefined' && (window.matchMedia?.('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent))
+
+function googleAccessToken(): Promise<string> {
+  const oauth2 = (window as unknown as GisWindow).google?.accounts?.oauth2
+  if (!oauth2) return Promise.reject(new Error('Connexion Google indisponible. Réessayez.'))
+  return new Promise((resolve, reject) => {
+    const client = oauth2.initTokenClient({
+      client_id: GOOGLE_WEB_CLIENT_ID,
+      scope: 'openid email profile',
+      callback: (r) => (r.access_token ? resolve(r.access_token) : reject(Object.assign(new Error('Connexion Google impossible.'), { code: `gis/${r.error || 'inconnu'}` }))),
+      error_callback: (e) => reject(Object.assign(new Error(e?.type === 'popup_closed' ? 'Connexion annulée.' : e?.type === 'popup_failed_to_open' ? 'Autorisez les fenêtres pour ce site, puis réessayez.' : 'Connexion Google impossible.'), { code: `gis/${e?.type || 'inconnu'}` })),
+    })
+    client.requestAccessToken({ prompt: 'select_account' })
+  })
+}
+
 export async function signInWithGoogle() {
+  if (mobile() && (window as unknown as GisWindow).google?.accounts?.oauth2) {
+    const token = await googleAccessToken()
+    const credential = await signInWithCredential(auth(), GoogleAuthProvider.credential(null, token))
+    return { idToken: await credential.user.getIdToken(), user: credential.user }
+  }
   const provider = new GoogleAuthProvider()
   provider.setCustomParameters({ prompt: 'select_account' })
   const credential = await signInWithPopup(auth(), provider)

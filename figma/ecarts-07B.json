@@ -1,0 +1,938 @@
+{
+ "192-37651": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-37754": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-37789": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-37829": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-37877": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-37930": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-37988": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-38140": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-38195": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-38255": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-38313": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-38376": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-38427": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-38483": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-38546": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-38614": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-38661": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-38713": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-38776": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-38933": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-39036": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-39139": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-39191": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-39244": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-39293": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-39342": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-39389": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-39441": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-39518": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-44942": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-44986": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-45030": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-45074": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-45118": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-45162": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-45208": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-45252": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-45296": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-45340": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-45384": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-45428": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-45689": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-45791": {
+  "tolerance": null,
+  "strict": null
+ },
+ "192-45839": {
+  "tolerance": null,
+  "strict": null
+ },
+ "233-42950": {
+  "tolerance": null,
+  "strict": null
+ },
+ "233-43015": {
+  "tolerance": null,
+  "strict": null
+ },
+ "233-43078": {
+  "tolerance": null,
+  "strict": null
+ },
+ "233-43123": {
+  "tolerance": null,
+  "strict": null
+ },
+ "233-43169": {
+  "tolerance": null,
+  "strict": null
+ },
+ "233-43236": {
+  "tolerance": null,
+  "strict": null
+ },
+ "233-43304": {
+  "tolerance": null,
+  "strict": null
+ },
+ "233-43366": {
+  "tolerance": null,
+  "strict": null
+ },
+ "255-46649": {
+  "tolerance": null,
+  "strict": null
+ },
+ "255-46723": {
+  "tolerance": null,
+  "strict": null
+ },
+ "255-46797": {
+  "tolerance": null,
+  "strict": null
+ },
+ "255-46871": {
+  "tolerance": null,
+  "strict": null
+ },
+ "255-46945": {
+  "tolerance": null,
+  "strict": null
+ },
+ "255-46991": {
+  "tolerance": null,
+  "strict": null
+ },
+ "255-47037": {
+  "tolerance": null,
+  "strict": null
+ },
+ "255-47107": {
+  "tolerance": null,
+  "strict": null
+ },
+ "255-47177": {
+  "tolerance": null,
+  "strict": null
+ },
+ "255-47247": {
+  "tolerance": null,
+  "strict": null
+ },
+ "255-47479": {
+  "tolerance": null,
+  "strict": null
+ },
+ "255-47534": {
+  "tolerance": null,
+  "strict": null
+ },
+ "255-47587": {
+  "tolerance": null,
+  "strict": null
+ },
+ "255-47640": {
+  "tolerance": null,
+  "strict": null
+ },
+ "255-47693": {
+  "tolerance": null,
+  "strict": null
+ },
+ "255-47746": {
+  "tolerance": null,
+  "strict": null
+ },
+ "255-47801": {
+  "tolerance": null,
+  "strict": null
+ },
+ "255-47854": {
+  "tolerance": null,
+  "strict": null
+ },
+ "255-47907": {
+  "tolerance": null,
+  "strict": null
+ },
+ "255-47960": {
+  "tolerance": null,
+  "strict": null
+ },
+ "255-48013": {
+  "tolerance": null,
+  "strict": null
+ },
+ "255-48048": {
+  "tolerance": null,
+  "strict": null
+ },
+ "255-48083": {
+  "tolerance": null,
+  "strict": null
+ },
+ "255-48118": {
+  "tolerance": null,
+  "strict": null
+ },
+ "255-48153": {
+  "tolerance": null,
+  "strict": null
+ },
+ "255-48188": {
+  "tolerance": null,
+  "strict": null
+ },
+ "255-48223": {
+  "tolerance": null,
+  "strict": null
+ },
+ "255-48258": {
+  "tolerance": null,
+  "strict": null
+ },
+ "258-45864": {
+  "tolerance": null,
+  "strict": null
+ },
+ "258-45941": {
+  "tolerance": null,
+  "strict": null
+ },
+ "258-46018": {
+  "tolerance": null,
+  "strict": null
+ },
+ "258-46116": {
+  "tolerance": null,
+  "strict": null
+ },
+ "258-46214": {
+  "tolerance": null,
+  "strict": null
+ },
+ "258-46269": {
+  "tolerance": null,
+  "strict": null
+ },
+ "258-46324": {
+  "tolerance": null,
+  "strict": null
+ },
+ "258-46380": {
+  "tolerance": null,
+  "strict": null
+ },
+ "258-46437": {
+  "tolerance": null,
+  "strict": null
+ },
+ "258-46468": {
+  "tolerance": null,
+  "strict": null
+ },
+ "258-46499": {
+  "tolerance": null,
+  "strict": null
+ },
+ "258-46577": {
+  "tolerance": null,
+  "strict": null
+ },
+ "258-46656": {
+  "tolerance": null,
+  "strict": null
+ },
+ "258-46685": {
+  "tolerance": null,
+  "strict": null
+ },
+ "258-46714": {
+  "tolerance": null,
+  "strict": null
+ },
+ "258-46754": {
+  "tolerance": null,
+  "strict": null
+ },
+ "258-46795": {
+  "tolerance": null,
+  "strict": null
+ },
+ "258-46873": {
+  "tolerance": null,
+  "strict": null
+ },
+ "258-46951": {
+  "tolerance": null,
+  "strict": null
+ },
+ "258-47002": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-161308": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-161371": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-161419": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-161471": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-161548": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-161592": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-161705": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-161752": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-161800": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-161867": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-161924": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-161982": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-162042": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-162099": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-162225": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-162286": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-162346": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-162407": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-162509": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-162581": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-162815": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-162983": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-163085": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-163322": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-163460": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-163598": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-163739": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-163892": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-164039": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-164281": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-164326": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-164376": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-164490": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-164538": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-164668": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-164717": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-164775": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-164859": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-164917": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-165034": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-165158": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-165285": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-165408": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-165597": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-165723": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-165850": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-166166": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-166479": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-166797": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-167119": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-167257": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-167388": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-167554": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-167772": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-167801": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-167883": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-168075": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-168161": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-168251": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-168336": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-168498": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-168655": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-168772": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-168815": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-168899": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-168989": {
+  "tolerance": null,
+  "strict": null
+ },
+ "283-169084": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-68725": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-68806": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-68903": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-68993": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-69077": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-69119": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-69207": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-69330": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-69492": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-69577": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-69667": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-69753": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-69943": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-70020": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-70048": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-70261": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-70423": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-70546": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-70676": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-70900": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-71122": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-71338": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-71556": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-71667": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-71778": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-71950": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-72057": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-72168": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-72276": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-72378": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-72439": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-72531": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-72590": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-72642": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-72726": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-72778": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-72895": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-72947": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-72995": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-73146": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-73246": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-73356": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-73450": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-73542": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-73634": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-73779": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-73848": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-73955": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-74096": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-74153": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-74223": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-74286": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-74349": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-74412": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-74540": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-74599": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-74661": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-74721": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-74780": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-74847": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-74897": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-74947": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-75062": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-75108": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-75190": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-75246": {
+  "tolerance": null,
+  "strict": null
+ },
+ "289-75295": {
+  "tolerance": null,
+  "strict": null
+ }
+}

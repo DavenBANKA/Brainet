@@ -1,0 +1,58 @@
+# Compilation de l'app Android de Yann (APK + AAB signés) sur le VPS, sans GitHub Actions.
+# Variables à saisir dans hPanel (jamais dans un fichier) :
+#   GH_TOKEN                   jeton GitHub (lecture + écriture sur DavenBANKA/Brainet)
+#   ANDROID_KEYSTORE_BASE64    clé d'envoi .jks encodée en base64
+#   ANDROID_KEYSTORE_PASSWORD  ANDROID_KEY_ALIAS  ANDROID_KEY_PASSWORD
+#   BRANCH                     (facultatif, Daven-backend par défaut)
+# Résultat : branche mobile-builds (Yann.apk / Yann.aab découpés en morceaux de 45 Mo + SHA256SUMS).
+services:
+  apk:
+    image: ghcr.io/cirruslabs/flutter:stable
+    restart: "no"
+    environment:
+      GH_TOKEN: ${GH_TOKEN:-}
+      BRANCH: ${BRANCH:-Daven-backend}
+      ANDROID_KEYSTORE_BASE64: ${ANDROID_KEYSTORE_BASE64:-}
+      ANDROID_KEYSTORE_PASSWORD: ${ANDROID_KEYSTORE_PASSWORD:-}
+      ANDROID_KEY_ALIAS: ${ANDROID_KEY_ALIAS:-}
+      ANDROID_KEY_PASSWORD: ${ANDROID_KEY_PASSWORD:-}
+      GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx3g
+    volumes:
+      - gradle:/root/.gradle
+      - pub:/root/.pub-cache
+    entrypoint: ["bash", "-c"]
+    command:
+      - |
+        set -e
+        echo "== Compilation Yann : début $$(date -u +%H:%M:%S)"
+        if [ -z "$$GH_TOKEN" ]; then echo "ERREUR : variable GH_TOKEN manquante dans le projet"; exit 1; fi
+        if [ -z "$$ANDROID_KEYSTORE_BASE64" ]; then echo "ERREUR : variable ANDROID_KEYSTORE_BASE64 manquante (clé de signature)"; exit 1; fi
+        rm -rf /tmp/src /tmp/sortie
+        git clone -q --depth 1 --branch "$$BRANCH" "https://x-access-token:$$GH_TOKEN@github.com/DavenBANKA/Brainet.git" /tmp/src
+        cd /tmp/src/mobile
+        echo "== Code : $$(git log -1 --format='%h %s' | cut -c1-80)"
+        flutter --version | head -1
+        flutter pub get > /dev/null
+        echo "$$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/upload.jks
+        printf 'storeFile=upload.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$$ANDROID_KEYSTORE_PASSWORD" "$$ANDROID_KEY_ALIAS" "$$ANDROID_KEY_PASSWORD" > android/key.properties
+        V=$$(grep '^version' pubspec.yaml | cut -d' ' -f2 | cut -d+ -f1)
+        echo "== Version $$V : APK"
+        flutter build apk --release --dart-define=API_BASE_URL=https://api.horyzonshq.tech --dart-define=YANN_VERSION=$$V
+        echo "== Version $$V : AAB"
+        flutter build appbundle --release --dart-define=API_BASE_URL=https://api.horyzonshq.tech --dart-define=YANN_VERSION=$$V
+        rm -f android/app/upload.jks android/key.properties
+        mkdir -p /tmp/sortie
+        cp build/app/outputs/flutter-apk/app-release.apk /tmp/sortie/Yann.apk
+        cp build/app/outputs/bundle/release/app-release.aab /tmp/sortie/Yann.aab
+        cd /tmp/sortie
+        sha256sum Yann.apk Yann.aab > SHA256SUMS
+        split -b 45m -d Yann.apk Yann.apk.part && split -b 45m -d Yann.aab Yann.aab.part && rm Yann.apk Yann.aab
+        git init -q -b mobile-builds
+        git config user.name "yann-apk"
+        git config user.email "yann-apk@users.noreply.github.com"
+        git add -A && git commit -q -m "Livraison mobile $$V (VPS)"
+        git push -q -f "https://x-access-token:$$GH_TOKEN@github.com/DavenBANKA/Brainet.git" mobile-builds
+        echo "== LIVRAISON OK : version $$V sur mobile-builds, fin $$(date -u +%H:%M:%S)"
+volumes:
+  gradle:
+  pub:

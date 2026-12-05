@@ -138,7 +138,7 @@ class _ComposeurMessageState extends State<ComposeurMessage> {
             if (widget.simple)
               ValueListenableBuilder<TextEditingValue>(
                 valueListenable: widget.controleur,
-                builder: (_, v, _) => _BoutonEnvoi(actif: v.text.trim().isNotEmpty && !widget.occupe, occupe: widget.occupe, onTap: () => widget.onAction('envoyer')),
+                builder: (_, v, _) => _BoutonEnvoi(actif: v.text.trim().isNotEmpty && !widget.occupe, occupe: widget.occupe, fond: sombre ? Colors.white : c.texte, encre: sombre ? Colors.black : c.fond, onTap: () => widget.onAction('envoyer')),
               )
             else
             ValueListenableBuilder<TextEditingValue>(
@@ -229,8 +229,10 @@ class _Icone extends StatelessWidget {
 
 /// Bouton d'envoi des commentaires et réponses : rond dégradé, flèche qui s'élève, roue pendant l'envoi.
 class _BoutonEnvoi extends StatelessWidget {
-  const _BoutonEnvoi({required this.actif, required this.occupe, required this.onTap});
+  const _BoutonEnvoi({required this.actif, required this.occupe, required this.fond, required this.encre, required this.onTap});
   final bool actif, occupe;
+  // Même pastille unie que la messagerie (pas de dégradé).
+  final Color fond, encre;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) => Semantics(
@@ -250,15 +252,11 @@ class _BoutonEnvoi extends StatelessWidget {
               child: Container(
                 width: 48,
                 height: 48,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF4F8EF7), Color(0xFF7B5CFA), Color(0xFFE1306C)]),
-                  boxShadow: actif ? const [BoxShadow(color: Color(0x557B5CFA), blurRadius: 12, offset: Offset(0, 4))] : const [],
-                ),
+                decoration: BoxDecoration(shape: BoxShape.circle, color: fond),
                 child: Center(
                   child: occupe
-                      ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white))
-                      : const Icon(Icons.arrow_upward_rounded, color: Colors.white, size: 25),
+                      ? SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.2, color: encre))
+                      : Icon(Icons.send_rounded, color: encre, size: 22),
                 ),
               ),
             ),

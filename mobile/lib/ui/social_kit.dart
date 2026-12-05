@@ -5,7 +5,10 @@
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
+import '../core/systeme.dart';
 
 import 'icons.dart';
 import 'lecteur_fil.dart';
@@ -111,7 +114,7 @@ class EnTeteFil extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.only(top: 3),
               child: Row(children: [
-                Touche(libelle: 'Notifications', onTap: onNotifications, taille: 36, child: const Pictogramme(picCloche, taille: Size(19, 19))),
+                Touche(libelle: 'Notifications', onTap: onNotifications, taille: 36, child: PointNonLu(Systeme.notificationsNonLues, child: const Pictogramme(picCloche, taille: Size(19, 19)))),
                 Touche(libelle: 'Paramètres', onTap: onParametres, taille: 36, child: const Pictogramme(picReglages, taille: Size(19, 19))),
                 Touche(libelle: 'Informations', onTap: onInformations, taille: 36, child: const Pictogramme(picInfo, taille: Size(19, 19))),
               ]),
@@ -1462,7 +1465,7 @@ class NavigationInferieure extends StatelessWidget {
             onglet(Destination.accueil, 'Accueil', Pictogramme(active == Destination.accueil ? picAccueilActif : picAccueil)),
             onglet(Destination.explorer, 'Explorer', Pictogramme(active == Destination.explorer ? picExplorerActif : picExplorer)),
             onglet(Destination.reels, 'Reels', Pictogramme(active == Destination.reels ? picReelsActif : picReels)),
-            onglet(Destination.messages, 'Messages', Pictogramme(active == Destination.messages ? picMessagesActif : picMessages)),
+            onglet(Destination.messages, 'Messages', PointNonLu(Systeme.messagesNonLus, child: Pictogramme(active == Destination.messages ? picMessagesActif : picMessages))),
             onglet(
               Destination.profil,
               'Profil',
@@ -1496,3 +1499,36 @@ String initialesDe(String nom) => nom
 
 /// Limite utilitaire.
 double borne(double v, double a, double b) => math.min(b, math.max(a, v));
+
+
+/// Petit point rouge (comme Instagram / Facebook) posé sur une icône quand il y a du non-lu, sans chiffre.
+class PointNonLu extends StatelessWidget {
+  const PointNonLu(this.nombre, {super.key, required this.child});
+  final ValueListenable<int> nombre;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(
+        valueListenable: nombre,
+        builder: (context, n, enfant) => Stack(clipBehavior: Clip.none, children: [
+          enfant!,
+          if (n > 0)
+            Positioned(
+              top: -2,
+              right: -3,
+              child: Semantics(
+                label: '$n non lu${n > 1 ? 's' : ''}',
+                child: Container(
+                  width: 9,
+                  height: 9,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFF3040),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: YannColors.of(context).fond, width: 1.5),
+                  ),
+                ),
+              ),
+            ),
+        ]),
+        child: child,
+      );
+}

@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../core/api.dart';
 import '../core/session.dart';
+import '../core/systeme.dart';
 import '../ui/social_kit.dart';
 import 'auth/auth_common.dart' show ouvrirDocument;
 import 'creation/creer.dart';
@@ -33,7 +34,10 @@ class _HomeScreenState extends State<HomeScreen> {
   int tab = 0, revision = 0;
 
   Future<void> _ouvrir(Widget ecran, {bool rafraichir = false}) async {
+    // Ouvrir les notifications les lit : le point rouge disparaît tout de suite.
+    if (ecran is ActiviteScreen) Systeme.notificationsNonLues.value = 0;
     await openScreen(context, ecran);
+    if (mounted) Systeme.actualiserPastille(SessionScope.of(context));
     if (rafraichir && mounted) setState(() => revision++);
   }
 
@@ -104,7 +108,10 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       bottomNavigationBar: NavigationInferieure(
         active: Destination.values[tab],
-        onChoisir: (d) => setState(() => tab = d.index),
+        onChoisir: (d) {
+          setState(() => tab = d.index);
+          Systeme.actualiserPastille(SessionScope.of(context));
+        },
         initiales: initialesDe(s.name),
         avatar: (s.user?['avatar_url'] as String?)?.isNotEmpty == true ? CachedNetworkImageProvider(s.api.mediaUrl(s.user!['avatar_url'])) : null,
       ),

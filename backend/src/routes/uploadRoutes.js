@@ -288,8 +288,11 @@ async function processAndCompress(file, type = 'post', retouche = {}) {
             // ÉTAPE 2: Upload vers Cloudflare R2
             try {
                 // Upload direct vers Cloudflare R2
-                const fileKey = cloudflareR2.generateFileKey(file.originalname, 'videos');
-                const contentType = file.mimetype || 'video/mp4';
+                // Transcodée = MP4 H.264, quel que soit le format envoyé (.mov, octet-stream…) :
+                // un mauvais Content-Type empêche la lecture dans certains navigateurs.
+                const nomStocke = watermarkAdded ? file.originalname.replace(/\.[^.]+$/, '') + '.mp4' : file.originalname;
+                const fileKey = cloudflareR2.generateFileKey(nomStocke, 'videos');
+                const contentType = watermarkAdded || !/^video\//.test(file.mimetype || '') ? 'video/mp4' : file.mimetype;
                 
                 const uploadResult = await cloudflareR2.uploadFile(videoToUpload, fileKey, contentType);
                 

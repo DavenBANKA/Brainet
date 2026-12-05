@@ -17,20 +17,23 @@ class Systeme {
     } catch (_) {}
   }
 
+  /// Non-lus pour les petits points rouges de l'interface (cloche, onglet Messages).
+  static final messagesNonLus = ValueNotifier<int>(0);
+  static final notificationsNonLues = ValueNotifier<int>(0);
+
   /// Recalcule le chiffre : messages non lus + notifications non lues.
   static Future<void> actualiserPastille(Session s) async {
     if (s.user == null) return;
-    var n = 0;
     try {
       final m = await s.api.get('/api/messages/unread-count');
-      if (m is Map) n += int.tryParse('${m['unread'] ?? 0}') ?? 0;
+      if (m is Map) messagesNonLus.value = int.tryParse('${m['unread'] ?? m['count'] ?? 0}') ?? 0;
     } catch (_) {}
     try {
       final l = await s.api.get('/api/students/${s.id}/notifications');
       final liste = l is List ? l : (l is Map && l['notifications'] is List ? l['notifications'] as List : const []);
-      n += liste.whereType<Map>().where((x) => x['read'] != true && x['is_read'] != true).length;
+      notificationsNonLues.value = liste.whereType<Map>().where((x) => x['read'] != true && x['is_read'] != true).length;
     } catch (_) {}
-    await pastille(n);
+    await pastille(messagesNonLus.value + notificationsNonLues.value);
   }
 
   static Future<void> ecranDebut() async {

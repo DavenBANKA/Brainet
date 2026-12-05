@@ -300,7 +300,9 @@ export function Reels({
                       <video
                         key={live.post.id}
                         ref={video}
-                        src={live.post.media?.src}
+                        // media.src vaut la couverture (image) quand il y en a une : la vidéo est dans videoSrc.
+                        src={live.post.videoSrc || live.post.media?.src}
+                        poster={live.post.raw.cover_url ? live.post.media?.src : undefined}
                         autoPlay
                         loop
                         playsInline

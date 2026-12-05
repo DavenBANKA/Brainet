@@ -166,11 +166,13 @@ export type FeedPost = Post & {
 function firstMedia(p: ApiPost): { src?: string; kind?: FeedPost['mediaKind']; file?: string } {
   let url = p.media_url || undefined
   // Albums : media_url peut contenir un tableau JSON.
-  if (url && url.trim().startsWith('[')) {
+  // (ou un objet JSON { url } / { parts: [...] }).
+  if (url && /^[[{]/.test(url.trim())) {
     try {
-      const list = JSON.parse(url) as (string | { url?: string })[]
+      const raw = JSON.parse(url) as unknown
+      const list = (Array.isArray(raw) ? raw : (raw as { parts?: unknown[] }).parts ?? [raw]) as (string | { url?: string; src?: string })[]
       const first = list[0]
-      url = typeof first === 'string' ? first : first?.url
+      url = typeof first === 'string' ? first : first?.url || first?.src
     } catch { /* garder tel quel */ }
   }
   const t = (p.media_type || '').toLowerCase()

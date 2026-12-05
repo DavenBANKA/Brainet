@@ -1,5 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'dart:convert';
+
+import 'package:video_player/video_player.dart';
 // Visionneuse des Moments (24 h) : barres de progression, pause en maintenant,
 // avant/arrière en touchant les bords, et réponse privée à l'auteur comme sur
 // Instagram (champ + réactions rapides) ; la réponse garde la miniature du Moment.
@@ -128,14 +130,95 @@ class _VisionneuseMomentsState extends State<VisionneuseMoments> with SingleTick
       if (mounted) setState(() {});
     });
     _focus.addListener(() {
-      _focus.hasFocus ? _progression.stop() : _progression.forward();
+      _focus.hasFocus ? _arreter() : _reprendre();
       if (mounted) setState(() {});
     });
-    _progression.forward();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _demarrer());
+  }
+
+  // ── Lecture : pause manuelle, son, vidéo pilotée par sa durée réelle ──
+  VideoPlayerController? _video;
+  bool _pause = false, _muet = false;
+
+  void _arreter() {
+    _progression.stop();
+    _video?.pause();
+  }
+
+  void _reprendre() {
+    if (_pause || _focus.hasFocus || !mounted) return;
+    final v = _video;
+    if (v != null) {
+      if (v.value.isInitialized) v.play();
+    } else if (!_moment.video || _moment.url == null) {
+      _progression.forward();
+    }
+  }
+
+  void _basculerPause() {
+    setState(() => _pause = !_pause);
+    _pause ? _arreter() : _reprendre();
+  }
+
+  void _basculerSon() {
+    setState(() => _muet = !_muet);
+    _video?.setVolume(_muet ? 0 : 1);
+  }
+
+  void _demarrer() {
+    if (!mounted) return;
+    _progression.stop();
+    _progression.value = 0;
+    _chargerVideo();
+    if (!_moment.video || _moment.url == null) {
+      if (!_pause && !_focus.hasFocus) _progression.forward(from: 0);
+    }
+  }
+
+  Future<void> _chargerVideo() async {
+    final ancien = _video;
+    _video = null;
+    ancien?.removeListener(_suiviVideo);
+    ancien?.dispose();
+    final m = _moment;
+    if (!m.video || m.url == null) return;
+    final c = VideoPlayerController.networkUrl(Uri.parse(SessionScope.of(context).api.mediaUrl(m.url!)));
+    _video = c;
+    if (mounted) setState(() {});
+    try {
+      await c.initialize().timeout(const Duration(seconds: 25));
+    } catch (_) {
+      if (!mounted || _video != c) return;
+      // Vidéo illisible : on passe au minuteur photo pour ne pas bloquer la visionneuse.
+      setState(() => _video = null);
+      c.dispose();
+      if (!_pause) _progression.forward(from: 0);
+      return;
+    }
+    if (!mounted || _video != c) return;
+    await c.setVolume(_muet ? 0 : 1);
+    c.addListener(_suiviVideo);
+    setState(() {});
+    _reprendre();
+  }
+
+  void _suiviVideo() {
+    final c = _video;
+    if (c == null) return;
+    final d = c.value.duration.inMilliseconds;
+    if (d <= 0) return;
+    final p = c.value.position.inMilliseconds / d;
+    _progression.value = p.clamp(0.0, .999);
+    if (p >= .995 && !c.value.isPlaying) {
+      c.removeListener(_suiviVideo);
+      Future.microtask(_suivant);
+    }
   }
 
   @override
   void dispose() {
+    _video?.removeListener(_suiviVideo);
+    _video?.dispose();
     _avisMinuterie?.cancel();
     _progression.dispose();
     _reponse.dispose();
@@ -147,7 +230,7 @@ class _VisionneuseMomentsState extends State<VisionneuseMoments> with SingleTick
     var m = _m + d, h = _h;
     if (m < 0) {
       if (h == 0) {
-        _progression.forward(from: 0);
+        _demarrer();
         return;
       }
       h--;
@@ -165,13 +248,13 @@ class _VisionneuseMomentsState extends State<VisionneuseMoments> with SingleTick
       _m = m;
       _reponse.clear();
     });
-    _progression.forward(from: 0);
+    _demarrer();
   }
 
   void _suivant() => _aller(1);
 
   Future<void> _supprimer() async {
-    _progression.stop();
+    _arreter();
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -184,7 +267,7 @@ class _VisionneuseMomentsState extends State<VisionneuseMoments> with SingleTick
       ),
     );
     if (ok != true || !mounted) {
-      _progression.forward();
+      _reprendre();
       return;
     }
     final s = SessionScope.of(context);
@@ -198,11 +281,11 @@ class _VisionneuseMomentsState extends State<VisionneuseMoments> with SingleTick
         return;
       }
       setState(() => _m = _m.clamp(0, _histoire.moments.length - 1));
-      _progression.forward(from: 0);
+      _demarrer();
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.maybeOf(context)?.showSnackBar(const SnackBar(content: Text('Le Moment n’a pas pu être supprimé. Réessayez.')));
-        _progression.forward();
+        _reprendre();
       }
     }
   }
@@ -258,8 +341,8 @@ class _VisionneuseMomentsState extends State<VisionneuseMoments> with SingleTick
       backgroundColor: Colors.black,
       resizeToAvoidBottomInset: false,
       body: GestureDetector(
-        onLongPressStart: (_) => _progression.stop(),
-        onLongPressEnd: (_) => _progression.forward(),
+        onLongPressStart: (_) => _arreter(),
+        onLongPressEnd: (_) => _reprendre(),
         onVerticalDragEnd: (d) {
           if ((d.primaryVelocity ?? 0) > 300) Navigator.of(context).maybePop();
         },
@@ -275,7 +358,16 @@ class _VisionneuseMomentsState extends State<VisionneuseMoments> with SingleTick
                       ),
                     ),
                   )
-                : MediaView(key: ValueKey(m.id), source: m.url, type: m.video ? 'video' : 'image', active: true),
+                : m.video
+                    ? (_video != null && _video!.value.isInitialized
+                        ? ClipRect(
+                            child: FittedBox(
+                              fit: BoxFit.contain,
+                              child: SizedBox(width: _video!.value.size.width, height: _video!.value.size.height, child: VideoPlayer(_video!)),
+                            ),
+                          )
+                        : const Center(child: SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))))
+                    : MediaView(key: ValueKey(m.id), source: m.url, type: 'image', active: true),
           ),
           const Positioned.fill(
             child: IgnorePointer(
@@ -321,6 +413,9 @@ class _VisionneuseMomentsState extends State<VisionneuseMoments> with SingleTick
                 const SizedBox(width: 8),
                 Text(_depuis(m.date), style: YannText.regular13.copyWith(color: blanc.withValues(alpha: .8))),
                 const Spacer(),
+                Touche(libelle: _pause ? 'Lire' : 'Pause', onTap: _basculerPause, child: YannIcon(_pause ? YannIcons.lecture : YannIcons.pause, taille: 22, couleur: blanc)),
+                if (m.video)
+                  Touche(libelle: _muet ? 'Activer le son' : 'Couper le son', onTap: _basculerSon, child: YannIcon(_muet ? YannIcons.volumeCoupe : YannIcons.volume, taille: 22, couleur: blanc)),
                 if (_histoire.moi)
                   Touche(libelle: 'Supprimer ce Moment', onTap: _supprimer, child: const YannIcon(YannIcons.poubelle, taille: 22, couleur: blanc)),
                 Touche(libelle: 'Fermer', onTap: () => Navigator.of(context).maybePop(), child: const YannIcon(YannIcons.fermer, taille: 24, couleur: blanc)),
@@ -376,7 +471,7 @@ class _VisionneuseMomentsState extends State<VisionneuseMoments> with SingleTick
                   sombre: true,
                   occupe: _envoi,
                   indication: 'Répondre à ${_histoire.nom}…',
-                  onActif: (actif) => actif ? _progression.stop() : _progression.forward(),
+                  onActif: (actif) => actif ? _arreter() : _reprendre(),
                   onAction: (_) => _repondre(_reponse.text),
                 ),
               ]),

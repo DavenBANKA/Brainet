@@ -8,7 +8,7 @@
  */
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Check, Eye, Hand, Heart, MessageCircle, Mic, MicOff, Radio, RefreshCw, Send, UserMinus, Users, Video, VideoOff, X } from 'lucide-react'
+import { Check, Eye, Hand, Heart, MessageCircle, Mic, MicOff, Radio, RefreshCw, Send, Share2, UserMinus, Users, Video, VideoOff, X } from 'lucide-react'
 import { api } from '../../lib/api'
 import { onRealtime } from '../../lib/realtime'
 import { useApi, revalidate } from '../../lib/useApi'
@@ -30,6 +30,19 @@ function Face({ who, size }: { who: Host; size: number }) {
     : <span className="bn-live-face is-ini" style={{ width: size, height: size, fontSize: size / 2.5 }}>{initials(who.name)}</span>
 }
 const since = (iso: string) => { const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000)); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60}` }
+const fmtChrono = (sec: number) => {
+  const h = Math.floor(sec / 3600)
+  const m = Math.floor((sec % 3600) / 60)
+  const s = sec % 60
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+}
+const shareLive = async (liveId: string, title?: string) => {
+  const url = `${window.location.origin}/live/${liveId}`
+  try {
+    if (navigator.share) await navigator.share({ title: title || 'Live sur Yann', url })
+    else { await navigator.clipboard.writeText(url); toast('Lien du live copié') }
+  } catch { /* annulé */ }
+}
 
 /** Onglet « Live » des Reels : lives en cours et accès au studio. */
 export function LivesHub({ tabs }: { tabs: React.ReactNode }) {
@@ -318,15 +331,18 @@ export function LiveWatch() {
           <>
             <FloatingComments items={comments.flow} />
             <SideActions likes={likes} comments={comments.all.length} onLike={(e) => like(e)} onComments={() => setPanel(true)} extra={
-              onStage ? (
-                <>
-                  <button type="button" className={'bn-live-side__btn' + (mic ? '' : ' is-off')} aria-pressed={!mic} aria-label={mic ? 'Couper le micro' : 'Activer le micro'} onClick={() => { m?.setMic(!mic); setMic(!mic) }}><span>{mic ? <Mic size={22} /> : <MicOff size={22} />}</span><small>Micro</small></button>
-                  <button type="button" className={'bn-live-side__btn' + (cam ? '' : ' is-off')} aria-pressed={!cam} aria-label={cam ? 'Couper la caméra' : 'Activer la caméra'} onClick={() => { m?.setCam(!cam); setCam(!cam) }}><span>{cam ? <Video size={22} /> : <VideoOff size={22} />}</span><small>Caméra</small></button>
-                  <button type="button" className="bn-live-side__btn is-leave" aria-label="Quitter la scène" onClick={() => leaveStage()}><span><UserMinus size={22} /></span><small>Quitter</small></button>
-                </>
-              ) : (
-                <button type="button" className={'bn-live-side__btn' + (asked ? ' is-on' : '')} disabled={asked} aria-label={asked ? 'Demande envoyée' : 'Demander à participer'} onClick={() => void demander()}><span><Hand size={24} /></span><small>{asked ? 'Envoyée' : 'Participer'}</small></button>
-              )
+              <>
+                <button type="button" className="bn-live-side__btn" aria-label="Partager le live" onClick={() => void shareLive(id, live.title)}><span><Share2 size={22} /></span><small>Partager</small></button>
+                {onStage ? (
+                  <>
+                    <button type="button" className={'bn-live-side__btn' + (mic ? '' : ' is-off')} aria-pressed={!mic} aria-label={mic ? 'Couper le micro' : 'Activer le micro'} onClick={() => { m?.setMic(!mic); setMic(!mic) }}><span>{mic ? <Mic size={22} /> : <MicOff size={22} />}</span><small>Micro</small></button>
+                    <button type="button" className={'bn-live-side__btn' + (cam ? '' : ' is-off')} aria-pressed={!cam} aria-label={cam ? 'Couper la caméra' : 'Activer la caméra'} onClick={() => { m?.setCam(!cam); setCam(!cam) }}><span>{cam ? <Video size={22} /> : <VideoOff size={22} />}</span><small>Caméra</small></button>
+                    <button type="button" className="bn-live-side__btn is-leave" aria-label="Quitter la scène" onClick={() => leaveStage()}><span><UserMinus size={22} /></span><small>Quitter</small></button>
+                  </>
+                ) : (
+                  <button type="button" className={'bn-live-side__btn' + (asked ? ' is-on' : '')} disabled={asked} aria-label={asked ? 'Demande envoyée' : 'Demander à participer'} onClick={() => void demander()}><span><Hand size={24} /></span><small>{asked ? 'Envoyée' : 'Participer'}</small></button>
+                )}
+              </>
             } />
             <CommentInput liveId={id} />
           </>
@@ -361,7 +377,9 @@ export function LiveStudio() {
   const [panel, setPanel] = useState(false)
   const [mic, setMic] = useState(true)
   const [cam, setCam] = useState(true)
-  const [summary, setSummary] = useState<{ minutes: number; peak: number; likes: number } | null>(null)
+  const [elapsed, setElapsed] = useState(0)
+  const [confirmEnd, setConfirmEnd] = useState(false)
+  const [summary, setSummary] = useState<{ minutes: number; peak: number; likes: number; comments: number } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const comments = useComments()
   const layer = useLikes()
@@ -382,7 +400,9 @@ export function LiveStudio() {
   }, [])
 
   useEffect(() => {
-    if (!live) return
+    if (!live) { setElapsed(0); return }
+    const startMs = Date.parse(live.startedAt) || Date.now()
+    const chrono = window.setInterval(() => setElapsed(Math.max(0, Math.floor((Date.now() - startMs) / 1000))), 1000)
     const ping = window.setInterval(() => void api(`/rtc/lives/${live.id}/ping`, { method: 'POST', body: '{}' }).catch(() => undefined), 20_000)
     const off = onRealtime((e) => {
       const d = e.data as Record<string, unknown>
@@ -398,7 +418,7 @@ export function LiveStudio() {
       if (e.type === 'live:guest') setGuests((d.guests as Host[]) || [])
       if (e.type === 'live:guest-left') { setGuests((d.guests as Host[]) || []); void m?.call(String(d.memberId), true) }
     })
-    return () => { window.clearInterval(ping); off() }
+    return () => { window.clearInterval(chrono); window.clearInterval(ping); off() }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [live?.id])
 
@@ -429,7 +449,8 @@ export function LiveStudio() {
     await api(`/rtc/lives/${l.id}/end`, { method: 'POST', body: '{}' }).catch(() => undefined)
     liveRef.current = null
     setLive(null)
-    setSummary({ minutes, peak, likes })
+    setConfirmEnd(false)
+    setSummary({ minutes, peak, likes, comments: comments.all.length })
     mesh.current?.close()
   }
   const me: Host = { id: 'me', name: 'Vous' }
@@ -448,23 +469,32 @@ export function LiveStudio() {
               <span><strong>{summary.minutes} min</strong>Durée</span>
               <span><strong>{summary.peak}</strong>Spectateurs max.</span>
               <span><strong>{summary.likes}</strong>J’aime</span>
+              <span><strong>{summary.comments}</strong>Commentaires</span>
             </div>
             <button type="button" onClick={() => navigate('/reels?tab=live')}>Terminer</button>
           </div>
         ) : live ? (
           <>
             <header className="bn-live-top">
-              <div className="bn-live-host"><span><strong>{live.title}</strong><small>En direct · {since(live.startedAt)}</small></span></div>
+              <div className="bn-live-host"><span><strong>{live.title}</strong><small>{m?.reconnecting ? 'Reconnexion…' : `En direct · ${fmtChrono(elapsed)}`}</small></span></div>
               <div className="bn-live-top__right">
                 <span className="bn-live-badge">LIVE</span>
                 <span className="bn-live-pill"><Eye size={13} aria-hidden="true" /> {viewers}</span>
-                <button type="button" className="bn-live-end" onClick={() => void end()}>Terminer</button>
+                {confirmEnd ? (
+                  <>
+                    <button type="button" className="bn-live-end" onClick={() => void end()}>Confirmer</button>
+                    <button type="button" className="bn-live-close" aria-label="Annuler" onClick={() => setConfirmEnd(false)}><X size={18} /></button>
+                  </>
+                ) : (
+                  <button type="button" className="bn-live-end" onClick={() => setConfirmEnd(true)}>Terminer</button>
+                )}
               </div>
             </header>
             <LikeLayer api={layer} />
             <FloatingComments items={comments.flow} />
             <SideActions likes={likes} comments={comments.all.length} onLike={(e) => like(e)} onComments={() => setPanel(true)} extra={
               <>
+                <button type="button" className="bn-live-side__btn" aria-label="Partager le live" onClick={() => void shareLive(live.id, live.title)}><span><Share2 size={22} /></span><small>Partager</small></button>
                 <button type="button" className="bn-live-side__btn" aria-label={`Demandes de participation (${requests.length})`} onClick={() => setShowRequests(true)}><span><Users size={22} />{requests.length ? <b className="bn-live-side__dot">{requests.length}</b> : null}</span><small>Invités</small></button>
                 <button type="button" className={'bn-live-side__btn' + (mic ? '' : ' is-off')} aria-pressed={!mic} aria-label={mic ? 'Couper le micro' : 'Activer le micro'} onClick={() => { m?.setMic(!mic); setMic(!mic) }}><span>{mic ? <Mic size={22} /> : <MicOff size={22} />}</span><small>Micro</small></button>
                 <button type="button" className={'bn-live-side__btn' + (cam ? '' : ' is-off')} aria-pressed={!cam} aria-label={cam ? 'Couper la caméra' : 'Activer la caméra'} onClick={() => { m?.setCam(!cam); setCam(!cam) }}><span>{cam ? <Video size={22} /> : <VideoOff size={22} />}</span><small>Caméra</small></button>
@@ -500,6 +530,16 @@ export function LiveStudio() {
               <p className="bn-live-setup__kicker"><span className="bn-live-badge">LIVE</span> Studio</p>
               <label htmlFor="bn-live-title">Titre du live</label>
               <input id="bn-live-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex. : Questions-réponses du soir" maxLength={120} />
+              {preview ? (
+                <div style={{ display: 'flex', gap: 10, margin: '8px 0 4px' }}>
+                  <button type="button" className="bn-lives__ghost" onClick={() => { m?.setMic(!mic); setMic(!mic) }}>
+                    {mic ? <Mic size={16} /> : <MicOff size={16} />} {mic ? 'Micro actif' : 'Micro coupé'}
+                  </button>
+                  <button type="button" className="bn-lives__ghost" onClick={() => { m?.setCam(!cam); setCam(!cam) }}>
+                    {cam ? <Video size={16} /> : <VideoOff size={16} />} {cam ? 'Caméra active' : 'Caméra coupée'}
+                  </button>
+                </div>
+              ) : null}
               {error ? <p className="bn-live-error" role="alert">{error}</p> : <p className="bn-live-hint">Vos abonnés seront prévenus dès le début du live.</p>}
               <button type="submit" className="bn-lives__go" disabled={!preview}><Radio size={18} aria-hidden="true" /> Passer en direct</button>
             </div>

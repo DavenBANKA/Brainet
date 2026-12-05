@@ -1,0 +1,24 @@
+# Ollama auto-hébergé (100 % open-source, 0 € de quota) pour Yann
+# Déploiement sur serveur Hostinger / VPS / cluster :
+#   docker compose -f infra/ollama/docker-compose.yml up -d
+#   docker exec -it yann-ollama ollama pull qwen2.5:7b
+# Puis dans backend/.env :
+#   OLLAMA_BASE_URL=http://127.0.0.1:11434
+#   OLLAMA_MODEL=qwen2.5:7b
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: yann-ollama
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    environment:
+      - OLLAMA_KEEP_ALIVE=15m
+      - OLLAMA_NUM_PARALLEL=2
+      - OLLAMA_MAX_LOADED_MODELS=1
+
+volumes:
+  ollama_models:

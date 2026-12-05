@@ -25,12 +25,14 @@ class Maillage {
   rtc.MediaStream? local;
   void Function() onChange = () {};
   final _attente = <String, List<rtc.RTCIceCandidate>>{};
+  final _reconnexions = <String, Timer>{};
+  final _relances = <String>{};
   bool _ferme = false;
 
   Future<rtc.MediaStream> demarrerLocal({required bool video}) async {
     local = await rtc.navigator.mediaDevices.getUserMedia({
       'audio': {'echoCancellation': true, 'noiseSuppression': true, 'autoGainControl': true},
-      'video': video ? {'facingMode': 'user', 'width': {'ideal': 1280}, 'height': {'ideal': 720}} : false,
+      'video': video ? {'facingMode': 'user', 'width': {'ideal': 1280}, 'height': {'ideal': 720}, 'frameRate': {'ideal': 24, 'max': 30}} : false,
     });
     camLocale = video;
     onChange();
@@ -43,10 +45,36 @@ class Maillage {
     } catch (_) {}
   }
 
+  void _annulerRelance(String id) {
+    _reconnexions.remove(id)?.cancel();
+  }
+
+  void _planifierIceRestart(String id, rtc.RTCPeerConnection pc) {
+    if (_ferme || _reconnexions.containsKey(id) || _relances.contains(id)) return;
+    _reconnexions[id] = Timer(const Duration(milliseconds: 2500), () async {
+      _reconnexions.remove(id);
+      if (_ferme || pairs[id] != pc) return;
+      _relances.add(id);
+      try {
+        final offre = await pc.createOffer({'iceRestart': true});
+        await pc.setLocalDescription(offre);
+        await _envoyer(id, {'type': 'offer', 'sdp': offre.sdp});
+      } catch (_) {
+        retirer(id);
+      }
+    });
+  }
+
   Future<rtc.RTCPeerConnection> _pair(String id, {bool reception = false}) async {
     final existe = pairs[id];
     if (existe != null) return existe;
-    final pc = await rtc.createPeerConnection({'iceServers': ice, 'sdpSemantics': 'unified-plan'});
+    final pc = await rtc.createPeerConnection({
+      'iceServers': ice,
+      'sdpSemantics': 'unified-plan',
+      'iceCandidatePoolSize': 4,
+      'bundlePolicy': 'max-bundle',
+      'rtcpMuxPolicy': 'require',
+    });
     pairs[id] = pc;
     final l = local;
     if (l != null) {
@@ -67,7 +95,20 @@ class Maillage {
       onChange();
     };
     pc.onConnectionState = (s) {
-      if (s == rtc.RTCPeerConnectionState.RTCPeerConnectionStateFailed || s == rtc.RTCPeerConnectionState.RTCPeerConnectionStateClosed) retirer(id);
+      if (s == rtc.RTCPeerConnectionState.RTCPeerConnectionStateConnected) {
+        _annulerRelance(id);
+        _relances.remove(id);
+      } else if (s == rtc.RTCPeerConnectionState.RTCPeerConnectionStateDisconnected) {
+        _planifierIceRestart(id, pc);
+      } else if (s == rtc.RTCPeerConnectionState.RTCPeerConnectionStateFailed) {
+        if (!_relances.contains(id)) {
+          _planifierIceRestart(id, pc);
+        } else {
+          retirer(id);
+        }
+      } else if (s == rtc.RTCPeerConnectionState.RTCPeerConnectionStateClosed) {
+        retirer(id);
+      }
       onChange();
     };
     return pc;
@@ -171,6 +212,8 @@ class Maillage {
   }
 
   void retirer(String id) {
+    _annulerRelance(id);
+    _relances.remove(id);
     pairs.remove(id)?.close();
     distants.remove(id);
     etats.remove(id);

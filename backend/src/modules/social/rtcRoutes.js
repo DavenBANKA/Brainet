@@ -53,7 +53,14 @@ export const lives = new Map();
 
 const erreur = (status, message) => Object.assign(new Error(message), { status });
 const h = (f) => async (req, res) => {
-  try { res.json(await f(req, res)); } catch (e) { res.status(e.status || 500).json({ error: e.message }); }
+  try {
+    res.json(await f(req, res));
+  } catch (e) {
+    res.status(e.status || 500).json({
+      error: e.message,
+      ...(e.code ? { code: e.code } : {}),
+    });
+  }
 };
 
 async function profil(id) {
@@ -87,7 +94,16 @@ const moiDans = (keys, liste) => liste.find((x) => keys.has(String(x))) || null;
  * est généré sur le serveur (volume des secrets) et n'est jamais transmis.
  */
 export function iceServers(membre = 'invite') {
-  const servers = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
+  const servers = [
+    {
+      urls: [
+        'stun:stun.l.google.com:19302',
+        'stun:stun1.l.google.com:19302',
+        'stun:stun2.l.google.com:19302',
+        'stun:stun.cloudflare.com:3478',
+      ],
+    },
+  ];
   // Le relais écoute sur l'adresse publique du VPS (Cloudflare ne relaie pas l'UDP).
   const hote = process.env.TURN_HOST || (process.env.TURN_SECRET ? '93.188.165.202' : '');
   const defaut = hote ? `turn:${hote}:3478?transport=udp,turn:${hote}:3478?transport=tcp` : '';
@@ -104,6 +120,21 @@ export function iceServers(membre = 'invite') {
 }
 
 router.get('/ice', h(async (req) => ({ iceServers: iceServers([...(await resolveCallerIds(req))][0]) })));
+
+/** Vérifie si l'appelant peut appeler un membre (non bloqué + suivi mutuel obligatoire). */
+router.get('/can-call/:memberId', h(async (req) => {
+  const keys = [...(await resolveCallerIds(req))];
+  const moi = keys[0];
+  const cible = String(req.params.memberId || '').trim();
+  if (!moi || !cible) throw erreur(400, 'Membre requis.');
+  try {
+    await assertNotBlocked(moi, cible, 'Vous ne pouvez pas appeler ce membre.');
+  } catch (e) {
+    return { allowed: false, mutual: false, blocked: true, reason: e.message };
+  }
+  const ok = await mutuels(moi, cible);
+  return { allowed: ok, mutual: ok, blocked: false, reason: ok ? null : PAS_MUTUEL };
+}));
 
 /** Vue publique d'un appel. */
 const vueAppel = (a) => ({ id: a.id, kind: a.kind, group: a.group, from: a.from, participants: a.participants, joined: [...a.joined], startedAt: a.startedAt, invited: a.invites ? [...a.invites.keys()] : [] });

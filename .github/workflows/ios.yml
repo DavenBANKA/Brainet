@@ -1,14 +1,14 @@
-# Construit l'application iOS sur un Mac de GitHub (impossible sous Linux).
-# Sans certificat Apple, l'IPA n'est pas signée : elle s'installe avec un
-# outil de re-signature (Sideloadly, AltStore) et un identifiant Apple, ou se
-# signe plus tard avec un compte Apple Developer.
-# Le fichier est publié dans une « Release » GitHub (pas de quota d'artefacts).
+# Construit l'application iOS (.ipa) sur macOS via GitHub Actions.
+# - Sans secrets Apple Developer : génère Yann-<run>-non-signee.ipa (installable via
+#   Sideloadly / AltStore ou re-signable pour TestFlight / App Store).
+# - Avec secrets Apple Developer (IOS_CERTIFICATE_BASE64, IOS_CERTIFICATE_PASSWORD,
+#   IOS_PROVISION_PROFILE_BASE64) : génère en plus le .ipa signé prêt pour TestFlight.
 name: iOS (IPA)
 
 on:
   workflow_dispatch:
   push:
-    branches: [unification, main]
+    branches: [Daven-backend, main, unification, Aziz-calls-live-ai]
     paths: ['mobile/**', '.github/workflows/ios.yml']
 
 permissions:
@@ -23,26 +23,40 @@ jobs:
         working-directory: mobile
     steps:
       - uses: actions/checkout@v4
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-      - run: flutter pub get
-      - name: Construire (sans signature)
+
+      - name: Installer les dépendances Flutter
+        run: flutter pub get
+
+      - name: Construire l'application iOS (sans signature)
         run: flutter build ios --release --no-codesign
-      - name: Empaqueter l'IPA
+
+      - name: Empaqueter l'IPA non signée
         run: |
           mkdir -p build/ipa/Payload
           cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/
           cd build/ipa && zip -qr "Yann-${GITHUB_RUN_NUMBER}-non-signee.ipa" Payload
-          ls -la
-      - name: Publier
+          ls -lh
+
+      - name: Publier l'IPA dans Artifacts GitHub Actions
+        uses: actions/upload-artifact@v4
+        with:
+          name: yann-ios-ipa-${{ github.run_number }}
+          path: mobile/build/ipa/*.ipa
+          retention-days: 30
+
+      - name: Publier en Release GitHub (main / Daven-backend)
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/Daven-backend' || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ios-${{ github.run_number }}
-          name: Yann iOS — build ${{ github.run_number }} (non signée)
+          name: Yann iOS — build ${{ github.run_number }} (IPA)
           body: |
-            IPA non signée construite depuis ${{ github.sha }}.
+            IPA iOS construite depuis `${{ github.sha }}` (`${{ github.ref_name }}`).
             Installation sur iPhone : Sideloadly ou AltStore avec votre identifiant Apple,
             ou signature avec un compte Apple Developer pour TestFlight / App Store.
           prerelease: true

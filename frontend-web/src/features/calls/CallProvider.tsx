@@ -155,10 +155,29 @@ export function CallProvider({ children }: { children: ReactNode }) {
     }
     if (!c || d.callId !== c.id) return
     if (e.type === 'call:signal') void mesh.current?.handle(String(d.from), d.data as Signal)
-    if (e.type === 'call:joined') { const m = d.member as Who; names.current.set(m.id, m.name); if (m.id !== me.current) setPhase((p) => (p === 'outgoing' ? 'connecting' : p)) }
-    if (e.type === 'call:left') { mesh.current?.drop(String(d.memberId)); if (!c.group && !mesh.current?.peers.size) reset() }
-    if (e.type === 'call:invited') { const m = d.member as Who; names.current.set(m.id, m.name); toast(`${m.name} est invité(e) à l’appel`) }
-    if (e.type === 'call:invite-expired') toast(`${names.current.get(String(d.memberId)) || 'L’invité'} n’a pas répondu`)
+    if (e.type === 'call:joined') {
+      const m = d.member as Who
+      names.current.set(m.id, m.name)
+      setCall((prev) => (prev ? { ...prev, joined: [...new Set([...prev.joined, m.id])], invited: (prev.invited || []).filter((x) => x !== m.id) } : prev))
+      if (m.id !== me.current) setPhase((p) => (p === 'outgoing' ? 'connecting' : p))
+    }
+    if (e.type === 'call:left') {
+      const mid = String(d.memberId)
+      mesh.current?.drop(mid)
+      setCall((prev) => (prev ? { ...prev, joined: prev.joined.filter((x) => x !== mid) } : prev))
+      if (!c.group && !mesh.current?.peers.size) reset()
+    }
+    if (e.type === 'call:invited') {
+      const m = d.member as Who
+      names.current.set(m.id, m.name)
+      setCall((prev) => (prev ? { ...prev, invited: [...new Set([...(prev.invited || []), m.id])] } : prev))
+      toast(`${m.name} est invité(e) à l’appel`)
+    }
+    if (e.type === 'call:invite-expired') {
+      const mid = String(d.memberId)
+      setCall((prev) => (prev ? { ...prev, invited: (prev.invited || []).filter((x) => x !== mid) } : prev))
+      toast(`${names.current.get(mid) || 'L’invité'} n’a pas répondu`)
+    }
     if (e.type === 'call:declined' && d.memberId !== me.current) {
       if (!c.group && !mesh.current?.peers.size) reset('Appel refusé')
       else toast(`${names.current.get(String(d.memberId)) || 'L’invité'} a refusé l’appel`)
@@ -222,7 +241,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
   const visio = remoteVideo || localVideo || (call?.kind === 'video' && remotes.length > 0)
   const video = call?.kind === 'video'
   const status = phase === 'incoming' ? (by ? `vous invite à un appel ${video ? 'vidéo' : 'audio'}` : video ? 'Appel vidéo entrant…' : 'Appel audio entrant…')
-    : phase === 'outgoing' ? 'Sonnerie…' : phase === 'connecting' ? 'Connexion…' : phase === 'ended' ? note : fmt(seconds)
+    : phase === 'outgoing' ? 'Sonnerie…' : phase === 'connecting' ? 'Connexion…' : phase === 'ended' ? note : m?.reconnecting ? 'Reconnexion…' : fmt(seconds)
   const canShare = typeof navigator !== 'undefined' && 'getDisplayMedia' in (navigator.mediaDevices || {})
 
   return (
@@ -271,7 +290,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
               <button type="button" className="bn-call__btn is-red" aria-label="Raccrocher" onClick={hangup}><PhoneOff size={24} /></button>
             </div>
           ) : null}
-          {invite && call ? <InvitePanel callId={call.id} exclude={new Set([...remotes.map(([id]) => id), me.current])} onClose={() => setInvite(false)} /> : null}
+          {invite && call ? <InvitePanel callId={call.id} exclude={new Set([...remotes.map(([id]) => id), ...call.joined, me.current])} pending={new Set(call.invited || [])} onClose={() => setInvite(false)} /> : null}
         </div>
       ) : null}
     </Ctx.Provider>
@@ -279,11 +298,11 @@ export function CallProvider({ children }: { children: ReactNode }) {
 }
 
 /** Fenêtre « Inviter » : abonnés mutuels ; un clic fait sonner la personne. */
-function InvitePanel({ callId, exclude, onClose }: { callId: string; exclude: Set<string>; onClose: () => void }) {
+function InvitePanel({ callId, exclude, pending, onClose }: { callId: string; exclude: Set<string>; pending: Set<string>; onClose: () => void }) {
   const [list, setList] = useState<Mutual[] | null>(null)
   const [error, setError] = useState('')
   const [q, setQ] = useState('')
-  const [sent, setSent] = useState<Set<string>>(new Set())
+  const [sent, setSent] = useState<Set<string>>(() => new Set(pending))
   useEffect(() => {
     api<Mutual[]>('/rtc/mutuals').then(setList).catch((e) => { setList([]); setError(e instanceof Error ? e.message : 'Liste indisponible') })
   }, [])

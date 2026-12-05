@@ -17,7 +17,7 @@ import {
   whyFollow,
   analyzeSentiment,
 } from '../../services/ollamaService.js';
-import { checkOllamaHealth, OLLAMA_MODEL, OLLAMA_BASE_URL, callOllama } from '../../config/ollama.js';
+import { getAiHealthDetails, OLLAMA_MODEL, OLLAMA_BASE_URL, callOllama } from '../../config/ollama.js';
 import { supabase } from '../../config/supabase.js';
 
 const router = express.Router();
@@ -124,15 +124,17 @@ Réponds avec une réponse par ligne, sans numéro ni guillemets.`, { temperatur
 
 /**
  * GET /api/ai/ollama/health
- * Vérifie que Ollama est accessible
+ * Vérifie que le moteur IA open-source (Ollama auto-hébergé ou fallback) est disponible
  */
 router.get('/health', async (req, res) => {
   try {
-    const ok = await checkOllamaHealth();
+    const details = await getAiHealthDetails();
     res.json({
-      status:  ok ? 'ok' : 'unreachable',
-      model:   OLLAMA_MODEL,
-      baseUrl: OLLAMA_BASE_URL,
+      status: details.ok ? 'ok' : 'unreachable',
+      model: details.activeProvider?.model || OLLAMA_MODEL,
+      provider: details.activeProvider?.id || null,
+      baseUrl: OLLAMA_BASE_URL || null,
+      ...details,
     });
   } catch (err) {
     res.status(500).json({ status: 'error', error: err.message });

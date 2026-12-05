@@ -1860,3 +1860,45 @@ L'arborescence des 125 maquettes Figma est structurée en 8 grands domaines fonc
 
 
 
+
+---
+
+## MISSIONS AZIZ — MOTEUR IA OPEN-SOURCE SANS QUOTA, APPELS WEBRTC FLUIDES, LIVES PRO & BUILD iOS `.ipa` (02 Décembre 2026 — Branche `Aziz-calls-live-ai` depuis `Daven-backend`)
+
+### 1. Audit du Dépôt Officiel `https://github.com/DavenBANKA/Brainet`
+- **Branche la plus à jour confirmée** : **`Daven-backend`** (`a2948c68`, 02/12/2026) — +57 commits d'avance sur `main`, unifiant `backend/`, `frontend-web/`, `mobile/` (Flutter 1.0.15), `console-controle/`, `console-bureau/` et `media-service/` (Rust).
+- **Branche de travail créée** : `Aziz-calls-live-ai` à partir de `origin/Daven-backend` (sauvegarde complète de l'ancien dépôt `Profzen/brainet` conservée sur la branche locale `backup-profzen` et le remote `profzen`).
+
+### 2. Moteur IA Open-Source Résilient Sans Quota Payant (`backend/src/config/ollama.js`, `aiOllamaRoutes.js`, `infra/ollama/docker-compose.yml`)
+- **Problème résolu** : `ollama.js` pointait vers l'ancienne URL morte `https://ollama.conseiluxlanguage.org` (clé/serveur de décembre 2025 expiré), bloquant *« Écrire avec l'IA »* (`AiWriter.tsx`) et toutes les routes `/api/ai/ollama/*`.
+- **Nouvelle architecture 100 % modèles open-source avec bascule automatique & coupe-circuit (60 s)** :
+  1. **Priorité 1 — Ollama auto-hébergé (`OLLAMA_BASE_URL`)** : 0 € de coût, zéro quota, prêt à déployer sur Hostinger/VPS via `infra/ollama/docker-compose.yml` (`qwen2.5:7b` / `qwen3:8b`).
+  2. **Priorité 2 — Fournisseurs open-source gratuits compatibles OpenAI (rotation multi-clés)** :
+     - **Groq** (`GROQ_API_KEYS` → `llama-3.3-70b-versatile`)
+     - **Cerebras** (`CEREBRAS_API_KEYS` → `llama-3.3-70b`)
+     - **Mistral** (`MISTRAL_API_KEYS` → `mistral-small-latest`)
+     - **OpenRouter Free** (`OPENROUTER_API_KEYS` → `meta-llama/llama-3.3-70b-instruct:free`)
+     - **Hugging Face Router** (`HF_API_KEYS` → `Qwen/Qwen2.5-72B-Instruct`)
+  3. **Priorité 3 — Secours open-source sans clé (`Pollinations`)** : actif par défaut (`POLLINATIONS_ENABLED !== 'false'`) pour garantir le fonctionnement immédiat avant même le déploiement d'Ollama sur Hostinger.
+- **Diagnostics enrichis** : `GET /api/ai/ollama/health` retourne la liste des providers, le provider actif et l'état du coupe-circuit.
+- **Tests unitaires ajoutés** : `backend/src/config/ollama.test.js` (bascule automatique sur HTTP 429 + coupe-circuit vérifiés).
+
+### 3. Appels WebRTC — Fluidité, Suivi Mutuel Obligatoire & Invitation en Cours d'Appel
+- **Backend (`backend/src/modules/social/rtcRoutes.js`)** :
+  - Conservation du code d'erreur métier `code: 'NOT_MUTUAL'` dans le gestionnaire `h()`.
+  - Nouvel endpoint `GET /api/rtc/can-call/:memberId` → `{ allowed, mutual, blocked, reason }` pour vérifier l'éligibilité au suivi mutuel avant d'appeler.
+  - Pool STUN renforcé (4 serveurs Google + Cloudflare STUN) en complément du relais TURN REST.
+- **Web (`frontend-web/src/features/calls/rtc.ts`, `CallProvider.tsx`) & Mobile (`mobile/lib/features/appels/rtc.dart`)** :
+  - `iceCandidatePoolSize: 4`, `bundlePolicy: 'max-bundle'`, `rtcpMuxPolicy: 'require'`, `frameRate: { ideal: 24, max: 30 }`.
+  - **Reconnexion ICE automatique (`iceRestart`)** après 2,5 s de coupure réseau transitoire (ex. passage WiFi ↔ 4G) au lieu de couper brutalement l'appel, avec indicateur visuel *« Reconnexion… »*.
+  - **Protection glare SDP** (rollback propre en cas d'offres simultanées lors d'invitations multi-participants).
+  - **Synchronisation en direct des invitations** (`call:joined`, `call:left`, `call:invited`, `call:invite-expired`) dans `CallProvider.tsx` et `InvitePanel` (affichage persistant de l'état *« Sonnerie… »* pour les abonnés mutuels invités en cours d'appel).
+
+### 4. Lives — Refonte Pro & Simple (`frontend-web/src/screens/live/Lives.tsx`, `mobile/lib/features/appels/lives.dart`)
+- **Studio pré-live** : boutons **Micro / Caméra** directement dans l'aperçu avant de passer en direct.
+- **En direct** : chrono temps réel `MM:SS`, indicateur de reconnexion, bouton **Partager le live** (Web Share API / copie presse-papiers) côté animateur et spectateur, **confirmation de fin de live** (*Terminer → Confirmer*) évitant tout arrêt accidentel, et compteur de commentaires dans le résumé final.
+- Hérite automatiquement du moteur WebRTC amélioré (`iceRestart` + protection glare) sur Web et Mobile.
+
+### 5. Build Mobile iOS `.ipa` (`.github/workflows/ios.yml`)
+- Déclenchement étendu aux branches `Daven-backend`, `main`, `unification`, `Aziz-calls-live-ai` + `workflow_dispatch`.
+- Génération systématique de `Yann-<run>-non-signee.ipa` sur `macos-latest`, publiée **à la fois dans GitHub Actions Artifacts (`yann-ios-ipa-<run>`)** et en Release GitHub sur `main`/`Daven-backend`.

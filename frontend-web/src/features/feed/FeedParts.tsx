@@ -10,6 +10,7 @@ import { Bell, Bookmark, Ellipsis, Heart, Info, MessageCircle, Plus, Repeat2, Pe
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { appUrl, copyText, toast, useFlag, useFollow, useHidden } from '../../lib/store'
+import { blurhashEnImage } from '../../lib/ntn'
 import { deletePost, hidePost, reportContent, repostPost, setAuthorFollowing, toggleFavorite, toggleFollow, toggleLike as apiToggleLike, type FeedPost } from '../../lib/yann'
 import { invalidate } from '../../lib/useApi'
 import { DeletePostDialog, EditPostDialog, ReportDialog } from './PostDialogs'
@@ -399,7 +400,14 @@ export function PostCard({ post, onOpenMedia, onComments, onShare, menuOpen: men
           </div>
         ) : post.media ? (
           <button type="button" className="bn-post__media" onClick={onOpenMedia ?? openDetail} aria-label={`Ouvrir la photo : ${post.media.alt}`}>
-            <img src={post.media.src} alt={post.media.alt} loading="lazy" decoding="async" />
+            <img
+              src={post.media.src}
+              alt={post.media.alt}
+              loading="lazy"
+              decoding="async"
+              // NTN : aperçu flou (≈ 28 caractères) le temps que l'image arrive.
+              style={post.media.blurhash ? { backgroundImage: `url(${blurhashEnImage(post.media.blurhash)})`, backgroundSize: 'cover' } : undefined}
+            />
           </button>
         ) : null}
         <ActionBar postId={post.id} onComments={comments} onShare={share} live={live} onLikes={(n, l) => { setLikes(n); setLiked(l) }} />

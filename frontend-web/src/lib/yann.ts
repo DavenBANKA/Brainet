@@ -3,6 +3,7 @@
  * Chaque fonction renvoie des objets prêts pour les composants (types de src/data/*),
  * convertis depuis les réponses de l'API par les adaptateurs ci-dessous.
  */
+import { imageDiffusion, videoDiffusion, blurhashDe, type MediaNtn } from './ntn'
 import { locale } from './i18n'
 import { invalidate, mutateMatching } from './useApi'
 import { api, API_URL, ApiError, authToken, getSessionUser, persistSession, type YannUser } from './api'
@@ -35,6 +36,8 @@ export type ApiPost = {
   media_type?: string | null
   media_url?: string | null
   cover_url?: string | null
+  /** NTN : variantes (largeurs, hauteurs) et BlurHash connus pour chaque média. */
+  ntn_media?: Record<string, MediaNtn> | null
   location?: string | null
   created_at: string
   likes_count?: number
@@ -163,7 +166,7 @@ export type FeedPost = Post & {
   mine: boolean
 }
 
-function firstMedia(p: ApiPost): { src?: string; kind?: FeedPost['mediaKind']; file?: string } {
+function firstMedia(p: ApiPost): { src?: string; kind?: FeedPost['mediaKind']; file?: string; blurhash?: string } {
   let url = p.media_url || undefined
   // Albums : media_url peut contenir un tableau JSON.
   // (ou un objet JSON { url } / { parts: [...] }).
@@ -179,7 +182,10 @@ function firstMedia(p: ApiPost): { src?: string; kind?: FeedPost['mediaKind']; f
   // Un Moment (ou une publication) peut être une vidéo sans que media_type le dise : on regarde aussi l’extension.
   const isVideoFile = /\.(mp4|mov|webm|m4v|mkv)(\?|#|$)/i.test(url || '')
   const kind = t.includes('video') || t === 'reel' || isVideoFile ? 'video' : t.includes('audio') ? 'audio' : url ? 'image' : undefined
-  return { src: mediaUrl(kind === 'video' ? p.cover_url || url : url), kind, file: url ? mediaUrl(url) : undefined }
+  const visuel = kind === 'video' ? p.cover_url || url : url
+  // NTN : l'image à la largeur de la carte (pas l'original 1600 px), la vidéo légère sur réseau lent.
+  const src = kind === 'image' && visuel ? imageDiffusion(visuel, p) ?? mediaUrl(visuel) : mediaUrl(visuel)
+  return { src, kind, file: url ? (kind === 'video' ? videoDiffusion(url, p) ?? mediaUrl(url) : mediaUrl(url)) : undefined, blurhash: blurhashDe(visuel || undefined, p) }
 }
 
 export function toPost(p: ApiPost): FeedPost {
@@ -203,7 +209,7 @@ export function toPost(p: ApiPost): FeedPost {
 
 function basePost(p: ApiPost): FeedPost {
   const author = toPerson(p.author, p.author_id)
-  const { src, kind, file } = firstMedia(p)
+  const { src, kind, file, blurhash } = firstMedia(p)
   const likes = Number(p.likes_count || 0)
   const comments = Number(p.comments_count || 0)
   const text = (p.content || '').trim()
@@ -214,7 +220,7 @@ function basePost(p: ApiPost): FeedPost {
     meta: `@${author.handle} · ${relativeTime(p.created_at)}`,
     text: text || undefined,
     expandable: text.length > 280,
-    media: src ? { src, alt: text ? text.slice(0, 120) : `Publication de ${author.name}` } : undefined,
+    media: src ? { src, alt: text ? text.slice(0, 120) : `Publication de ${author.name}`, blurhash } : undefined,
     likedBy: likes ? `${likes} mention${likes > 1 ? 's' : ''} J’aime` : 'Soyez le premier à aimer',
     caption: [p.location, p.group_name].filter(Boolean).join(' · '),
     topComments: [],

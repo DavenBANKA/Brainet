@@ -14,6 +14,8 @@ export type Moment = {
 export type PostMedia = {
   src: string
   alt: string
+  /** Aperçu flou NTN, affiché pendant le chargement. */
+  blurhash?: string
 }
 
 export type Post = {

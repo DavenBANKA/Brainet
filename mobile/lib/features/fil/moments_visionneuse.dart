@@ -2,6 +2,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'dart:convert';
 
 import 'package:video_player/video_player.dart';
+
+import '../../core/ntn.dart';
 // Visionneuse des Moments (24 h) : barres de progression, pause en maintenant,
 // avant/arrière en touchant les bords, et réponse privée à l'auteur comme sur
 // Instagram (champ + réactions rapides) ; la réponse garde la miniature du Moment.
@@ -182,7 +184,7 @@ class _VisionneuseMomentsState extends State<VisionneuseMoments> with SingleTick
     ancien?.dispose();
     final m = _moment;
     if (!m.video || m.url == null) return;
-    final c = VideoPlayerController.networkUrl(Uri.parse(SessionScope.of(context).api.mediaUrl(m.url!)));
+    final c = VideoPlayerController.networkUrl(Uri.parse(Ntn.instance.video(SessionScope.of(context).api, m.url!)));
     _video = c;
     if (mounted) setState(() {});
     try {

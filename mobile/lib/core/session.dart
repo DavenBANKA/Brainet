@@ -9,6 +9,7 @@ import 'traduction.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'api.dart';
+import 'ntn.dart';
 import 'temps_reel.dart';
 import 'push.dart';
 import 'firebase.dart';
@@ -129,6 +130,8 @@ class Session extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       invite = prefs.getBool('invite') ?? false;
       economieDonnees.value = prefs.getBool('economie.donnees') ?? false;
+      Ntn.instance.api = api;
+      Ntn.economie = () => economieDonnees.value;
       themeMode = ThemeMode.values.firstWhere(
         (e) => e.name == prefs.getString('theme'),
         orElse: () => ThemeMode.dark,
@@ -151,6 +154,8 @@ class Session extends ChangeNotifier {
     }
     loading = false;
     notifyListeners();
+    // NTN-Sync : traces, annonces et préchargement, en tâche de fond.
+    if (user != null) unawaited(Ntn.instance.entretien(api, identity));
   }
 
   /// Nouveau jeton pour la même session (POST /api/auth/renew) : on reste connecté tant que l'app est utilisée.

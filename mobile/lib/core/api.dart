@@ -26,6 +26,9 @@ String _urlParDefaut() {
 class YannApi {
   final String baseUrl;
   final http.Client client;
+
+  /// Dernières réponses GET avec leur ETag (LRU, 160 entrées, 512 Ko max chacune).
+  final Map<String, ({String etag, List<int> corps})> _etags = {};
   String? token;
   Future<String?> Function()? refreshToken;
   void Function()? onUnauthorized;
@@ -46,17 +49,40 @@ class YannApi {
     Object? body,
   }) async {
     if (refreshToken != null) token = await refreshToken!();
-    final req = http.Request(method, uri(path, query));
+    final adresse = uri(path, query);
+    final req = http.Request(method, adresse);
     req.headers['Accept'] = 'application/json';
     if (token != null) req.headers['Authorization'] = 'Bearer $token';
     if (body != null) {
       req.headers['Content-Type'] = 'application/json';
       req.body = jsonEncode(body);
     }
+    // ETag : une lecture déjà vue ne coûte qu'un « 304 », quelques octets.
+    final cle = method == 'GET' ? '${token.hashCode}|$adresse' : null;
+    final connu = cle == null ? null : _etags[cle];
+    if (connu != null) req.headers['If-None-Match'] = connu.etag;
     try {
-      final response = await http.Response.fromStream(
+      var response = await http.Response.fromStream(
         await client.send(req).timeout(const Duration(seconds: 25)),
       );
+      if (response.statusCode == 304 && connu != null) {
+        _etags.remove(cle);
+        _etags[cle!] = connu; // remis en tête (plus récemment utilisé)
+        response = http.Response.bytes(connu.corps, 200, headers: response.headers);
+      } else if (cle != null) {
+        final etag = response.headers['etag'];
+        if (response.statusCode == 200 && etag != null && response.bodyBytes.length <= 512 * 1024) {
+          _etags.remove(cle);
+          _etags[cle] = (etag: etag, corps: response.bodyBytes);
+          while (_etags.length > 160) {
+            _etags.remove(_etags.keys.first);
+          }
+        }
+      }
+      if (method != 'GET' && (response.statusCode >= 200 && response.statusCode < 300)) {
+        // Une écriture peut changer n'importe quelle lecture : on repart à neuf.
+        _etags.clear();
+      }
       return decode(response, path);
     } on TimeoutException {
       throw const ApiException(

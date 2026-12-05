@@ -6,6 +6,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'core/api.dart';
 import 'core/url_strategy.dart'
     if (dart.library.js_interop) 'core/url_strategy_web.dart';
+import 'core/ntn.dart';
 import 'core/session.dart';
 import 'ui/envoi_publication.dart';
 import 'ui/theme.dart';
@@ -184,6 +185,7 @@ class _YannAppState extends State<YannApp> with WidgetsBindingObserver {
       unawaited(Systeme.actualiserPastille(widget.session));
     }
     if (state == AppLifecycleState.resumed && s.user != null) {
+      unawaited(Ntn.instance.entretien(s.api, s.identity));
       s.notifications.restore(
         s.id,
         enabled: s.user?['settings']?['notifications']?['enabled'] != false,

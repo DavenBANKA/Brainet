@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_blurhash/flutter_blurhash.dart';
 
 import '../core/systeme.dart';
 
@@ -289,7 +290,11 @@ class PublicationVue {
     this.videoUrl,
     this.lieu = '',
     this.collaborateurs = const [],
+    this.blurhash,
   });
+
+  /// Aperçu flou NTN (≈ 28 caractères) montré pendant le chargement du média.
+  final String? blurhash;
 
   /// Communautés : texte introductif en Semi Bold, jusqu'à 3 lignes.
   final bool introGras;
@@ -352,6 +357,7 @@ class PublicationVue {
         videoUrl: videoUrl,
         lieu: lieu,
         collaborateurs: collaborateurs,
+        blurhash: blurhash,
       );
 }
 
@@ -556,21 +562,46 @@ class TexteIntroductif extends StatelessWidget {
 
 /// Média d'une publication : encart 358 × 268 rayon 14, ou pleine largeur 390 × 292.
 class MediaPublication extends StatelessWidget {
-  const MediaPublication({super.key, required this.image, this.pleineLargeur = false, this.onTap});
+  const MediaPublication({super.key, required this.image, this.pleineLargeur = false, this.onTap, this.blurhash});
   final ImageProvider? image;
   final bool pleineLargeur;
   final VoidCallback? onTap;
+  final String? blurhash;
   @override
   Widget build(BuildContext context) {
     final c = YannColors.of(context);
-    final contenu = Container(
-      height: pleineLargeur ? 292 : 268,
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: pleineLargeur ? null : BorderRadius.circular(14),
-        image: image == null ? null : DecorationImage(image: image!, fit: BoxFit.cover),
-      ),
-    );
+    final rayon = pleineLargeur ? BorderRadius.zero : BorderRadius.circular(14);
+    final hauteur = pleineLargeur ? 292.0 : 268.0;
+    final hash = blurhash;
+    final Widget contenu = hash == null || image == null
+        ? Container(
+            height: hauteur,
+            decoration: BoxDecoration(
+              color: c.surface,
+              borderRadius: pleineLargeur ? null : rayon,
+              image: image == null ? null : DecorationImage(image: image!, fit: BoxFit.cover),
+            ),
+          )
+        // NTN : aperçu flou de quelques octets, puis l'image en fondu dès qu'elle arrive.
+        : ClipRRect(
+            borderRadius: rayon,
+            child: SizedBox(
+              height: hauteur,
+              width: double.infinity,
+              child: Stack(fit: StackFit.expand, children: [
+                BlurHash(hash: hash, imageFit: BoxFit.cover),
+                Image(
+                  image: image!,
+                  fit: BoxFit.cover,
+                  gaplessPlayback: true,
+                  frameBuilder: (_, enfant, image, synchrone) => synchrone
+                      ? enfant
+                      : AnimatedOpacity(opacity: image == null ? 0 : 1, duration: const Duration(milliseconds: 220), child: enfant),
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
+              ]),
+            ),
+          );
     return GestureDetector(
       onTap: onTap,
       child: Padding(padding: EdgeInsets.symmetric(horizontal: pleineLargeur ? 0 : 16), child: contenu),
@@ -1081,7 +1112,7 @@ class CartePublication extends StatelessWidget {
           TexteIntroductif(p.texte, onPlus: onOuvrir, gras: p.introGras),
         switch (p.format) {
           FormatPublication.photo when p.media != null || p.mediaPleineLargeur =>
-            MediaPublication(image: p.media, pleineLargeur: p.mediaPleineLargeur, onTap: onMedia),
+            MediaPublication(image: p.media, pleineLargeur: p.mediaPleineLargeur, onTap: onMedia, blurhash: p.blurhash),
           FormatPublication.carrousel => MediaCarrousel(images: p.medias.isEmpty && p.media != null ? [p.media!] : p.medias, onTap: onMedia),
           FormatPublication.video => MediaVideo(couverture: p.media, etat: p.etatVideo, sonActif: p.sonActif, onTap: onMedia, onSon: onSon, url: p.videoUrl, id: p.id),
           FormatPublication.combine => ApercuCombine(p: p, onOuvrir: onOuvrir),

@@ -8,6 +8,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/ntn.dart';
+
 import '../../core/session.dart';
 import '../../core/temps_reel.dart';
 import '../../ui/icons.dart';
@@ -197,7 +199,7 @@ class FilScreenState extends State<FilScreen> {
     setState(() => _suite = true);
     try {
       final api = _s.api;
-      final r = await api.get('/api/social/feed', {..._s.identity, 'limit': _page, 'offset': publications.length});
+      final r = await Ntn.instance.fil(api, {..._s.identity, 'limit': _page, 'offset': publications.length});
       if (!mounted) return;
       final vus = {for (final p in publications) p.id};
       final nouvelles = [for (final p in lignes(r)) publicationDepuisApi(p, api.mediaUrl)].whereType<PublicationVue>().where((p) => !vus.contains(p.id)).toList();
@@ -265,7 +267,17 @@ class FilScreenState extends State<FilScreen> {
     setState(() => etat = EtatFil.chargement);
     try {
       final api = _s.api;
-      final r = await api.get('/api/social/feed', {..._s.identity, 'limit': 20, 'offset': 0});
+      final requete = {..._s.identity, 'limit': 20, 'offset': 0};
+      // Local d'abord : le dernier fil connu s'affiche tout de suite, sans réseau.
+      await Ntn.instance.charger();
+      final cache = Ntn.instance.dernierFil(requete);
+      if (cache.isNotEmpty && publications.isEmpty && mounted) {
+        setState(() {
+          publications = [for (final p in cache) publicationDepuisApi(p, api.mediaUrl)].whereType<PublicationVue>().toList();
+          etat = EtatFil.charge;
+        });
+      }
+      final r = await Ntn.instance.fil(api, requete);
       final mr = await Future.wait([
         api.get('/api/social/feed', {..._s.identity, 'mediaType': 'moment', 'limit': 30}).catchError((_) => const []),
         // Ses propres Moments, chargés à part : la bulle « Votre Moment » sait s'il y en a un.
@@ -316,6 +328,7 @@ class FilScreenState extends State<FilScreen> {
   Future<void> jaime(int i) async {
     if (_exigeCompte()) return;
     final p = publications[i];
+    Ntn.instance.renforcer(p.id, force: 0.6);
     _maj(i, p.copie(aime: !p.aime, jaime: p.jaime + (p.aime ? -1 : 1)));
     try {
       final r = await _s.api.post('/api/social/posts/${p.id}/like', _s.identity);
@@ -543,7 +556,9 @@ class FilScreenState extends State<FilScreen> {
         ],
       EtatFil.charge => [
           for (var i = 0; i < publications.length; i++) ...[
-            CartePublication(
+            VuNtn(
+              id: publications[i].id,
+              child: CartePublication(
               key: _cartes.putIfAbsent(publications[i].id, GlobalKey.new),
               p: publications[i],
               separateur: widget.separateurs,
@@ -564,7 +579,7 @@ class FilScreenState extends State<FilScreen> {
               onRepublier: () => demanderRepublication(i),
               onPartager: () => nav.partager?.call(publications[i]),
               onEnregistrer: () => enregistrer(i),
-            ),
+            )),
             if (_encart(i) case final e?) Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: e),
           ],
           if (_suite) const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator.adaptive())),
@@ -774,6 +789,10 @@ String dateLongue(DateTime d, [DateTime? maintenant]) {
 ImageProvider? _image(String? url, String Function(String) absolue) =>
     url == null || url.isEmpty ? null : CachedNetworkImageProvider(absolue(url));
 
+/// Image d'une publication à la largeur de l'écran (variante NTN), pas l'original 1600 px.
+ImageProvider? _imageAdaptee(String? url, String Function(String) absolue) =>
+    url == null || url.isEmpty ? null : CachedNetworkImageProvider(Ntn.instance.imageOu(absolue, url));
+
 /// Toutes les URL de média d'une publication (albums : tableau JSON).
 List<String> _medias(Map<String, dynamic> p) {
   final brut = p['media_url'];
@@ -810,6 +829,7 @@ final _video = RegExp(r'\.(mp4|mov|webm|m4v|mkv)(\?|#|$)', caseSensitive: false)
 
 /// Publication de l'API → vue (republication : publication d'origine), même lecture que le web.
 PublicationVue? publicationDepuisApi(Map<String, dynamic> p, String Function(String) absolue) {
+  Ntn.instance.retenirMedias(p['ntn_media']);
   if (p['media_type'] == 'repost' && p['original_post'] is Map) {
     final o = Map<String, dynamic>.from(p['original_post']);
     if (o['id'] != null) return publicationDepuisApi(o, absolue);
@@ -864,8 +884,9 @@ PublicationVue? publicationDepuisApi(Map<String, dynamic> p, String Function(Str
     officiel: a['is_verified'] == true || a['isVerified'] == true,
     texte: format == FormatPublication.combine ? '' : corps,
     titre: titre,
-    media: _image(couverture, absolue),
-    medias: format == FormatPublication.carrousel ? [for (final u in urls) _image(u, absolue)!] : const [],
+    media: _imageAdaptee(couverture, absolue),
+    medias: format == FormatPublication.carrousel ? [for (final u in urls) _imageAdaptee(u, absolue)!] : const [],
+    blurhash: Ntn.instance.blurhash(couverture),
     mediaPleineLargeur: format == FormatPublication.photo && texte.isEmpty,
     etatVideo: estVideo && urls.isEmpty ? EtatVideo.indisponible : EtatVideo.lecture,
     surtitre: format == FormatPublication.combine ? 'Combiné · ${parties.length} parties' : '',
@@ -878,7 +899,7 @@ PublicationVue? publicationDepuisApi(Map<String, dynamic> p, String Function(Str
     republie: p['is_reposted'] == true,
     enregistre: p['is_bookmarked'] == true || p['is_favorited'] == true,
     source: p,
-    videoUrl: estVideo && urls.isNotEmpty ? absolue(urls.first) : null,
+    videoUrl: estVideo && urls.isNotEmpty ? Ntn.instance.videoOu(absolue, urls.first) : null,
     lieu: '${p['location'] ?? ''}'.trim(),
     collaborateurs: [
       for (final c in (p['collaborators'] is List ? p['collaborators'] as List : const []))
@@ -912,4 +933,26 @@ List<MomentApercu> momentsDepuisApi(List<Map<String, dynamic>> rows, Session s, 
     ));
   }
   return [moi, ...autres];
+}
+
+
+/// Marque un post comme vu (trace NTN renforcée) quand la liste le construit réellement :
+/// les listes Flutter ne construisent que ce qui approche de l'écran.
+class VuNtn extends StatefulWidget {
+  const VuNtn({super.key, required this.id, required this.child});
+  final String id;
+  final Widget child;
+  @override
+  State<VuNtn> createState() => _VuNtnState();
+}
+
+class _VuNtnState extends State<VuNtn> {
+  @override
+  void initState() {
+    super.initState();
+    Ntn.instance.vu(widget.id);
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

@@ -12,6 +12,9 @@ gen authenticator_password 24
 gen pgrst_jwt_secret 32
 gen jwt_secret 48
 gen turn_secret 32
+# Clé de signature NTN (Ed25519, PKCS#8) : signe les publications pour qu'un téléphone puisse
+# vérifier hors ligne un post reçu d'un autre téléphone. Créée une seule fois, jamais régénérée.
+[ -s "$D/ntn_ed25519.pem" ] || openssl genpkey -algorithm ed25519 -out "$D/ntn_ed25519.pem"
 if [ ! -s "$D/service_role_key" ]; then
   b64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
   header=$(printf '{"alg":"HS256","typ":"JWT"}' | b64url)

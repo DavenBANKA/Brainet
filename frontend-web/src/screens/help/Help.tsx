@@ -57,12 +57,19 @@ function HelpHome() {
   const [q, setQ] = useState('')
   const [open, setOpen] = useState<string | null>(null)
   const needle = q.trim().toLocaleLowerCase('fr')
+  const isScreenPreview = window.location.pathname.startsWith('/screen')
   const cats = categories.filter(([c]) => !needle || c.toLocaleLowerCase('fr').includes(needle))
   const arts = articles.filter((a) => !needle || `${a.q} ${a.a}`.toLocaleLowerCase('fr').includes(needle))
   return (
     <>
       <h2 className="bn-help-h">Comment pouvons-nous vous aider ?</h2>
       <Field label="Rechercher dans l’aide" value="Une question, un sujet…" placeholder onChange={setQ} />
+      {!isScreenPreview && !needle ? (
+        <section className="bn-help-group">
+          <h2 className="bn-set-group__title">Foire aux questions</h2>
+          <SettingRow label="Consulter la FAQ complète (Version 2.0)" to="/faq" />
+        </section>
+      ) : null}
       <section className="bn-help-group">
         <h2 className="bn-set-group__title">Parcourir les catégories</h2>
         {cats.map(([c, to]) => (
@@ -213,6 +220,7 @@ function About() {
         <h2 className="bn-set-group__title">En savoir plus</h2>
         <SettingRow label="Site officiel" value="[SITE_OFFICIEL]" onClick={() => window.open(window.location.origin, '_blank', 'noopener')} />
         <SettingRow label="Centre d’aide" to="/help" />
+        {!window.location.pathname.startsWith('/screen') ? <SettingRow label="Foire aux questions (FAQ)" to="/faq" /> : null}
         <SettingRow label="Règles de la communauté" to="/help/conditions" />
         <SettingRow label="Conditions d’utilisation" to="/help/conditions" />
         <SettingRow label="Politique de confidentialité" to="/help/confidentialite" />

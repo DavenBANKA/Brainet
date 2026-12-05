@@ -36,6 +36,7 @@ import { CookiePolicyPage } from './pages/CookiePolicy'
 const LiveDrafts = lazyRoute(() => import('./screens/drafts/LiveDrafts').then((m) => ({ default: m.LiveDrafts })))
 const PostDetail = lazyRoute(() => import('./screens/home/PostDetail').then((m) => ({ default: m.PostDetail })))
 const Help = lazyRoute(() => import('./screens/help/Help').then((m) => ({ default: m.Help })))
+const FaqPage = lazyRoute(() => import('./pages/FaqPage').then((m) => ({ default: m.FaqPage })))
 const Account = lazyRoute(() => import('./screens/account/Account').then((m) => ({ default: m.Account })))
 const LiveBadge = lazyRoute(() => import('./screens/badge/LiveBadge').then((m) => ({ default: m.LiveBadge })))
 const LiveExplore = lazyRoute(() => import('./screens/explore/LiveExplore').then((m) => ({ default: m.LiveExplore })))
@@ -126,6 +127,8 @@ export default function App() {
       <Route path="/auth/action" element={<FirebaseActionPage />} />
       <Route path="/cookies" element={<CookiePolicyPage />} />
       <Route path="/politique-cookies" element={<Navigate to="/cookies" replace />} />
+      <Route path="/faq" element={<FaqPage />} />
+      <Route path="/help/faq" element={<Navigate to="/faq" replace />} />
 
       {/* 2. Application connectée — un écran Figma par route */}
       <Route path="/home" element={<Private><HomeFeed /></Private>} />

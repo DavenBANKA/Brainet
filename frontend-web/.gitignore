@@ -7,5 +7,7 @@ vite.config.js
 vite.config.d.ts
 .env
 .env.local
+.vercel/
 
 visual-tests/out/
+.vercel

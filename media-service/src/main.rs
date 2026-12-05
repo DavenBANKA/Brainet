@@ -5,6 +5,7 @@
 //!                             orientation appliquée, métadonnées EXIF/GPS supprimées ; GIF → WebP animé)
 //!   POST /media/office        allègement docx/xlsx/pptx/odt (images internes réduites)
 //!   POST /media/svg           rasterisation SVG → PNG (resvg, remplace sharp pour les OG)
+//!   POST /media/blurhash      BlurHash 4×3 d'une image (texte)
 //!   POST /media/video         watermark + transcodage H.264/AAC 720p (ffmpeg)
 //!   POST /media/pdf           compression PDF /ebook (ghostscript)
 //!   GET  /healthz
@@ -40,6 +41,7 @@ async fn main() {
     let app = Router::new()
         .route("/healthz", get(health))
         .route("/media/image", post(compress_image))
+        .route("/media/blurhash", post(blurhash))
         .route("/media/svg", post(svg_to_png))
         .route("/media/video", post(process_video))
         .route("/media/video/thumbnail", post(video_thumbnail))
@@ -105,6 +107,17 @@ async fn compress_image(State(cfg): State<SharedCfg>, Query(params): Query<Image
     }
 }
 
+async fn blurhash(body: Bytes) -> Response {
+    if body.is_empty() {
+        return (StatusCode::BAD_REQUEST, "corps de requête vide").into_response();
+    }
+    match tokio::task::spawn_blocking(move || image_pipeline::blurhash_of(&body)).await {
+        Ok(Ok(h)) => ([(header::CONTENT_TYPE, "text/plain; charset=utf-8")], h).into_response(),
+        Ok(Err(e)) => (StatusCode::UNPROCESSABLE_ENTITY, e).into_response(),
+        Err(_) => (StatusCode::INTERNAL_SERVER_ERROR, "tâche interrompue").into_response(),
+    }
+}
+
 /// Indique au client l'extension du fichier produit (x-output-extension).
 fn with_ext(mut res: Response, ext: &'static str) -> Response {
     res.headers_mut().insert("x-output-extension", header::HeaderValue::from_static(ext));
@@ -141,6 +154,9 @@ async fn svg_to_png(body: Bytes) -> Response {
 
 #[derive(Deserialize)]
 struct VideoParams {
+    /// Hauteur du rendu (360, 480 ; défaut 720) pour les versions légères.
+    #[serde(default)]
+    height: Option<u32>,
     /// Applique le watermark (si un logo est configuré). Défaut : true.
     #[serde(default)]
     watermark: Option<bool>,
@@ -164,7 +180,12 @@ async fn process_video(
     }
     let original = body.len();
     let watermark = params.watermark.unwrap_or(true);
-    let retouche = video_pipeline::Retouche { muet: params.mute.unwrap_or(false), debut: params.start, fin: params.end };
+    let retouche = video_pipeline::Retouche {
+        muet: params.mute.unwrap_or(false),
+        debut: params.start,
+        fin: params.end,
+        hauteur: params.height,
+    };
     let res =
         tokio::task::spawn_blocking(move || video_pipeline::process_video(&cfg, &body, watermark, retouche)).await;
     match res {

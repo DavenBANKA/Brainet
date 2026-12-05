@@ -53,6 +53,17 @@ export const mediaServiceClient = {
     };
   },
 
+  /** BlurHash 4×3 d'une image (≈ 28 caractères), affiché avant le chargement. */
+  async blurhash(buffer) {
+    const res = await fetch(`${BASE}/media/blurhash`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/octet-stream' },
+      body: buffer,
+    });
+    if (!res.ok) throw new Error(`media-service /media/blurhash → HTTP ${res.status}`);
+    return (await res.text()).trim();
+  },
+
   /** Allège un document Office (docx, xlsx, pptx, odt…). Renvoie l'original si rien n'est gagné. */
   async compressOffice(buffer) {
     return postBinary('/media/office', buffer, 'application/octet-stream');
@@ -68,8 +79,9 @@ export const mediaServiceClient = {
    * Transcode une vidéo en H.264/AAC 720p. `watermark` applique le logo (si configuré côté service).
    * Retourne un Buffer MP4.
    */
-  async compressVideo(buffer, { watermark = false, muet = false, debut = null, fin = null } = {}) {
+  async compressVideo(buffer, { watermark = false, muet = false, debut = null, fin = null, hauteur = null } = {}) {
     const q = new URLSearchParams({ watermark: watermark ? 'true' : 'false' });
+    if (Number.isInteger(hauteur)) q.set('height', String(hauteur));
     if (muet) q.set('mute', 'true');
     if (Number.isFinite(debut) && debut > 0) q.set('start', String(debut));
     if (Number.isFinite(fin) && fin > 0) q.set('end', String(fin));

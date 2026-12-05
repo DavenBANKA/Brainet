@@ -15,6 +15,14 @@ pub struct Retouche {
     pub muet: bool,
     pub debut: Option<f64>,
     pub fin: Option<f64>,
+    /// Hauteur de sortie (rendu de diffusion « 360 », « 480 ») ; défaut 720.
+    pub hauteur: Option<u32>,
+}
+
+impl Retouche {
+    fn hauteur(&self) -> u32 {
+        self.hauteur.filter(|h| (144..=720).contains(h)).unwrap_or(720)
+    }
 }
 
 /// Transcodage 720p H.264/AAC, avec watermark si `watermark` et logo présent.
@@ -25,6 +33,7 @@ pub fn process_video(cfg: &Config, input: &[u8], watermark: bool, r: Retouche) -
 
     let logo = if watermark { pick_logo(cfg, &inp) } else { None };
 
+    let h = r.hauteur();
     let mut args: Vec<String> = vec!["-y".into()];
     // Découpage : début (recherche rapide avant l'entrée) puis durée gardée.
     let debut = r.debut.filter(|d| d.is_finite() && *d > 0.0);
@@ -47,12 +56,12 @@ pub fn process_video(cfg: &Config, input: &[u8], watermark: bool, r: Retouche) -
         args.push(logo);
         args.push("-filter_complex".into());
         // Mise à l'échelle d'abord (≤ 720p) puis logo de 44 px de haut, à 20 px du coin bas-droit.
-        args.push(
-            "[0:v]scale=-2:'min(720,ih)'[b];\
-             [1:v]scale=-1:44,format=rgba,colorchannelmixer=aa=0.85[wm];\
-             [b][wm]overlay=W-w-20:H-h-20[v]"
-                .into(),
-        );
+        args.push(format!(
+            "[0:v]scale=-2:'min({h},ih)'[b];\
+             [1:v]scale=-1:{logo_h},format=rgba,colorchannelmixer=aa=0.85[wm];\
+             [b][wm]overlay=W-w-20:H-h-20[v]",
+            logo_h = (44 * h / 720).max(20)
+        ));
         args.push("-map".into());
         args.push("[v]".into());
         if !r.muet {
@@ -61,20 +70,26 @@ pub fn process_video(cfg: &Config, input: &[u8], watermark: bool, r: Retouche) -
         }
     } else {
         args.push("-vf".into());
-        args.push("scale=-2:'min(720,ih)'".into());
+        args.push(format!("scale=-2:'min({h},ih)'"));
     }
 
     // H.264 lisible partout (yuv420p, profil high), 30 i/s max, débit plafonné
     // pour éviter les fichiers énormes sur les scènes chargées, lecture immédiate (faststart).
+    // Rendus légers (≤ 480p) pour les données mobiles : débit et son réduits.
+    let (crf, maxrate, bufsize, audio, canaux) = match h {
+        0..=360 => ("30", "500k", "1000k", "64k", "1"),
+        361..=480 => ("29", "800k", "1600k", "64k", "1"),
+        _ => ("27", "2500k", "5000k", "96k", "2"),
+    };
     args.extend([
-        "-c:v".into(), "libx264".into(), "-preset".into(), "veryfast".into(), "-crf".into(), "27".into(),
-        "-maxrate".into(), "2500k".into(), "-bufsize".into(), "5000k".into(),
+        "-c:v".into(), "libx264".into(), "-preset".into(), "veryfast".into(), "-crf".into(), crf.into(),
+        "-maxrate".into(), maxrate.into(), "-bufsize".into(), bufsize.into(),
         "-profile:v".into(), "high".into(), "-pix_fmt".into(), "yuv420p".into(), "-fpsmax".into(), "30".into(),
     ]);
     if r.muet {
         args.push("-an".into());
     } else {
-        args.extend(["-c:a".into(), "aac".into(), "-b:a".into(), "96k".into(), "-ac".into(), "2".into()]);
+        args.extend(["-c:a".into(), "aac".into(), "-b:a".into(), audio.into(), "-ac".into(), canaux.into()]);
     }
     args.extend([
         "-movflags".into(), "+faststart".into(), "-map_metadata".into(), "-1".into(),

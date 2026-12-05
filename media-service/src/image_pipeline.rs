@@ -58,6 +58,12 @@ fn profile_for(kind: &str) -> Profile {
         "cover" => Profile { fit: Fit::Fill(1500, 500), quality: 80.0 },
         "community" => Profile { fit: Fit::Fill(1200, 600), quality: 80.0 },
         "thumbnail" => Profile { fit: Fit::Inside(640, 640), quality: 75.0 },
+        // Variantes de diffusion « w480 », « w720 », « w1080 » : largeur bornée, qualité calibrée
+        // pour un écran de téléphone (la donnée mobile coûte plus cher que quelques artefacts).
+        k if k.starts_with('w') && k[1..].parse::<u32>().is_ok_and(|w| (160..=1600).contains(&w)) => {
+            let w: u32 = k[1..].parse().unwrap_or(720);
+            Profile { fit: Fit::Inside(w, w * 2), quality: if w <= 480 { 68.0 } else { 72.0 } }
+        }
         // "post" par défaut
         _ => Profile { fit: Fit::Inside(1600, 1600), quality: 80.0 },
     }
@@ -117,6 +123,14 @@ pub fn compress_image(bytes: &[u8], kind: &str, format: Format) -> Result<Vec<u8
     encode(&img, format, profile.quality)
 }
 
+/// BlurHash 4×3 (≈ 28 caractères) : aperçu flou affiché avant le chargement de l'image.
+pub fn blurhash_of(bytes: &[u8]) -> Result<String, String> {
+    let img = decode_oriented(bytes)?;
+    let petite = img.thumbnail(32, 32).to_rgba8();
+    let (w, h) = petite.dimensions();
+    blurhash::encode(4, 3, w, h, petite.as_raw()).map_err(|e| format!("blurhash: {e:?}"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -143,6 +157,15 @@ mod tests {
         let out = compress_image(&sample_png(300, 200), "post", Format::Jpeg).unwrap();
         let img = image::load_from_memory(&out).unwrap();
         assert_eq!((img.width(), img.height()), (300, 200));
+    }
+
+    #[test]
+    fn variante_w480_bornee_et_blurhash() {
+        let out = compress_image(&sample_png(2000, 1000), "w480", Format::Webp).unwrap();
+        let img = image::load_from_memory(&out).unwrap();
+        assert_eq!((img.width(), img.height()), (480, 240));
+        let h = blurhash_of(&sample_png(64, 48)).unwrap();
+        assert_eq!(h.len(), 4 + 2 * (4 * 3 - 1) + 2);
     }
 
     #[test]

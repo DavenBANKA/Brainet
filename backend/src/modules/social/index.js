@@ -14,9 +14,12 @@ import searchRoutes from './searchRoutes.js';
 import memberRoutes from './memberRoutes.js';
 import realtimeRoutes from './realtimeRoutes.js';
 import rtcRoutes from './rtcRoutes.js';
+import { ntnRouter, mediaRouter } from '../ntn/ntnRoutes.js';
 
 /** Monte les routes du domaine social (ordre identique au server.js d'origine). */
 export function registerSocialRoutes(app) {
+  app.use('/api/ntn', ntnRouter);
+  app.use('/api/media', mediaRouter);
   app.use('/api/realtime', realtimeRoutes);
   app.use('/api/rtc', rtcRoutes);
   app.use('/api/recommendations', recommendationRoutes);

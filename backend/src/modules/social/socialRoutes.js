@@ -6,6 +6,9 @@ import { protectMutations, assertSelf, resolveCallerIds, byStudentKey } from '..
 import { assertAudience, assertNotBlocked } from '../member/policy.js';
 import { optionalAuth, authenticateToken } from '../../middleware/auth.js';
 import { countAnnouncement, liveAnnouncements } from '../admin/workspaces.js';
+import { versionsPosts, revisionCourante } from '../ntn/ntnRoutes.js';
+import { decorerMedias } from '../ntn/medias.js';
+import { formeFil } from '../ntn/ntn.js';
 
 const router = express.Router();
 
@@ -22,6 +25,13 @@ router.get('/feed', async (req, res) => {
             Number(limit), Number(offset),
             userId, userType, groupId, profileUserId, mediaType, scope
         );
+        if (req.query.forme === 'ntn' && Array.isArray(posts)) {
+            // NTN-Sync : l'ordre et l'état vivant seulement ; le client demande les noyaux qu'il n'a pas.
+            const ids = posts.map((p) => String(p.id));
+            const [versions, rev] = await Promise.all([versionsPosts(ids), revisionCourante()]);
+            return res.json(formeFil(posts, versions, rev));
+        }
+        await decorerMedias(Array.isArray(posts) ? posts : []);
         res.json(posts);
     } catch (error) {
         res.status(error.status || 500).json({ error: error.message });

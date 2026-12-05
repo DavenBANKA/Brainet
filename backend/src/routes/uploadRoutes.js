@@ -1,4 +1,5 @@
 import express from 'express';
+import { preparerApresEnvoi } from '../modules/ntn/medias.js';
 import multer from 'multer';
 import { verifyFileOnDisk } from '../platform/fileSniff.js';
 import path from 'path';
@@ -295,6 +296,8 @@ async function processAndCompress(file, type = 'post', retouche = {}) {
                 const contentType = watermarkAdded || !/^video\//.test(file.mimetype || '') ? 'video/mp4' : file.mimetype;
                 
                 const uploadResult = await cloudflareR2.uploadFile(videoToUpload, fileKey, contentType);
+                // NTN : rendu léger 360p préparé en arrière-plan pour les données mobiles.
+                preparerApresEnvoi(uploadResult.url);
                 
                 // Nettoyer le fichier temporaire
                 if (fs.existsSync(videoToUpload)) {
@@ -490,6 +493,9 @@ async function processAndCompress(file, type = 'post', retouche = {}) {
                 const contentType = compressionResult.contentType || 'image/webp';
                 
                 const uploadResult = await cloudflareR2.uploadFile(tempCompressedPath, fileKey, contentType);
+                // NTN : BlurHash calculé tout de suite (sans retarder la réponse).
+                const octetsImage = fs.readFileSync(tempCompressedPath);
+                preparerApresEnvoi(uploadResult.url, octetsImage);
                 
                 // Nettoyer le fichier temporaire
                 if (fs.existsSync(tempCompressedPath)) {

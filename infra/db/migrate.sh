@@ -14,6 +14,7 @@ while [ $(( $(date +%s) - started )) -lt 120 ]; do
 done
 for f in /docker-entrypoint-initdb.d/10_base.sql /docker-entrypoint-initdb.d/20_referral.sql \
          /docker-entrypoint-initdb.d/30_admin.sql /docker-entrypoint-initdb.d/40_member.sql \
+         /docker-entrypoint-initdb.d/50_ntn.sql \
          /docker-entrypoint-initdb.d/90_grants.sql; do
   echo "→ $f"
   psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" -q -f "$f"

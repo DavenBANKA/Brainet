@@ -3,6 +3,8 @@ dotenv.config();
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import compression from 'compression';
+import zlib from 'node:zlib';
 import { logger, assertConfig } from './platform/index.js';
 
 
@@ -50,6 +52,25 @@ app.use(
     credentials: true,
   })
 );
+
+// Données légères : Brotli pour les navigateurs, gzip pour le mobile (dart:io), seuil 1 Ko.
+// Le flux SSE (IA, direct) n'est jamais compressé : il doit partir morceau par morceau.
+app.use(
+  compression({
+    threshold: 1024,
+    brotli: { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } },
+    filter: (req, res) => {
+      const type = String(res.getHeader('Content-Type') || '');
+      if (type.includes('text/event-stream') || req.headers.accept === 'text/event-stream') return false;
+      return compression.filter(req, res);
+    },
+  })
+);
+// Mesure de la consommation depuis le site : expose la taille réellement transférée.
+app.use((req, res, next) => {
+  res.setHeader('Timing-Allow-Origin', '*');
+  next();
+});
 
 const JSON_BODY_LIMIT = process.env.JSON_BODY_LIMIT || '10mb';
 app.use(express.json({ limit: JSON_BODY_LIMIT }));

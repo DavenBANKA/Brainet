@@ -1,5 +1,7 @@
 // 08B — parcours des paramètres : liste (97) et ouverture de chaque section.
 import 'package:flutter/material.dart';
+
+import 'partage_hors_ligne.dart';
 import '../../ui/lecteur_fil.dart' show economieDonnees;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -226,6 +228,14 @@ class _EconomieDonneesState extends State<_EconomieDonnees> {
         Text(
           'Toujours actif : les images sont compressées par Yann et gardées sur le téléphone après le premier affichage, pour ne pas les retélécharger.',
           style: YannText.meta12.copyWith(color: c.texteSecondaire),
+        ),
+        const SizedBox(height: 16),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text('Partager sans Internet', style: YannText.semi15.copyWith(color: c.texte)),
+          subtitle: Text('Échangez les publications avec les téléphones proches, sans données mobiles.', style: YannText.meta12.copyWith(color: c.texteSecondaire)),
+          trailing: Icon(Icons.chevron_right, color: c.texteSecondaire),
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PartageHorsLigneScreen())),
         ),
       ]),
     );

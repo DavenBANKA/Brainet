@@ -47,3 +47,24 @@ Non retenu : la forme delta du fil pèse 0,36 Ko compressée pour 10 posts ; un 
 ## Mesure
 
 `tools/mesure-donnees.js` (console du navigateur sur le site) mesure les trois actions types, en version d'origine et en version NTN.
+
+## Algorithmes complémentaires (ajoutés à l'existant, sans rien remplacer)
+
+| Algorithme | Origine mathématique | Où il se branche | Rôle |
+|---|---|---|---|
+| Ed25519 sur JSON canonique | courbes elliptiques (voisinage de BSD) | `POST /api/ntn/demande` (champ `sig`), `GET /api/ntn/cle` | un post transmis par un autre téléphone est vérifiable hors ligne |
+| IBLT (réconciliation d'ensembles) | algèbre XOR, graphes d'hypergraphe | `POST /api/ntn/reconcilier`, partage entre téléphones | coût proportionnel aux différences : ~2 Ko pour comparer 1 000 posts ; décodage ≥ 98 % mesuré, échec = repli sur le fil |
+| Sac à dos glouton (½-approximation) | P vs NP : approximation garantie d'un problème NP-difficile | préchargement Wi-Fi (`precharger`) | potentiel ÷ octets sous budget de 8 Mo |
+| HodgeRank | théorie de Hodge discrète | `POST /api/ntn/hodgerank` | classement robuste (votes de l'Africa Social Award…), cycles de bourrage et incohérence mesurés |
+| Courbure de Forman, communautés | flot de Ricci discret (Poincaré) | `backend/scripts/ntn-graphe.mjs` | ponts, communautés, grappes de comptes coordonnés |
+| Écart spectral λ₂ | « gap » spectral (Yang-Mills) | `ntn-graphe.mjs` | vitesse de diffusion d'une annonce dans le réseau |
+| Graphe presque Ramanujan | hypothèse de Riemann des graphes (zêta d'Ihara), théorème de Friedman | partage entre téléphones (`voisinsRamanujan`) | chaque téléphone calcule le même graphe sans coordination : peu de liens, diffusion rapide |
+| MinHash + LSH | similarité de Jaccard | création d'un post (`surveillerTexte`) | même texte par ≥ 3 comptes en 24 h → signalement « spam coordonné » (décision humaine) |
+| dHash 64 bits | traitement d'image | envoi d'image (`controlerImage`), service média `/media/phash` | image proche (Hamming ≤ 6) d'une empreinte interdite refusée avant stockage |
+| zlib + dictionnaire préétabli | théorie de l'information | en-tête `X-NTN-Dict: v1` (mobile) | petites réponses JSON nettement plus petites qu'en gzip ; Brotli/gzip inchangés pour les autres clients |
+| G-Set + horloge logique hybride | CRDT | messagerie (`clientId`, `BoiteEnvoi`) | messages écrits hors ligne envoyés au retour du réseau, sans doublon ni perte |
+| Partage proche « ntn-proche/1 » | combinaison IBLT + Ed25519 + SHA-256 + Ramanujan | Paramètres › Économie de données › Partager sans Internet | publications et images échangées entre téléphones sans forfait, toutes vérifiées |
+
+Vecteurs communs serveur ↔ téléphone : `backend/scripts/ntn-vecteurs.mjs` → `mobile/test/fixtures/ntn_vecteurs.json` (JSON canonique, signature, IBLT, dictionnaire), vérifiés par `mobile/test/ntn_algos_test.dart`.
+
+Clé de signature : déposer une clé Ed25519 PKCS#8 dans `/run/brainet/ntn_ed25519.pem` sur le serveur (ou `NTN_ED25519_PEM`). Sans elle, une clé éphémère est générée à chaque démarrage : tout fonctionne, mais un post signé avant un redémarrage n'est plus vérifiable par un téléphone qui n'a pas encore récupéré la nouvelle clé.

@@ -15,6 +15,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
 import '../../core/api.dart';
+import '../../core/boite_envoi.dart';
 import '../../core/session.dart';
 import '../../core/temps_reel.dart';
 import '../../ui/icons.dart';
@@ -499,11 +500,20 @@ class _ConversationEnDirectState extends State<ConversationEnDirect> {
     if (_lecture) return;
     _lecture = true;
     try {
+      await BoiteEnvoi.instance.vider(_s.api);
       final l = rows(await _s.api.get('/api/messages/messages/${widget.conversationId}'));
       if (!mounted) return;
       final change = l.length != (_lignes?.length ?? -1);
       final ids = {for (final m in l) '${m['id']}'};
       setState(() {
+        // Union G-Set : les bulles confirmées par le serveur disparaissent, celles d'avant
+        // un redémarrage de l'app (encore en boîte d'envoi) réapparaissent.
+        final confirmes = {for (final x in l) if (x['client_id'] != null) '${x['client_id']}'};
+        _attente.removeWhere((a) => a['client_id'] != null && confirmes.contains('${a['client_id']}'));
+        final presents = {for (final a in _attente) '${a['client_id']}'};
+        for (final h in BoiteEnvoi.instance.pour(widget.conversationId)) {
+          if (!confirmes.contains(h.clientId) && !presents.contains(h.clientId)) _attente.add(h.enBulle());
+        }
         final connus = _connus;
         if (connus == null) {
           _connus = ids;
@@ -550,13 +560,15 @@ class _ConversationEnDirectState extends State<ConversationEnDirect> {
     final m = attente ?? _enAttente(type, texte);
     setState(() => _echec = false);
     try {
-      final r = await _s.api.post('/api/messages/messages', {
-        'conversationId': widget.conversationId,
-        'senderId': _s.id,
-        'senderType': _s.role,
-        'content': texte,
-        'mediaType': type,
-      });
+      // Boîte d'envoi CRDT : identifiant choisi ici, renvoi sans doublon après une coupure.
+      final hl = await BoiteEnvoi.instance.preparer(conversationId: widget.conversationId, senderId: '${_s.id}', senderType: _s.role, contenu: texte, type: type);
+      m['client_id'] = hl.clientId;
+      final r = await BoiteEnvoi.instance.envoyer(_s.api, hl);
+      if (r == null) {
+        // Hors ligne : la bulle garde son horloge ; le message part tout seul au retour du réseau.
+        if (mounted) setState(() => m['_etat'] = 'envoi');
+        return;
+      }
       _brouillonEchoue = null;
       // Le vrai message remplace la bulle provisoire sans rejouer l'animation.
       final id = r is Map ? '${r['id'] ?? (r['message'] is Map ? r['message']['id'] : '')}' : '';

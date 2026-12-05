@@ -23,7 +23,10 @@ import 'package:flutter/widgets.dart' show PlatformDispatcher;
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'package:flutter/services.dart' show rootBundle;
+
 import 'api.dart';
+import 'ntn_algos.dart';
 
 // ─── Dynamique des traces (port exact de ntn/trace.py) ──────────────────────
 
@@ -141,6 +144,10 @@ class Ntn {
   Ntn._();
   static final Ntn instance = Ntn._();
 
+  /// Magasin indépendant (tests du partage entre deux téléphones).
+  @visibleForTesting
+  factory Ntn.pourTests() => Ntn._().._charge = true;
+
   /// Économie de données (Paramètres) : réglée par lecteur_fil.dart, lue ici.
   static bool Function() economie = () => false;
 
@@ -151,6 +158,9 @@ class Ntn {
   final Set<String> _annonces = {}; // nouveaux posts annoncés, pas encore récupérés
   int rev = 0;
   bool _charge = false;
+  final Map<String, String> _cles = {}; // kid → clé publique Ed25519 (base64)
+  DateTime? _reconcilie;
+  List<int>? _dictionnaire;
   Timer? _sauvegarde;
   bool _wifi = false;
   StreamSubscription<List<ConnectivityResult>>? _connexion;
@@ -203,6 +213,10 @@ class Ntn {
         _fils['${e.key}'] = [for (final x in e.value as List) List<dynamic>.from(x as List)];
       }
       _annonces.addAll([for (final x in j['annonces'] as List? ?? const []) '$x']);
+      for (final e in (j['cles'] as Map? ?? const {}).entries) {
+        _cles['${e.key}'] = '${e.value}';
+      }
+      _reconcilie = DateTime.tryParse('${j['reconcilie'] ?? ''}');
     } catch (_) {
       // Fichier illisible : on repart de zéro, sans bloquer l'app.
     }
@@ -228,6 +242,8 @@ class Ntn {
       'medias': {for (final e in _medias.entries) e.key: e.value.enJson()},
       'fils': _fils,
       'annonces': _annonces.take(200).toList(),
+      'cles': _cles,
+      if (_reconcilie != null) 'reconcilie': _reconcilie!.toIso8601String(),
     };
     try {
       await f.writeAsString(jsonEncode(j), flush: true);
@@ -366,9 +382,21 @@ class Ntn {
     if ('${p['cover_url'] ?? ''}'.isNotEmpty) yield '${p['cover_url']}';
   }
 
+  /// Prépare le client : dictionnaire de compression commun avec le serveur.
+  Future<void> preparer(YannApi client) async {
+    if (_dictionnaire == null) {
+      try {
+        final d = await rootBundle.load('assets/ntn/dictionnaire-v1.txt');
+        _dictionnaire = d.buffer.asUint8List(d.offsetInBytes, d.lengthInBytes);
+      } catch (_) {}
+    }
+    client.dictionnaire ??= _dictionnaire;
+  }
+
   /// Le fil par delta. Repli transparent sur l'ancien format si le serveur ne connaît pas NTN.
   Future<List<Map<String, dynamic>>> fil(YannApi api, Map<String, dynamic> q) async {
     await charger();
+    await preparer(api);
     final r = await api.get('/api/social/feed', {...q, 'forme': 'ntn'});
     if (r is! Map || r['ordre'] is! List) {
       final liste = rows(r);
@@ -538,9 +566,70 @@ class Ntn {
     api = client;
     try {
       await charger();
+      await preparer(client);
       await entretenir();
+      await _rafraichirCle(client);
       await synchroniser(client, identite);
+      await reconcilier(client, identite);
       await precharger(client, identite);
+    } catch (_) {}
+  }
+
+  Future<void> _rafraichirCle(YannApi client) async {
+    try {
+      final r = await client.get('/api/ntn/cle');
+      if (r is Map && r['kid'] != null && r['cle'] != null) _cles['${r['kid']}'] = '${r['cle']}';
+      // Les clés précédentes restent connues : un post signé hier se vérifie encore aujourd'hui.
+      while (_cles.length > 8) {
+        _cles.remove(_cles.keys.first);
+      }
+    } catch (_) {}
+  }
+
+  /// Un noyau reçu d'ailleurs (autre téléphone) vient-il bien du serveur, intact ?
+  Future<bool> verifier(Map<String, dynamic> noyau) async {
+    final sig = '${noyau['sig'] ?? ''}';
+    final cle = _cles[sig.split('.').first];
+    return cle != null && await verifierNoyau(noyau, sig, cle);
+  }
+
+  /// Réconciliation IBLT (au plus toutes les 6 h) : le téléphone envoie un résumé de ses posts
+  /// des 7 derniers jours ; le serveur ne renvoie que les différences.
+  Future<void> reconcilier(YannApi client, Map<String, dynamic> identite, {DateTime? maintenant}) async {
+    final t = maintenant ?? DateTime.now();
+    if (_reconcilie != null && t.difference(_reconcilie!).inHours < 6) return;
+    final depuis = t.subtract(const Duration(days: 7));
+    final mes = <(String, int)>[];
+    for (final e in _posts.entries) {
+      final n = e.value.noyau;
+      final cree = DateTime.tryParse('${n?['created_at'] ?? ''}');
+      if (n == null || e.value.v < 0 || cree == null || cree.isBefore(depuis)) continue;
+      if (!RegExp(r'^[0-9a-fA-F-]{36}$').hasMatch(e.key)) continue;
+      mes.add((e.key, e.value.v));
+    }
+    if (mes.isEmpty) return;
+    final resume = Iblt.pour(math.min(200, math.max(10, mes.length ~/ 5)));
+    for (final (id, v) in mes) {
+      resume.ajouter(id, v);
+    }
+    try {
+      final r = await client.request('POST', '/api/ntn/reconcilier', body: {
+        'iblt': resume.enBase64(),
+        'depuis': depuis.toUtc().toIso8601String(),
+        ...identite,
+      });
+      _reconcilie = t;
+      if (r is! Map || r['complet'] != true) return; // trop d'écarts : le fil normal s'en charge
+      for (final p in r['perimes'] as List? ?? const []) {
+        final id = '${(p as List)[0]}';
+        final local = _posts[id];
+        if (local != null && local.v == (p[1] as num).toInt()) local.v = -1; // revérifié à l'affichage
+      }
+      for (final p in r['manquants'] as List? ?? const []) {
+        final id = '${(p as List)[0]}';
+        if (_posts[id]?.noyau == null) _annonces.add(id);
+      }
+      _sauverPlusTard();
     } catch (_) {}
   }
 
@@ -558,9 +647,15 @@ class Ntn {
     return {for (final e in source.entries) e.key: 1 - math.exp(-amortissement * e.value)};
   }
 
-  /// En Wi-Fi et hors économie de données : récupère les nouveaux posts annoncés
-  /// des auteurs au plus fort potentiel, et met leurs images en cache.
-  Future<int> precharger(YannApi api, Map<String, dynamic> identite, {int max = 12, double seuil = 0.25}) async {
+  /// Octets estimés d'un post préchargé (moyennes mesurées sur Yann : WebP 720 px ≈ 40 Ko, 480 px ≈ 21 Ko).
+  static int octetsEstimes(Map<String, dynamic> noyau) {
+    final images = _urls(noyau).where((u) => !u.toLowerCase().contains('.mp4')).length;
+    return 2000 + images * (economie() ? 21000 : 40000);
+  }
+
+  /// En Wi-Fi et hors économie de données : récupère les nouveaux posts annoncés, puis choisit
+  /// lesquels mettre en cache par sac à dos glouton (potentiel ÷ octets, budget fixe).
+  Future<int> precharger(YannApi api, Map<String, dynamic> identite, {int budget = 8 * 1024 * 1024, double seuil = 0.05}) async {
     if (!_wifi || economie() || _annonces.isEmpty) return 0;
     final ids = _annonces.take(50).toList();
     await _demander(api, ids, identite);
@@ -568,10 +663,13 @@ class Ntn {
     final potentiel = potentielsAuteurs();
     final candidats = [
       for (final id in ids)
-        if (_posts[id]?.noyau case final n?) (id: id, p: potentiel['${n['author_ref'] ?? n['author_id']}'] ?? 0),
-    ]..sort((a, b) => b.p.compareTo(a.p));
+        if (_posts[id]?.noyau case final n?)
+          if ((potentiel['${n['author_ref'] ?? n['author_id']}'] ?? 0) >= seuil)
+            (id: id, p: potentiel['${n['author_ref'] ?? n['author_id']}']!, o: octetsEstimes(n)),
+    ];
+    final choix = choisirSousBudget(candidats, (c) => c.p, (c) => c.o, budget);
     var faits = 0;
-    for (final c in candidats.where((c) => c.p >= seuil).take(max)) {
+    for (final c in choix) {
       for (final u in _urls(_posts[c.id]!.noyau!)) {
         if (u.toLowerCase().contains('.mp4')) continue; // les vidéos ne se préchargent jamais
         try {
@@ -584,6 +682,57 @@ class Ntn {
     return faits;
   }
 
+  // ─── Partage entre téléphones (sans Internet) ─────────────────────────────
+
+  /// Résumé IBLT des posts signés en cache (ce que ce téléphone peut offrir).
+  Iblt resumeSignes({int capacite = 60}) {
+    final r = Iblt.pour(capacite);
+    for (final e in _posts.entries) {
+      final n = e.value.noyau;
+      if (n == null || n['sig'] == null || e.value.v < 0) continue;
+      if (!RegExp(r'^[0-9a-fA-F-]{36}$').hasMatch(e.key)) continue;
+      r.ajouter(e.key, e.value.v);
+    }
+    return r;
+  }
+
+  /// Noyau signé + auteur, prêt à être transmis à un autre téléphone.
+  Map<String, dynamic>? paquet(String id) {
+    final n = _posts[id]?.noyau;
+    if (n == null || n['sig'] == null) return null;
+    final ref = n['author_ref'];
+    return {'noyau': n, if (ref != null && _auteurs['$ref'] != null) 'auteur': _auteurs['$ref']};
+  }
+
+  /// Médias d'un post à transmettre : la variante en cache (720/480) de préférence à l'original.
+  List<String> mediasATransmettre(String id) {
+    final n = _posts[id]?.noyau;
+    if (n == null) return const [];
+    return [
+      for (final u in _urls(n))
+        if (!u.toLowerCase().contains('.mp4')) _medias[u]?.largeurs[720] ?? _medias[u]?.largeurs[480] ?? u,
+    ];
+  }
+
+  /// Intègre un noyau reçu d'un autre téléphone, seulement si la signature du serveur est valide.
+  Future<bool> integrerRecu(Map<String, dynamic> noyau, Map<String, dynamic>? auteur) async {
+    final id = '${noyau['id'] ?? ''}';
+    if (id.isEmpty || !await verifier(noyau)) return false;
+    final v = (noyau['v'] as num?)?.toInt() ?? 0;
+    final local = _posts[id];
+    if (local != null && local.noyau != null && local.v >= v) return true;
+    _posts[id] = _PostLocal(v, Map<String, dynamic>.from(noyau), local?.trace ?? TraceLocale());
+    retenirMedias(noyau['ntn_media']);
+    final ref = noyau['author_ref'];
+    if (ref != null && auteur != null && '${auteur['id'] ?? ref}' == '$ref') _auteurs['$ref'] = auteur;
+    _annonces.add(id); // à montrer dans le fil dès qu'il est demandé
+    _sauverPlusTard();
+    return true;
+  }
+
+  @visibleForTesting
+  void ajouterCle(String kid, String cle) => _cles[kid] = cle;
+
   @visibleForTesting
   void reinitialiserPourTests() {
     _posts.clear();
@@ -591,6 +740,8 @@ class Ntn {
     _medias.clear();
     _fils.clear();
     _annonces.clear();
+    _cles.clear();
+    _reconcilie = null;
     rev = 0;
     octetsEvites = 0;
     _charge = true;

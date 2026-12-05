@@ -1,5 +1,5 @@
 /**
- * Compression à dictionnaire (deflate brut + dictionnaire préétabli, RFC 1951/1950) :
+ * Compression à dictionnaire (zlib + dictionnaire préétabli, RFC 1950 FDICT) :
  * les petites réponses JSON de Yann partagent presque tous leurs mots (noms de champs,
  * valeurs fréquentes, préfixe des URL R2). Avec ce dictionnaire commun, une réponse de
  * 1 Ko se compresse comme si le serveur avait déjà envoyé tout le vocabulaire.
@@ -13,11 +13,11 @@ export const DICT_ID = 'v1';
 const DICT = fs.readFileSync(new URL('./dictionnaire-v1.txt', import.meta.url));
 
 export function compresserAvecDictionnaire(texte) {
-  return zlib.deflateRawSync(Buffer.from(texte, 'utf8'), { dictionary: DICT, level: 9 });
+  return zlib.deflateSync(Buffer.from(texte, 'utf8'), { dictionary: DICT, level: 9 });
 }
 
 export function decompresserAvecDictionnaire(octets) {
-  return zlib.inflateRawSync(octets, { dictionary: DICT }).toString('utf8');
+  return zlib.inflateSync(octets, { dictionary: DICT }).toString('utf8');
 }
 
 /**

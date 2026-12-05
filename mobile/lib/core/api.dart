@@ -3,6 +3,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:http/http.dart' as http;
+
+import 'ntn_algos.dart' show decompresserAvecDictionnaire, dictionnaireId;
 import 'package:http_parser/http_parser.dart';
 
 class ApiException implements Exception {
@@ -26,6 +28,9 @@ String _urlParDefaut() {
 class YannApi {
   final String baseUrl;
   final http.Client client;
+
+  /// Dictionnaire de compression NTN (assets/ntn/dictionnaire-v1.txt), chargé par Ntn.
+  List<int>? dictionnaire;
 
   /// Dernières réponses GET avec leur ETag (LRU, 160 entrées, 512 Ko max chacune).
   final Map<String, ({String etag, List<int> corps})> _etags = {};
@@ -58,6 +63,8 @@ class YannApi {
       req.body = jsonEncode(body);
     }
     // ETag : une lecture déjà vue ne coûte qu'un « 304 », quelques octets.
+    // Compression à dictionnaire pour les réponses NTN (en plus de gzip).
+    if (dictionnaire != null && (path.startsWith('/api/ntn/') || query?['forme'] == 'ntn')) req.headers['X-NTN-Dict'] = dictionnaireId;
     final cle = method == 'GET' ? '${token.hashCode}|$adresse' : null;
     final connu = cle == null ? null : _etags[cle];
     if (connu != null) req.headers['If-None-Match'] = connu.etag;
@@ -65,6 +72,14 @@ class YannApi {
       var response = await http.Response.fromStream(
         await client.send(req).timeout(const Duration(seconds: 25)),
       );
+      final dict = dictionnaire;
+      if (dict != null && response.headers['x-ntn-dict'] == dictionnaireId && response.statusCode < 300) {
+        response = http.Response.bytes(
+          utf8.encode(decompresserAvecDictionnaire(response.bodyBytes, dict)),
+          response.statusCode,
+          headers: {...response.headers, 'content-type': 'application/json; charset=utf-8'},
+        );
+      }
       if (response.statusCode == 304 && connu != null) {
         _etags.remove(cle);
         _etags[cle!] = connu; // remis en tête (plus récemment utilisé)

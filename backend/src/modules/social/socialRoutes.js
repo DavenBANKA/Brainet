@@ -9,6 +9,8 @@ import { countAnnouncement, liveAnnouncements } from '../admin/workspaces.js';
 import { versionsPosts, revisionCourante } from '../ntn/ntnRoutes.js';
 import { decorerMedias } from '../ntn/medias.js';
 import { formeFil } from '../ntn/ntn.js';
+import { avecDictionnaire } from '../ntn/dictionnaire.js';
+import { surveillerTexte } from '../ntn/moderation.js';
 
 const router = express.Router();
 
@@ -29,6 +31,7 @@ router.get('/feed', async (req, res) => {
             // NTN-Sync : l'ordre et l'état vivant seulement ; le client demande les noyaux qu'il n'a pas.
             const ids = posts.map((p) => String(p.id));
             const [versions, rev] = await Promise.all([versionsPosts(ids), revisionCourante()]);
+            avecDictionnaire(req, res, () => {});
             return res.json(formeFil(posts, versions, rev));
         }
         await decorerMedias(Array.isArray(posts) ? posts : []);
@@ -111,6 +114,8 @@ router.post('/posts', async (req, res) => {
             const { error } = await supabase.from('social_posts').update({ cover_url: coverUrl.trim().slice(0, 1000) }).eq('id', post.id);
             if (!error) post.cover_url = coverUrl.trim();
         }
+        // NTN : repérage des campagnes copiées-collées (MinHash), sans retarder la réponse.
+        if (post?.id) surveillerTexte(post).catch(() => {});
         res.status(201).json(post);
     } catch (error) {
         res.status(error.status || 500).json({ error: error.message });

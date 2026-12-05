@@ -67,6 +67,8 @@ router.get('/messages/:conversationId', async (req, res) => {
 router.post('/messages', async (req, res) => {
     try {
         const { conversationId, senderId, senderType, content, mediaType, mediaUrl, replyToMomentId } = req.body;
+        // Messagerie hors ligne (CRDT ensemble croissant) : un renvoi du même clientId rend le message déjà reçu.
+        const clientId = /^[A-Za-z0-9_-]{8,64}$/.test(String(req.body?.clientId || '')) ? String(req.body.clientId) : null;
         const callerIds = await resolveCallerIds(req);
         if (!callerIds.has(String(senderId))) {
             return res.status(403).json({ error: 'Vous ne pouvez pas envoyer un message sous une autre identité.' });
@@ -87,8 +89,13 @@ router.post('/messages', async (req, res) => {
             type = 'moment_reply';
             media = JSON.stringify({ momentId: replyToMomentId, thumb: apercu, text: String(m?.content || '').slice(0, 80) });
         }
-        const message = await messagingService.sendMessage(conversationId, senderId, senderType, content, type, media);
-        res.status(201).json(message);
+        if (clientId) {
+            const { data: deja } = await supabase.from('direct_messages').select('*')
+                .eq('conversation_id', conversationId).eq('client_id', clientId).maybeSingle();
+            if (deja) return res.status(200).json({ ...deja, deja_recu: true });
+        }
+        const message = await messagingService.sendMessage(conversationId, senderId, senderType, content, type, media, clientId);
+        res.status(message?.deja_recu ? 200 : 201).json(message);
     } catch (error) {
         res.status(error.status || 500).json({ error: error.message, ...(error.code && { code: error.code }) });
     }

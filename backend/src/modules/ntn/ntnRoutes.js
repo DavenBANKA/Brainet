@@ -16,9 +16,16 @@ import {
   tailleAutorisee, sourceAutorisee, LARGEURS, HAUTEURS, estVideo,
 } from './ntn.js';
 import { decorerMedias, renduVideo, varianteImage } from './medias.js';
+import { avecDictionnaire } from './dictionnaire.js';
+import { clePublique, signerNoyau } from './signature.js';
+import { Iblt } from './algos/iblt.js';
+import { hodgeRank, depuisClassements } from './algos/hodgerank.js';
 
 export const ntnRouter = express.Router();
 export const mediaRouter = express.Router();
+
+// Compression à dictionnaire pour les clients qui l'annoncent (en plus de Brotli/gzip).
+ntnRouter.use(avecDictionnaire);
 
 const SELECTION_POST = `
   *,
@@ -88,6 +95,8 @@ ntnRouter.post('/demande', async (req, res) => {
     const [posts, versions] = await Promise.all([chargerPosts(ids, userId, userType), versionsPosts(ids)]);
     await decorerMedias(posts);
     const sortie = normaliser(posts, versions);
+    // Signature Ed25519 de chaque noyau : transmissible de téléphone à téléphone, vérifiable hors ligne.
+    for (const p of sortie.posts) p.sig = signerNoyau(p);
     const presents = new Set(sortie.posts.map((p) => String(p.id)));
     // Absent = supprimé ou invisible pour ce lecteur : le client l'oublie (retrait).
     sortie.absents = ids.filter((id) => !presents.has(id));
@@ -96,6 +105,51 @@ ntnRouter.post('/demande', async (req, res) => {
   } catch (e) {
     res.status(500).json({ error: e.message });
   }
+});
+
+/** Clé publique de signature (les téléphones la gardent pour vérifier les noyaux reçus hors ligne). */
+ntnRouter.get('/cle', (req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.json(clePublique());
+});
+
+/**
+ * Réconciliation IBLT : le téléphone envoie le résumé de ses (NUID, version) créés depuis `depuis` ;
+ * le serveur répond seulement les différences (manquants à récupérer, périmés à oublier).
+ * Le coût ne dépend que du nombre de différences. Résumé trop petit : { complet: false }.
+ */
+ntnRouter.post('/reconcilier', async (req, res) => {
+  try {
+    const client = Iblt.depuisBase64(req.body?.iblt);
+    const depuis = new Date(req.body?.depuis || Date.now() - 7 * 86400000);
+    if (Number.isNaN(depuis.getTime())) return res.status(400).json({ error: 'Date « depuis » invalide.' });
+    const { userId, userType } = req.body || {};
+    const { data, error } = await supabase
+      .from('social_posts').select('id').is('deleted_at', null).gte('created_at', depuis.toISOString())
+      .order('created_at', { ascending: false }).limit(500);
+    if (error) throw new Error(error.message);
+    const ids = (data || []).map((p) => String(p.id));
+    const visibles = ids.length ? await chargerPosts(ids, userId, userType) : [];
+    const versions = await versionsPosts(visibles.map((p) => String(p.id)));
+    const serveur = new Iblt(client.m);
+    for (const p of visibles) serveur.ajouter(String(p.id), versions[String(p.id)] ?? 0);
+    const { plus, moins, complet } = serveur.moins(client).decoder();
+    if (!complet) return res.json({ complet: false });
+    res.json({ complet: true, manquants: plus, perimes: moins });
+  } catch (e) {
+    res.status(400).json({ error: e.message });
+  }
+});
+
+/**
+ * HodgeRank : classement robuste à partir de comparaisons ou de classements individuels
+ * (votes de l'Africa Social Award, préférences…). Calcul pur, aucune donnée lue.
+ */
+ntnRouter.post('/hodgerank', (req, res) => {
+  const { comparaisons, classements } = req.body || {};
+  const liste = Array.isArray(comparaisons) ? comparaisons : depuisClassements(Array.isArray(classements) ? classements : []);
+  if (liste.length > 20000) return res.status(413).json({ error: 'Au plus 20 000 comparaisons.' });
+  res.json(hodgeRank(liste));
 });
 
 ntnRouter.get('/etats', async (req, res) => {

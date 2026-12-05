@@ -97,6 +97,7 @@ test('SQL : le journal ignore les compteurs, versionne le noyau et journalise le
     CREATE TABLE social_posts(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), author_id text, content text,
       status text DEFAULT 'published', moderation_status text, approval_status text,
       likes_count integer DEFAULT 0, views_count integer DEFAULT 0, updated_at timestamptz, deleted_at timestamptz);
+    CREATE TABLE direct_messages(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), conversation_id uuid, content text);
   `);
   const sql = (await readFile(new URL('../../../../infra/db/init/50_ntn.sql', import.meta.url), 'utf8'));
   await db.exec(sql);
@@ -113,5 +114,11 @@ test('SQL : le journal ignore les compteurs, versionne le noyau et journalise le
   assert.deepEqual(rows.map((r) => `${r.genre}:${r.op}`), ['post:A', 'post:A', 'post:R', 'profil:A', 'profil:A', 'profil:R']);
   assert.equal(rows[0].auteur, 'a1');
   await db.query(`INSERT INTO ntn_media(source, taille, url) VALUES ('s', 480, 'u') ON CONFLICT (source, taille) DO UPDATE SET url = 'u2'`);
+  // Messagerie hors ligne : un même client_id dans une conversation ne passe qu'une fois.
+  const conv = '00000000-0000-4000-8000-000000000001';
+  await db.query(`INSERT INTO direct_messages(conversation_id, content, client_id) VALUES ($1, 'a', 'tel-123456')`, [conv]);
+  await assert.rejects(db.query(`INSERT INTO direct_messages(conversation_id, content, client_id) VALUES ($1, 'a', 'tel-123456')`, [conv]));
+  await db.query(`INSERT INTO direct_messages(conversation_id, content) VALUES ($1, 'b'), ($1, 'c')`, [conv]);
+  await assert.rejects(db.query(`INSERT INTO ntn_empreintes_bannies(phash, raison) VALUES ('xyz', 'mauvais format')`));
   await db.close();
 });

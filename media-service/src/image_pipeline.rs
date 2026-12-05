@@ -131,6 +131,23 @@ pub fn blurhash_of(bytes: &[u8]) -> Result<String, String> {
     blurhash::encode(4, 3, w, h, petite.as_raw()).map_err(|e| format!("blurhash: {e:?}"))
 }
 
+/// dHash 64 bits (16 caractères hexadécimaux) : empreinte perceptuelle résistante à la
+/// recompression et au redimensionnement ; deux images proches ont une distance de Hamming faible.
+pub fn phash_of(bytes: &[u8]) -> Result<String, String> {
+    let img = decode_oriented(bytes)?;
+    let gris = img.resize_exact(9, 8, image::imageops::FilterType::Triangle).to_luma8();
+    let mut h: u64 = 0;
+    for y in 0..8 {
+        for x in 0..8 {
+            h <<= 1;
+            if gris.get_pixel(x, y)[0] < gris.get_pixel(x + 1, y)[0] {
+                h |= 1;
+            }
+        }
+    }
+    Ok(format!("{h:016x}"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -166,6 +183,15 @@ mod tests {
         assert_eq!((img.width(), img.height()), (480, 240));
         let h = blurhash_of(&sample_png(64, 48)).unwrap();
         assert_eq!(h.len(), 4 + 2 * (4 * 3 - 1) + 2);
+    }
+
+    #[test]
+    fn phash_stable_au_redimensionnement() {
+        let a = phash_of(&sample_png(640, 480)).unwrap();
+        let b = phash_of(&compress_image(&sample_png(640, 480), "w320", Format::Jpeg).unwrap()).unwrap();
+        assert_eq!(a.len(), 16);
+        let d = (u64::from_str_radix(&a, 16).unwrap() ^ u64::from_str_radix(&b, 16).unwrap()).count_ones();
+        assert!(d <= 6, "distance {d}");
     }
 
     #[test]

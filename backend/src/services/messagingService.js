@@ -251,8 +251,8 @@ export const messagingService = {
     },
 
     // Envoyer un message
-    async sendMessage(conversationId, senderId, senderType, content, mediaType = 'text', mediaUrl = null) {
-        // 1. Insérer le message
+    async sendMessage(conversationId, senderId, senderType, content, mediaType = 'text', mediaUrl = null, clientId = null) {
+        // 1. Insérer le message (clientId : identifiant choisi par le téléphone, unique par conversation)
         const { data: message, error: mError } = await supabase
             .from('direct_messages')
             .insert({
@@ -261,11 +261,18 @@ export const messagingService = {
                 sender_type: senderType,
                 content,
                 media_type: mediaType,
-                media_url: mediaUrl || null
+                media_url: mediaUrl || null,
+                ...(clientId && { client_id: clientId }),
             })
             .select()
             .single();
 
+        if (mError && mError.code === '23505' && clientId) {
+            // Renvoi concurrent du même message : on rend l'original, sans notifier une seconde fois.
+            const { data: deja } = await supabase.from('direct_messages').select('*')
+                .eq('conversation_id', conversationId).eq('client_id', clientId).maybeSingle();
+            if (deja) return { ...deja, deja_recu: true };
+        }
         if (mError) throw mError;
 
         // Un nouveau message fait réapparaître la conversation chez ceux qui l'avaient effacée.

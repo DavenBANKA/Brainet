@@ -1,0 +1,81 @@
+{
+  "canonique": "{\"author_ref\":\"a1\",\"content\":\"Bonjour « Lomé » 🌍 \\n\\\"guillemets\\\" \\\\ fin\",\"extra\":{\"hashtags\":[\"yann\",\"ntn\"],\"memo\":true,\"note\":2.5,\"vide\":null},\"id\":\"3f2a9c1e-5b7d-4e2f-9a1b-0c8d7e6f5a4b\",\"is_pinned\":false,\"media_type\":\"image\",\"media_url\":\"https://pub-x.r2.dev/images/ab/ab.webp\"}",
+  "noyau": {
+    "id": "3f2a9c1e-5b7d-4e2f-9a1b-0c8d7e6f5a4b",
+    "v": 42,
+    "author_ref": "a1",
+    "content": "Bonjour « Lomé » 🌍 \n\"guillemets\" \\ fin",
+    "media_type": "image",
+    "media_url": "https://pub-x.r2.dev/images/ab/ab.webp",
+    "extra": {
+      "memo": true,
+      "hashtags": [
+        "yann",
+        "ntn"
+      ],
+      "note": 2.5,
+      "vide": null
+    },
+    "is_pinned": false,
+    "ntn_media": {
+      "ignore": true
+    }
+  },
+  "message": "ntn1|post|3f2a9c1e-5b7d-4e2f-9a1b-0c8d7e6f5a4b|42|4e5935a1e143cb44abcc1ce4bb3a7640fea1d1efd3837301055d27ca06e13fd4",
+  "cle_publique": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw=",
+  "signature": "eRCFqMo1G6lnuVmjRQuRI52IPU5XeoZXFtuDZ7EUxf48MBQRFD+Kq6LC4g85JGS6jlQCthbOj25ViiASEytyAQ==",
+  "iblt": {
+    "m": 15,
+    "elements": [
+      [
+        "3f2a9c1e-5b7d-4e2f-9a1b-0c8d7e6f5a4b",
+        1
+      ],
+      [
+        "11111111-2222-4333-8444-555555555555",
+        2
+      ],
+      [
+        "9e1c2b3a-4d5e-4f60-8172-a3b4c5d6e7f8",
+        3
+      ],
+      [
+        "00000000-0000-4000-8000-000000000001",
+        4
+      ],
+      [
+        "ffffffff-ffff-4fff-bfff-ffffffffffff",
+        5
+      ]
+    ],
+    "a": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABERERESIiQzOERFVVVVVVVQAAAAK+exM1VHrvXQAAAAGeHCs6TV5PYIFyo7TF1uf4AAAAA700PhwnqRyDAAAAAsDVY+GkggHQJeTzcoGQpbQAAAAEcD8hUDPAAZAAAAABAAAAAAAAQACAAAAAAAAAAQAAAAT6QvaBBfq3kQAAAAH///////9P/7//////////AAAABZVRZw3ZcqU4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACnhwrOk1eD2ABcqO0xdbn+QAAAAdHdsidIlOrEgAAAAE/KpweW31OL5obDI1+b1pLAAAAAeVuRl3qsqSoAAAAAREREREiIkMzhERVVVVVVVUAAAACvnsTNVR6710AAAABAAAAAAAAQACAAAAAAAAAAQAAAAT6QvaBBfq3kQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAmHj1MWyoQCfPo1cSzopGAcAAAAGKGVZEf7bubsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIuO40PeV8NHB5fWdgrOg8eAAAAA1sVVWi+yEv1",
+    "b": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABERERESIiQzOERFVVVVVVVQAAAAK+exM1VHrvXQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAqE2tyQWIwFPG2mvObu5vbMAAABiYXQloME0j9oAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABnhwrOk1eT2CBcqO0xdbn+AAAAGOEGmP9K4YrcgAAAAE/KpweW31OL5obDI1+b1pLAAAAAeVuRl3qsqSoAAAAAREREREiIkMzhERVVVVVVVUAAAACvnsTNVR6710AAAABnhwrOk1eT2CBcqO0xdbn+AAAAGOEGmP9K4YrcgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIuO40PeV8NHB5fWdgrOg8eAAAAA1sVVWi+yEv1",
+    "difference": {
+      "plus": [
+        [
+          "9e1c2b3a-4d5e-4f60-8172-a3b4c5d6e7f8",
+          3
+        ],
+        [
+          "00000000-0000-4000-8000-000000000001",
+          4
+        ],
+        [
+          "ffffffff-ffff-4fff-bfff-ffffffffffff",
+          5
+        ]
+      ],
+      "moins": [
+        [
+          "9e1c2b3a-4d5e-4f60-8172-a3b4c5d6e7f8",
+          99
+        ]
+      ],
+      "complet": true
+    }
+  },
+  "dictionnaire": {
+    "json": "{\"rev\":1234,\"ordre\":[[\"3f2a9c1e-5b7d-4e2f-9a1b-0c8d7e6f5a4b\",42]],\"etats\":[[\"3f2a9c1e-5b7d-4e2f-9a1b-0c8d7e6f5a4b\",4,1,0,0,30,1]]}",
+    "deflate": "jc67DcAgDAXAXVI/S7YxIQzjAvPZgt3TpKDMACfd1xFNhuOUlrbaZVKOMsimLqpNgrg/o8x75WZxwdQdR/+ngoDBSAxx3y8="
+  }
+}

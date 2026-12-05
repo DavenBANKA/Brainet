@@ -48,14 +48,14 @@ async function ecrire(ligne) {
 }
 
 /** BlurHash d'une image (à partir de ses octets), mémorisé sous la taille 0. */
-export async function memoriserBlurhash(source, octets) {
+export async function memoriserBlurhash(source, octets, phash = null) {
   try {
     if (!estImage(source)) return null;
     const deja = await lire(source, 0);
     if (deja?.blurhash) return deja.blurhash;
     const buffer = octets ?? (await lireSource(source));
     const blurhash = await mediaServiceClient.blurhash(buffer);
-    await ecrire({ source, taille: 0, url: null, octets: buffer.length, blurhash });
+    await ecrire({ source, taille: 0, url: null, octets: buffer.length, blurhash, ...(phash && { phash }) });
     return blurhash;
   } catch (e) {
     console.warn('[ntn] blurhash', source, e.message);
@@ -125,9 +125,9 @@ async function traiterFile() {
 }
 
 /** Après un envoi : BlurHash des images, rendu 360p des vidéos, sans retarder la réponse. */
-export function preparerApresEnvoi(url, octets = null) {
+export function preparerApresEnvoi(url, octets = null, phash = null) {
   if (!url) return;
-  if (estImage(url)) memoriserBlurhash(url, octets).catch(() => {});
+  if (estImage(url)) memoriserBlurhash(url, octets, phash).catch(() => {});
   else if (estVideo(url)) planifierRendu(url, 360);
 }
 

@@ -6,6 +6,7 @@
 //!   POST /media/office        allègement docx/xlsx/pptx/odt (images internes réduites)
 //!   POST /media/svg           rasterisation SVG → PNG (resvg, remplace sharp pour les OG)
 //!   POST /media/blurhash      BlurHash 4×3 d'une image (texte)
+//!   POST /media/phash         empreinte perceptuelle dHash 64 bits (texte hexadécimal)
 //!   POST /media/video         watermark + transcodage H.264/AAC 720p (ffmpeg)
 //!   POST /media/pdf           compression PDF /ebook (ghostscript)
 //!   GET  /healthz
@@ -42,6 +43,7 @@ async fn main() {
         .route("/healthz", get(health))
         .route("/media/image", post(compress_image))
         .route("/media/blurhash", post(blurhash))
+        .route("/media/phash", post(phash))
         .route("/media/svg", post(svg_to_png))
         .route("/media/video", post(process_video))
         .route("/media/video/thumbnail", post(video_thumbnail))
@@ -112,6 +114,17 @@ async fn blurhash(body: Bytes) -> Response {
         return (StatusCode::BAD_REQUEST, "corps de requête vide").into_response();
     }
     match tokio::task::spawn_blocking(move || image_pipeline::blurhash_of(&body)).await {
+        Ok(Ok(h)) => ([(header::CONTENT_TYPE, "text/plain; charset=utf-8")], h).into_response(),
+        Ok(Err(e)) => (StatusCode::UNPROCESSABLE_ENTITY, e).into_response(),
+        Err(_) => (StatusCode::INTERNAL_SERVER_ERROR, "tâche interrompue").into_response(),
+    }
+}
+
+async fn phash(body: Bytes) -> Response {
+    if body.is_empty() {
+        return (StatusCode::BAD_REQUEST, "corps de requête vide").into_response();
+    }
+    match tokio::task::spawn_blocking(move || image_pipeline::phash_of(&body)).await {
         Ok(Ok(h)) => ([(header::CONTENT_TYPE, "text/plain; charset=utf-8")], h).into_response(),
         Ok(Err(e)) => (StatusCode::UNPROCESSABLE_ENTITY, e).into_response(),
         Err(_) => (StatusCode::INTERNAL_SERVER_ERROR, "tâche interrompue").into_response(),

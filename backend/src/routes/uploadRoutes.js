@@ -1,5 +1,6 @@
 import express from 'express';
 import { preparerApresEnvoi } from '../modules/ntn/medias.js';
+import { controlerImage } from '../modules/ntn/moderation.js';
 import multer from 'multer';
 import { verifyFileOnDisk } from '../platform/fileSniff.js';
 import path from 'path';
@@ -492,10 +493,12 @@ async function processAndCompress(file, type = 'post', retouche = {}) {
                 const fileKey = cloudflareR2.generateFileKey(file.originalname, 'images');
                 const contentType = compressionResult.contentType || 'image/webp';
                 
-                const uploadResult = await cloudflareR2.uploadFile(tempCompressedPath, fileKey, contentType);
-                // NTN : BlurHash calculé tout de suite (sans retarder la réponse).
+                // NTN : une image proche d'une empreinte interdite (pHash) est refusée avant stockage.
                 const octetsImage = fs.readFileSync(tempCompressedPath);
-                preparerApresEnvoi(uploadResult.url, octetsImage);
+                const phash = await controlerImage(octetsImage);
+                const uploadResult = await cloudflareR2.uploadFile(tempCompressedPath, fileKey, contentType);
+                // NTN : BlurHash et empreinte enregistrés (sans retarder la réponse).
+                preparerApresEnvoi(uploadResult.url, octetsImage, phash);
                 
                 // Nettoyer le fichier temporaire
                 if (fs.existsSync(tempCompressedPath)) {
@@ -509,6 +512,7 @@ async function processAndCompress(file, type = 'post', retouche = {}) {
                     key: uploadResult.key
                 };
             } catch (r2Error) {
+                if (r2Error?.status === 422) throw r2Error; // image interdite : jamais de repli local
                 guardLocalFallback(r2Error);
                 // Fallback: stockage local
                 const finalDir = 'public/uploads';
@@ -653,7 +657,7 @@ router.post('/media', uploadMedia.single('file'), async (req, res) => {
         });
     } catch (error) {
         console.error('Media Upload Error:', error);
-        res.status(500).json({ error: error.message || 'Erreur upload média' });
+        res.status(error.status || 500).json({ error: error.message || 'Erreur upload média' });
     }
 });
 

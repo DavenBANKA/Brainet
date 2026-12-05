@@ -64,6 +64,17 @@ export const mediaServiceClient = {
     return (await res.text()).trim();
   },
 
+  /** Empreinte perceptuelle (dHash 64 bits, 16 caractères hexadécimaux). */
+  async phash(buffer) {
+    const res = await fetch(`${BASE}/media/phash`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/octet-stream' },
+      body: buffer,
+    });
+    if (!res.ok) throw new Error(`media-service /media/phash → HTTP ${res.status}`);
+    return (await res.text()).trim();
+  },
+
   /** Allège un document Office (docx, xlsx, pptx, odt…). Renvoie l'original si rien n'est gagné. */
   async compressOffice(buffer) {
     return postBinary('/media/office', buffer, 'application/octet-stream');

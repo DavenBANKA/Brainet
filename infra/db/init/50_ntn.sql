@@ -86,3 +86,34 @@ CREATE TRIGGER ntn_journal_post AFTER INSERT OR UPDATE OR DELETE ON public.socia
 DROP TRIGGER IF EXISTS ntn_journal_profil ON public.students;
 CREATE TRIGGER ntn_journal_profil AFTER INSERT OR UPDATE OR DELETE ON public.students
   FOR EACH ROW EXECUTE FUNCTION public.ntn_journaliser_profil();
+
+-- -----------------------------------------------------------------------------
+-- Modération NTN : MinHash des textes (spam coordonné), pHash des images.
+-- -----------------------------------------------------------------------------
+ALTER TABLE public.ntn_media ADD COLUMN IF NOT EXISTS phash text;
+
+CREATE TABLE IF NOT EXISTS public.ntn_textes (
+  post_id text PRIMARY KEY,
+  auteur text NOT NULL,
+  bandes text[] NOT NULL,
+  signature bigint[] NOT NULL,
+  cree_le timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_ntn_textes_bandes ON public.ntn_textes USING gin (bandes);
+CREATE INDEX IF NOT EXISTS idx_ntn_textes_date ON public.ntn_textes (cree_le DESC);
+
+-- Empreintes perceptuelles d'images interdites (ajoutées par la modération) : un envoi
+-- à distance de Hamming ≤ 6 de l'une d'elles est refusé, même recadré ou recompressé.
+CREATE TABLE IF NOT EXISTS public.ntn_empreintes_bannies (
+  phash text PRIMARY KEY CHECK (phash ~ '^[0-9a-f]{16}$'),
+  raison text NOT NULL,
+  cree_le timestamptz NOT NULL DEFAULT now()
+);
+
+-- -----------------------------------------------------------------------------
+-- Messagerie hors ligne (CRDT « ensemble croissant ») : un message porte l'identifiant
+-- choisi par le téléphone ; un renvoi après coupure ne crée jamais de doublon.
+-- -----------------------------------------------------------------------------
+ALTER TABLE public.direct_messages ADD COLUMN IF NOT EXISTS client_id text;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_direct_messages_client
+  ON public.direct_messages (conversation_id, client_id) WHERE client_id IS NOT NULL;

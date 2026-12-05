@@ -1,4 +1,5 @@
 // 08A — sections 91 « Abonnés » et 92 « Abonnements » : liste, recherche, états, menus, confirmations.
+import 'package:cached_network_image/cached_network_image.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -121,7 +122,7 @@ class _ListePersonnesState extends State<ListePersonnes> {
           nom: nom.isEmpty ? 'Membre Yann' : nom,
           pseudo: '${a['username'] ?? (a['settings'] is Map ? a['settings']['username'] : null) ?? ''}',
           initiales: initialesDe(nom),
-          avatar: av is String && av.isNotEmpty ? NetworkImage(_s.api.mediaUrl(av)) : null,
+          avatar: av is String && av.isNotEmpty ? CachedNetworkImageProvider(_s.api.mediaUrl(av)) : null,
           officiel: a['is_verified'] == true,
           suivi: widget.abonnements && (widget.userId == null || widget.userId == _s.id) ? SuiviLigne.abonne : (row['isFollowing'] == true ? SuiviLigne.abonne : SuiviLigne.suivre),
         ));

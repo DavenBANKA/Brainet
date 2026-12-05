@@ -4,6 +4,7 @@
 // confirmations, barre de navigation inférieure. Mesures relevées dans 03A.
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import 'icons.dart';
@@ -218,6 +219,34 @@ class BarreMoments extends StatelessWidget {
 
 // ——————————————————————————— Publication ———————————————————————————
 
+/// #hashtags et @mentions : en gras et touchables (recherche, profil).
+class Tags {
+  static void Function(String hashtag)? onHashtag;
+  static void Function(String pseudo)? onMention;
+}
+
+final _tag = RegExp(r'([#@][\p{L}\p{N}_.]{2,40})', unicode: true);
+
+List<InlineSpan> spansTags(String texte, TextStyle accent) {
+  final out = <InlineSpan>[];
+  var i = 0;
+  for (final m in _tag.allMatches(texte)) {
+    if (m.start > 0 && !RegExp(r'\s|[(\[{"«]').hasMatch(texte[m.start - 1])) continue;
+    if (m.start > i) out.add(TextSpan(text: texte.substring(i, m.start)));
+    final t = m.group(0)!.replaceFirst(RegExp(r'\.+$'), '');
+    final fin = m.start + t.length;
+    final cle = t.substring(1);
+    out.add(TextSpan(
+      text: t,
+      style: accent,
+      recognizer: TapGestureRecognizer()..onTap = () => t.startsWith('#') ? Tags.onHashtag?.call(cle) : Tags.onMention?.call(cle),
+    ));
+    i = fin;
+  }
+  if (i < texte.length) out.add(TextSpan(text: texte.substring(i)));
+  return out;
+}
+
 enum FormatPublication { photo, texte, carrousel, video, combine }
 
 enum EtatVideo { lecture, chargement, indisponible }
@@ -255,6 +284,8 @@ class PublicationVue {
     this.source,
     this.introGras = false,
     this.videoUrl,
+    this.lieu = '',
+    this.collaborateurs = const [],
   });
 
   /// Communautés : texte introductif en Semi Bold, jusqu'à 3 lignes.
@@ -281,6 +312,10 @@ class PublicationVue {
   final bool aime, republie, enregistre, traduisible;
   /// Données d'origine (API) pour ouvrir le détail.
   final Object? source;
+  /// Lieu indiqué à la publication.
+  final String lieu;
+  /// Noms des collaborateurs (« Ama et Léo »).
+  final List<String> collaborateurs;
 
   PublicationVue copie({bool? aime, bool? republie, bool? enregistre, int? jaime, int? republications, bool? sonActif, int? commentaires}) => PublicationVue(
         id: id,
@@ -312,6 +347,8 @@ class PublicationVue {
         source: source,
         introGras: introGras,
         videoUrl: videoUrl,
+        lieu: lieu,
+        collaborateurs: collaborateurs,
       );
 }
 
@@ -372,7 +409,16 @@ class AuteurPublication extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(children: [
-                        Flexible(child: Text(p.nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: YannText.nom14.copyWith(color: c.texte))),
+                        Flexible(
+                          child: Text(
+                            p.collaborateurs.isEmpty
+                                ? p.nom
+                                : '${p.nom} et ${p.collaborateurs.length == 1 ? p.collaborateurs.first : '${p.collaborateurs.length} autres'}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: YannText.nom14.copyWith(color: c.texte),
+                          ),
+                        ),
                         if (p.officiel) ...[
                           const SizedBox(width: 6),
                           Semantics(
@@ -383,7 +429,12 @@ class AuteurPublication extends StatelessWidget {
                       ]),
                       const SizedBox(height: 4),
                       Row(children: [
-                        Flexible(child: Text('@${p.pseudo}', maxLines: 1, overflow: TextOverflow.ellipsis, style: meta)),
+                        if (p.lieu.isNotEmpty) ...[
+                          Icon(Icons.place_outlined, size: 13, color: c.texteSecondaire),
+                          const SizedBox(width: 2),
+                          Flexible(child: Text(p.lieu, maxLines: 1, overflow: TextOverflow.ellipsis, style: meta)),
+                        ] else
+                          Flexible(child: Text('@${p.pseudo}', maxLines: 1, overflow: TextOverflow.ellipsis, style: meta)),
                         const SizedBox(width: 6),
                         Text('·', style: meta),
                         const SizedBox(width: 6),
@@ -442,7 +493,8 @@ class TexteRepliable extends StatelessWidget {
           return !tp.didExceedMaxLines;
         }
 
-        if (tient(texte)) return Text(texte, style: style);
+        final accent = style.copyWith(fontWeight: FontWeight.w600, fontVariations: const [FontVariation('wght', 600)]);
+        if (tient(texte)) return Text.rich(TextSpan(style: style, children: spansTags(texte, accent)));
         var bas = 0, haut = texte.length;
         while (bas < haut) {
           final m = (bas + haut + 1) ~/ 2;
@@ -460,7 +512,7 @@ class TexteRepliable extends StatelessWidget {
           onTap: onPlus,
           child: Text.rich(
             TextSpan(style: style, children: [
-              TextSpan(text: '$coupe…'),
+              ...spansTags('$coupe…', style.copyWith(fontWeight: FontWeight.w600, fontVariations: const [FontVariation('wght', 600)])),
               TextSpan(text: ' plus', style: TextStyle(color: couleurPlus)),
             ]),
             maxLines: lignes,
@@ -693,18 +745,59 @@ class ContenuTextuel extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = YannColors.of(context);
     final paragraphes = texte.split(RegExp(r'\n\s*\n')).map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
-    final style = YannText.texte15.copyWith(color: c.texte);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (titre.isNotEmpty) Text(titre, style: YannText.titre20.copyWith(color: c.texte)),
-          for (final para in paragraphes) ...[
-            const SizedBox(height: 14),
-            TexteRepliable(para, style: style, couleurPlus: c.texteSecondaire, lignes: 3, onPlus: onPlus),
-          ],
-        ],
+    final mots = '$titre $texte'.split(RegExp(r'\s+')).where((m) => m.isNotEmpty).length;
+    final minutes = (mots / 200).ceil().clamp(1, 60);
+    final long = paragraphes.length > 2 || texte.length > 420;
+    final visibles = paragraphes.take(2).toList();
+    final corps = YannText.texte16.copyWith(color: c.texte);
+    // Mémo : carte de lecture (pastille, titre éditorial, filet, texte aéré).
+    return Semantics(
+      container: true,
+      label: titre.isEmpty ? 'Mémo' : 'Mémo : $titre',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onPlus,
+        child: Container(
+          margin: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+          decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: c.bordure)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(color: c.texte, borderRadius: BorderRadius.circular(999)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    YannIcon(YannIcons.lignesTexte, taille: 12, couleur: c.fond),
+                    const SizedBox(width: 4),
+                    Text('MÉMO', style: YannText.semi11.copyWith(color: c.fond, letterSpacing: 0.8)),
+                  ]),
+                ),
+                const SizedBox(width: 8),
+                Text('$minutes min de lecture', style: YannText.meta12.copyWith(color: c.texteSecondaire)),
+              ]),
+              if (titre.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Text(titre, style: YannText.titre23.copyWith(color: c.texte)),
+                const SizedBox(height: 12),
+                Align(alignment: Alignment.centerLeft, child: Container(width: 32, height: 2, color: c.texte)),
+              ],
+              for (final (i, para) in visibles.indexed) ...[
+                SizedBox(height: i == 0 ? 14 : 10),
+                TexteRepliable(para, style: corps, couleurPlus: c.texteSecondaire, lignes: i == 0 ? 5 : 3, onPlus: onPlus),
+              ],
+              if (long) ...[
+                const SizedBox(height: 14),
+                Row(children: [
+                  Text('Lire le mémo', style: YannText.semi13.copyWith(color: c.texte)),
+                  const SizedBox(width: 4),
+                  Icon(Icons.arrow_forward_rounded, size: 16, color: c.texte),
+                ]),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }

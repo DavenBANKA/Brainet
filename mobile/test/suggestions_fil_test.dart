@@ -62,6 +62,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Suggestions pour vous'), 400, scrollable: find.byType(Scrollable).first);
     expect(find.text('Suivi par Inès et 2 autres'), findsOneWidget);
+    // Les cartes Mémo sont plus hautes : on amène le bouton à l'écran avant de le toucher.
+    await tester.scrollUntilVisible(find.text('Suivre').first, 200, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Suivre').first);
     await tester.pump();
     expect(appels, contains('POST /api/social/follow'));

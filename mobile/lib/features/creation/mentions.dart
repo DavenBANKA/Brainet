@@ -1,6 +1,7 @@
 // 07A — section 64 : « Mentionner des personnes » (comptes récents, recherche,
 // aucun résultat, compte non mentionnable, limite, chargement, échec,
 // identification sur la photo).
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/api.dart';
@@ -84,7 +85,7 @@ class _MentionsScreenState extends State<MentionsScreen> {
             nom: displayName(p),
             pseudo: '${p['username'] ?? ''}',
             initiales: initialesDe(displayName(p)),
-            avatar: '${p['avatar_url'] ?? ''}'.isEmpty ? null : NetworkImage(s.api.mediaUrl('${p['avatar_url']}')),
+            avatar: '${p['avatar_url'] ?? ''}'.isEmpty ? null : CachedNetworkImageProvider(s.api.mediaUrl('${p['avatar_url']}')),
           ),
       ];
       setState(() {

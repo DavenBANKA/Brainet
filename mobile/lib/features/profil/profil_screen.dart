@@ -1,4 +1,5 @@
 // 08A — section 88 « Mon profil » (et base des profils de membres).
+import 'package:cached_network_image/cached_network_image.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -78,7 +79,7 @@ ProfilVue profilDepuisApi(Map<String, dynamic> p, String Function(String) absolu
     pseudo: '${p['username'] ?? ''}',
     nom: nom.isEmpty ? 'Membre Yann' : nom,
     initiales: initialesDe(nom),
-    avatar: av is String && av.isNotEmpty ? NetworkImage(absolue(av)) : null,
+    avatar: av is String && av.isNotEmpty ? CachedNetworkImageProvider(absolue(av)) : null,
     publications: n(st['postsCount'] ?? st['posts']),
     abonnes: n(st['followersCount'] ?? st['followers']),
     abonnements: n(st['followingCount'] ?? st['following']),
@@ -429,7 +430,7 @@ class ProfilScreenState extends State<ProfilScreen> {
   List<Widget> _ongletEnDirect(bool membre) {
     final l = _lignes!;
     final absolue = _s.api.mediaUrl;
-    ImageProvider? img(dynamic u) => u is String && u.isNotEmpty && !u.startsWith('[') ? NetworkImage(absolue(u)) : null;
+    ImageProvider? img(dynamic u) => u is String && u.isNotEmpty && !u.startsWith('[') ? CachedNetworkImageProvider(absolue(u)) : null;
     switch (onglet) {
       case OngletProfil.reels:
         final reels = [
@@ -575,7 +576,7 @@ TuileVue tuileDepuisApi(Map<String, dynamic> p, String Function(String) absolue)
   final image = video ? p['cover_url'] as String? : premiere;
   return TuileVue(
     id: '${p['id']}',
-    image: image == null || image.isEmpty ? null : NetworkImage(absolue(image)),
+    image: image == null || image.isEmpty ? null : CachedNetworkImageProvider(absolue(image)),
     format: image == null && !video ? FormatTuile.memo : (video ? FormatTuile.video : (plusieurs ? FormatTuile.carrousel : FormatTuile.photo)),
     extrait: '${p['content'] ?? ''}'.trim(),
     auteur: '${(p['author'] is Map ? (p['author'] as Map)['username'] : null) ?? ''}',

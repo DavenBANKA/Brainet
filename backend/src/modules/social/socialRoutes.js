@@ -75,9 +75,27 @@ router.get('/trending', async (req, res) => {
 // Create Post
 router.post('/posts', async (req, res) => {
     try {
-        const { authorId, authorType, content, mediaType, mediaUrl, groupId, location, filename, extra, coverUrl } = req.body;
+        const { authorId, authorType, content, mediaType, mediaUrl, groupId, location, filename, coverUrl } = req.body;
+        let { extra } = req.body;
         await assertSelf(req, authorId);
+        // Collaborateurs identifiés (5 max), selon leurs réglages de confidentialité.
+        let collabIds = [];
+        try {
+            const x = typeof extra === 'string' ? JSON.parse(extra || '{}') : (extra || {});
+            collabIds = [...new Set((Array.isArray(x.collaborators) ? x.collaborators : []).map((c) => String(typeof c === 'string' ? c : c?.id || '')).filter((id) => id && id !== String(authorId)))].slice(0, 5);
+            for (const id of collabIds) await assertAudience(id, authorId, 'collab', 'Un des membres identifiés n’accepte pas les collaborations de votre part.');
+            if (Array.isArray(x.collaborators)) extra = { ...x, collaborators: collabIds };
+        } catch (e) {
+            if (e.status) throw e;
+        }
         const post = await socialService.createPost(authorId, authorType, content, mediaType, mediaUrl, groupId, location, filename, extra);
+        if (post?.id && collabIds.length) {
+            const auteur = await _getStudentProfile(authorId).catch(() => null);
+            const nom = auteur ? `${auteur.first_name || ''} ${auteur.last_name || ''}`.trim() : 'Un membre';
+            for (const id of collabIds) {
+                socialService._createNotification(id, 'collab_tag', 'Collaboration', `${nom} vous a ajouté comme collaborateur d’une publication.`, authorId, post.id, 'post').catch(() => undefined);
+            }
+        }
         // Couverture choisie pour une vidéo ou un Reel (image envoyée à part).
         if (post?.id && typeof coverUrl === 'string' && coverUrl.trim()) {
             const { error } = await supabase.from('social_posts').update({ cover_url: coverUrl.trim().slice(0, 1000) }).eq('id', post.id);

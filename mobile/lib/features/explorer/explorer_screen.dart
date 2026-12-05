@@ -1,5 +1,6 @@
 // 03B — Explorer : découverte (26A), recherche active (26B), résultats par
 // catégorie (27 Publications, 28 Personnes, 29 Communautés), sans résultat (30).
+import 'package:cached_network_image/cached_network_image.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -161,7 +162,7 @@ class ExplorerScreenState extends State<ExplorerScreen> {
       nom: nom,
       pseudo: '${p['username'] ?? ''}',
       initiales: nom.trim().split(RegExp(r'\s+')).where((m) => m.isNotEmpty).take(2).map((m) => m[0].toUpperCase()).join(),
-      avatar: avatar.isEmpty ? null : NetworkImage(s.api.mediaUrl(avatar)),
+      avatar: avatar.isEmpty ? null : CachedNetworkImageProvider(s.api.mediaUrl(avatar)),
       officiel: p['is_verified'] == true,
       contexte: '${p['bio'] ?? ''}'.trim(),
       suivi: suivi,
@@ -242,7 +243,7 @@ class ExplorerScreenState extends State<ExplorerScreen> {
               nom: '${g['name'] ?? ''}',
               description: '${g['description'] ?? ''}'.trim(),
               membres: g['members_count'] == null ? '' : '${g['members_count']} membres',
-              image: '${g['avatar_url'] ?? g['cover_url'] ?? ''}'.isEmpty ? null : NetworkImage(s.api.mediaUrl('${g['avatar_url'] ?? g['cover_url']}')),
+              image: '${g['avatar_url'] ?? g['cover_url'] ?? ''}'.isEmpty ? null : CachedNetworkImageProvider(s.api.mediaUrl('${g['avatar_url'] ?? g['cover_url']}')),
             ),
         ];
         etat = EtatRecherche.fin;

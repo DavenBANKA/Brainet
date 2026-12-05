@@ -1,5 +1,7 @@
 // 08B — parcours des paramètres : liste (97) et ouverture de chaque section.
 import 'package:flutter/material.dart';
+import '../../ui/lecteur_fil.dart' show economieDonnees;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/session.dart';
 import '../../ui/tokens.dart';
@@ -28,6 +30,7 @@ class ParcoursParametres extends StatelessWidget {
         'Notifications' => const NotificationsEnDirect(),
         'Apparence' => const _Apparence(),
         'Langue' => const LangueEnDirect(),
+        'Économie de données' => const _EconomieDonnees(),
         'Favoris' => const FavorisEnDirect(),
         'Parrainage' => const ParrainageEnDirect(),
         'Badge Yann' => const BadgeEnDirect(),
@@ -190,6 +193,41 @@ class _ApparenceState extends State<_Apparence> {
         } catch (_) {}
         if (context.mounted) Navigator.maybePop(context);
       },
+    );
+  }
+}
+
+/// Économie de données : vidéos du fil lancées seulement après un appui.
+class _EconomieDonnees extends StatefulWidget {
+  const _EconomieDonnees();
+  @override
+  State<_EconomieDonnees> createState() => _EconomieDonneesState();
+}
+
+class _EconomieDonneesState extends State<_EconomieDonnees> {
+  @override
+  Widget build(BuildContext context) {
+    final c = YannColors.of(context);
+    return Scaffold(
+      backgroundColor: c.fond,
+      appBar: AppBar(backgroundColor: c.fond, foregroundColor: c.texte, title: const Text('Économie de données')),
+      body: ListView(padding: const EdgeInsets.all(16), children: [
+        SwitchListTile.adaptive(
+          contentPadding: EdgeInsets.zero,
+          value: economieDonnees.value,
+          title: Text('Économiseur de données', style: YannText.semi15.copyWith(color: c.texte)),
+          subtitle: Text('Les vidéos du fil ne se chargent que lorsque vous appuyez dessus.', style: YannText.meta12.copyWith(color: c.texteSecondaire)),
+          onChanged: (v) async {
+            setState(() => economieDonnees.value = v);
+            (await SharedPreferences.getInstance()).setBool('economie.donnees', v);
+          },
+        ),
+        const SizedBox(height: 16),
+        Text(
+          'Toujours actif : les images sont compressées par Yann et gardées sur le téléphone après le premier affichage, pour ne pas les retélécharger.',
+          style: YannText.meta12.copyWith(color: c.texteSecondaire),
+        ),
+      ]),
     );
   }
 }

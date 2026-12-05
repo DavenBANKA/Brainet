@@ -1,3 +1,5 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'dart:convert';
 // Visionneuse des Moments (24 h) : barres de progression, pause en maintenant,
 // avant/arrière en touchant les bords, et réponse privée à l'auteur comme sur
 // Instagram (champ + réactions rapides) ; la réponse garde la miniature du Moment.
@@ -43,20 +45,34 @@ List<HistoireMoments> histoiresDepuisApi(List<Map<String, dynamic>> rows, Sessio
       () => HistoireMoments(
         auteurId: id,
         nom: nom.isEmpty ? '${a['username'] ?? 'Membre'}' : nom,
-        avatar: avatar.isEmpty ? null : NetworkImage(absolue(avatar)),
+        avatar: avatar.isEmpty ? null : CachedNetworkImageProvider(absolue(avatar)),
         initiales: nom.split(' ').where((w) => w.isNotEmpty).take(2).map((w) => w[0].toUpperCase()).join(),
         moi: id == '${s.id}' || id == '${s.user?['uid']}',
         moments: [],
       ),
     );
-    final url = '${p['media_url'] ?? ''}';
-    h.moments.add(MomentLu(
-      id: '${p['id']}',
-      type: '${p['extra'] is Map ? (p['extra']['kind'] ?? '') : ''}',
-      url: url.isEmpty || url.startsWith('{') ? null : absolue(url),
-      texte: '${p['content'] ?? ''}',
-      date: DateTime.tryParse('${p['created_at']}')?.toLocal() ?? DateTime.now(),
-    ));
+    // Un Moment peut porter plusieurs médias (site : tableau JSON) : un écran par média.
+    final brut = '${p['media_url'] ?? ''}'.trim();
+    var urls = <String>[];
+    if (brut.startsWith('[') || brut.startsWith('{')) {
+      try {
+        final v = jsonDecode(brut);
+        final l = v is List ? v : (v is Map && v['slides'] is List ? v['slides'] as List : const []);
+        urls = [for (final e in l) if (e is String) e else if (e is Map && (e['mediaUrl'] ?? e['url']) != null) '${e['mediaUrl'] ?? e['url']}'];
+      } catch (_) {}
+    } else if (brut.isNotEmpty) {
+      urls = [brut];
+    }
+    final texte = _texteMoment('${p['content'] ?? ''}');
+    final date = DateTime.tryParse('${p['created_at']}')?.toLocal() ?? DateTime.now();
+    final kind = p['extra'] is Map ? '${p['extra']['kind'] ?? ''}' : '';
+    if (urls.isEmpty) {
+      h.moments.add(MomentLu(id: '${p['id']}', type: kind, texte: texte, date: date));
+    } else {
+      for (final (i, u) in urls.indexed) {
+        h.moments.add(MomentLu(id: '${p['id']}', type: kind, url: absolue(u), texte: i == 0 ? texte : '', date: date));
+      }
+    }
   }
   for (final h in par.values) {
     h.moments.sort((a, b) => a.date.compareTo(b.date));
@@ -64,6 +80,13 @@ List<HistoireMoments> histoiresDepuisApi(List<Map<String, dynamic>> rows, Sessio
   final l = par.values.toList()..sort((a, b) => a.moi ? -1 : (b.moi ? 1 : 0));
   return l;
 }
+
+/// Anciens Moments du site : les outils de l'éditeur (« ✏️ Dessin »…) étaient écrits dans le texte.
+String _texteMoment(String t) => t
+    .split(' · ')
+    .map((x) => x.trim())
+    .where((x) => x.isNotEmpty && !RegExp(r'^(✏️ ?Dessin|☀️|♪ Son original|Lomé, Togo)$').hasMatch(x))
+    .join(' · ');
 
 class VisionneuseMoments extends StatefulWidget {
   const VisionneuseMoments({super.key, required this.histoires, this.depart = 0});
@@ -146,6 +169,43 @@ class _VisionneuseMomentsState extends State<VisionneuseMoments> with SingleTick
   }
 
   void _suivant() => _aller(1);
+
+  Future<void> _supprimer() async {
+    _progression.stop();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Supprimer ce Moment ?'),
+        content: const Text('Il disparaîtra pour tout le monde. Cette action est définitive.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Supprimer', style: TextStyle(color: Color(0xFFED4956)))),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) {
+      _progression.forward();
+      return;
+    }
+    final s = SessionScope.of(context);
+    final id = _moment.id;
+    try {
+      await s.api.request('DELETE', '/api/social/posts/$id', query: s.identity, body: s.identity);
+      if (!mounted) return;
+      _histoire.moments.removeWhere((x) => x.id == id);
+      if (_histoire.moments.isEmpty) {
+        Navigator.of(context).maybePop();
+        return;
+      }
+      setState(() => _m = _m.clamp(0, _histoire.moments.length - 1));
+      _progression.forward(from: 0);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(const SnackBar(content: Text('Le Moment n’a pas pu être supprimé. Réessayez.')));
+        _progression.forward();
+      }
+    }
+  }
 
   Future<void> _repondre(String texte) async {
     final t = texte.trim();
@@ -261,6 +321,8 @@ class _VisionneuseMomentsState extends State<VisionneuseMoments> with SingleTick
                 const SizedBox(width: 8),
                 Text(_depuis(m.date), style: YannText.regular13.copyWith(color: blanc.withValues(alpha: .8))),
                 const Spacer(),
+                if (_histoire.moi)
+                  Touche(libelle: 'Supprimer ce Moment', onTap: _supprimer, child: const YannIcon(YannIcons.poubelle, taille: 22, couleur: blanc)),
                 Touche(libelle: 'Fermer', onTap: () => Navigator.of(context).maybePop(), child: const YannIcon(YannIcons.fermer, taille: 24, couleur: blanc)),
               ]),
             ]),

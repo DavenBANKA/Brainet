@@ -1,6 +1,7 @@
 // Appels audio/vidéo (tête-à-tête, groupes, communautés) façon WhatsApp :
 // écran d'appel sortant, appel entrant plein écran, grille vidéo, image dans
 // l'image, micro, caméra, haut-parleur, retournement de caméra, durée.
+import 'package:cached_network_image/cached_network_image.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -32,7 +33,7 @@ class Visage extends StatelessWidget {
     return CircleAvatar(
       radius: taille / 2,
       backgroundColor: const Color(0xFF2A3942),
-      backgroundImage: u.isEmpty ? null : NetworkImage(session.api.mediaUrl(u)),
+      backgroundImage: u.isEmpty ? null : CachedNetworkImageProvider(session.api.mediaUrl(u)),
       child: u.isEmpty ? Text(_initiales(nom), style: TextStyle(color: Colors.white, fontSize: taille / 2.6, fontWeight: FontWeight.w600)) : null,
     );
   }

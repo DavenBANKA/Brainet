@@ -40,7 +40,28 @@ class BienvenueScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Align(alignment: Alignment.centerLeft, child: SymboleYann()),
+            Row(children: [
+              const SymboleYann(),
+              const Spacer(),
+              // Comme TikTok : parcourir les publications publiques sans compte.
+              Semantics(
+                button: true,
+                label: 'Découvrir Yann sans compte',
+                excludeSemantics: true,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    final nav = Navigator.of(context);
+                    if (nav.canPop()) {
+                      nav.pop();
+                    } else {
+                      SessionScope.of(context).setInvite(true);
+                    }
+                  },
+                  child: SizedBox(height: 44, child: Center(child: Text('Découvrir', style: YannText.nom14.copyWith(color: c.texteSecondaire)))),
+                ),
+              ),
+            ]),
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

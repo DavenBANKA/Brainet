@@ -8,6 +8,8 @@ import 'package:visibility_detector/visibility_detector.dart';
 
 /// Son du fil : coupé par défaut, partagé par toutes les vidéos (Instagram).
 final sonDuFil = ValueNotifier<bool>(false);
+/// Économiseur de données : les vidéos du fil ne se chargent qu'après un appui.
+final economieDonnees = ValueNotifier<bool>(false);
 
 class VideoFil extends StatefulWidget {
   const VideoFil({super.key, required this.url, required this.id, this.couverture, this.onOuvrir});
@@ -21,7 +23,8 @@ class VideoFil extends StatefulWidget {
 
 class _VideoFilState extends State<VideoFil> with SingleTickerProviderStateMixin {
   VideoPlayerController? _c;
-  bool _pret = false, _visible = false, _erreur = false;
+  bool _pret = false, _visible = false, _erreur = false, _demandee = false;
+  bool get _attenteAppui => economieDonnees.value && !_demandee && _c == null;
   late final AnimationController _flash = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
 
   @override
@@ -56,6 +59,10 @@ class _VideoFilState extends State<VideoFil> with SingleTickerProviderStateMixin
     if (v == _visible) return;
     _visible = v;
     if (v) {
+      if (_attenteAppui) {
+        if (mounted) setState(() {});
+        return;
+      }
       _preparer();
       if (_pret) _c?.play();
     } else {
@@ -85,7 +92,14 @@ class _VideoFilState extends State<VideoFil> with SingleTickerProviderStateMixin
       key: ValueKey('video-fil-${widget.id}'),
       onVisibilityChanged: _visibilite,
       child: GestureDetector(
-        onTap: _basculerSon,
+        onTap: () {
+          if (_attenteAppui) {
+            setState(() => _demandee = true);
+            _preparer();
+            return;
+          }
+          _basculerSon();
+        },
         onLongPress: widget.onOuvrir,
         child: AspectRatio(
           aspectRatio: ratio.toDouble(),
@@ -102,7 +116,14 @@ class _VideoFilState extends State<VideoFil> with SingleTickerProviderStateMixin
                 clipBehavior: Clip.hardEdge,
                 child: SizedBox(width: c.value.size.width, height: c.value.size.height, child: VideoPlayer(c)),
               ),
-            if (!_pret && !_erreur && _visible)
+            if (_attenteAppui)
+              const Center(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(color: Color(0x8C000000), shape: BoxShape.circle),
+                  child: Padding(padding: EdgeInsets.all(14), child: Icon(Icons.play_arrow_rounded, color: Colors.white, size: 36)),
+                ),
+              )
+            else if (!_pret && !_erreur && _visible)
               const Center(child: SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white70))),
             if (_erreur)
               Center(

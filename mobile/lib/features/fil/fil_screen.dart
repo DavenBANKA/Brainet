@@ -1,6 +1,7 @@
 // Figma 03A — 13 Fil d'actualité : fil, chargement, vide, erreur, création
 // ouverte, publication enregistrée, informations ouvertes, republier,
 // publication republiée, J'aime actif (sombre et clair) ; 14 Menu Yann.
+import 'package:cached_network_image/cached_network_image.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -45,11 +46,14 @@ class NavigationFil {
     this.partager,
     this.profil,
     this.signaler,
+    this.connexion,
   });
   final void Function(String format)? creer;
   final VoidCallback? notifications, parametres, favoris, badge, aide, regles, conditions;
   final void Function(int index)? moment;
   final void Function(PublicationVue p)? publication, commentaires, partager, profil, signaler;
+  /// Visiteur sans compte : toute action qui en demande un ouvre la connexion.
+  final VoidCallback? connexion;
 }
 
 class FilScreen extends StatefulWidget {
@@ -110,7 +114,20 @@ class FilScreenState extends State<FilScreen> {
   /// Moments regroupés par auteur (visionneuse) ; ordre de la barre (moi puis les autres).
   List<HistoireMoments> _histoires = const [];
 
+  /// Visiteur sans compte (fil public en lecture seule, comme TikTok).
+  bool get _invite => widget.etat == null && _s.user == null && _s.api.token == null;
+  /// true si l'action demande un compte (et ouvre alors la connexion).
+  bool _exigeCompte() {
+    if (!_invite) return false;
+    widget.navigation.connexion?.call();
+    return true;
+  }
+
   void _ouvrirMoment(int i) {
+    if (i == 0 && _invite) {
+      _exigeCompte();
+      return;
+    }
     final moi = _histoires.where((h) => h.moi).toList();
     final autres = _histoires.where((h) => !h.moi).toList();
     if (i == 0) {
@@ -252,7 +269,10 @@ class FilScreenState extends State<FilScreen> {
       final mr = await Future.wait([
         api.get('/api/social/feed', {..._s.identity, 'mediaType': 'moment', 'limit': 30}).catchError((_) => const []),
         // Ses propres Moments, chargés à part : la bulle « Votre Moment » sait s'il y en a un.
-        api.get('/api/social/feed', {..._s.identity, 'mediaType': 'moment', 'profileUserId': _s.id, 'limit': 10}).catchError((_) => const []),
+        if (!_invite)
+          api.get('/api/social/feed', {..._s.identity, 'mediaType': 'moment', 'profileUserId': _s.id, 'limit': 10}).catchError((_) => const [])
+        else
+          Future<dynamic>.value(const []),
       ]);
       if (!mounted) return;
       final vusM = <String>{};
@@ -261,7 +281,7 @@ class FilScreenState extends State<FilScreen> {
           if ('${l['media_type'] ?? 'moment'}' == 'moment' && _recent(l) && vusM.add('${l['id']}')) l,
       ];
       final pubs = [for (final p in lignes(r)) publicationDepuisApi(p, api.mediaUrl)];
-      if (widget.etat == null) {
+      if (widget.etat == null && !_invite) {
         _reco ??= RecommandationsFil(_s)..addListener(_recharger);
         _reco!.charger().catchError((_) {});
       }
@@ -294,6 +314,7 @@ class FilScreenState extends State<FilScreen> {
   void _maj(int i, PublicationVue p) => setState(() => publications = [...publications]..[i] = p);
 
   Future<void> jaime(int i) async {
+    if (_exigeCompte()) return;
     final p = publications[i];
     _maj(i, p.copie(aime: !p.aime, jaime: p.jaime + (p.aime ? -1 : 1)));
     try {
@@ -308,6 +329,7 @@ class FilScreenState extends State<FilScreen> {
   }
 
   Future<void> enregistrer(int i) async {
+    if (_exigeCompte()) return;
     final p = publications[i];
     _maj(i, p.copie(enregistre: !p.enregistre));
     try {
@@ -319,6 +341,7 @@ class FilScreenState extends State<FilScreen> {
   }
 
   void demanderRepublication(int i) {
+    if (_exigeCompte()) return;
     if (publications[i].republie) {
       annulerRepublication(i);
       return;
@@ -383,6 +406,7 @@ class FilScreenState extends State<FilScreen> {
   }
 
   void ouvrirOptions(int i) {
+    if (_exigeCompte()) return;
     final carte = _cartes[publications[i].id]?.currentContext?.findRenderObject() as RenderBox?;
     final pile = _pile.currentContext?.findRenderObject() as RenderBox?;
     setState(() {
@@ -439,7 +463,7 @@ class FilScreenState extends State<FilScreen> {
     if (ok != true || !mounted) return;
     setState(() => publications = [...publications]..remove(p));
     try {
-      await _s.api.request('DELETE', '/api/social/posts/${p.id}', body: {'userId': _s.id, 'userType': _s.identity['userType'] ?? 'student'});
+      await _s.api.request('DELETE', '/api/social/posts/${p.id}', query: _s.identity, body: _s.identity);
       _info('Publication supprimée');
     } catch (_) {
       if (mounted) setState(() => publications = [...publications]..insert(i.clamp(0, publications.length), p));
@@ -557,8 +581,8 @@ class FilScreenState extends State<FilScreen> {
             children: [
               SizedBox(height: MediaQuery.paddingOf(context).top),
               EnTeteFil(
-                onCreer: () => _creer('publication'),
-                onYann: () => setState(() => superposition = superposition == SuperpositionFil.menuYann ? SuperpositionFil.aucune : SuperpositionFil.menuYann),
+                onCreer: () => _exigeCompte() ? null : _creer('publication'),
+                onYann: () => _exigeCompte() ? null : setState(() => superposition = superposition == SuperpositionFil.menuYann ? SuperpositionFil.aucune : SuperpositionFil.menuYann),
                 onNotifications: nav.notifications,
                 onParametres: nav.parametres,
                 onInformations: () => setState(() => superposition = SuperpositionFil.informations),
@@ -748,7 +772,7 @@ String dateLongue(DateTime d, [DateTime? maintenant]) {
 }
 
 ImageProvider? _image(String? url, String Function(String) absolue) =>
-    url == null || url.isEmpty ? null : NetworkImage(absolue(url));
+    url == null || url.isEmpty ? null : CachedNetworkImageProvider(absolue(url));
 
 /// Toutes les URL de média d'une publication (albums : tableau JSON).
 List<String> _medias(Map<String, dynamic> p) {
@@ -855,6 +879,11 @@ PublicationVue? publicationDepuisApi(Map<String, dynamic> p, String Function(Str
     enregistre: p['is_bookmarked'] == true || p['is_favorited'] == true,
     source: p,
     videoUrl: estVideo && urls.isNotEmpty ? absolue(urls.first) : null,
+    lieu: '${p['location'] ?? ''}'.trim(),
+    collaborateurs: [
+      for (final c in (p['collaborators'] is List ? p['collaborators'] as List : const []))
+        if (c is Map) '${c['username'] ?? c['displayName'] ?? c['name'] ?? ''}'.trim(),
+    ].where((n) => n.isNotEmpty).toList(),
   );
 }
 

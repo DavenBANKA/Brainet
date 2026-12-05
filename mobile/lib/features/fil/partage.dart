@@ -1,4 +1,5 @@
 // 03A — section 20 : panneau « Partager » (destinataires, recherche, envoi, lien, accès limité).
+import 'package:cached_network_image/cached_network_image.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -32,7 +33,7 @@ DestinataireVue? destinataireDepuisApi(Object? brut, String Function(String) abs
     nom: nom.isEmpty ? (pseudo.isEmpty ? 'Membre Yann' : pseudo) : nom,
     pseudo: pseudo,
     initiales: initialesDe(nom.isEmpty ? pseudo : nom),
-    avatar: av is String && av.isNotEmpty ? NetworkImage(absolue(av)) : null,
+    avatar: av is String && av.isNotEmpty ? CachedNetworkImageProvider(absolue(av)) : null,
   );
 }
 

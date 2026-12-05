@@ -64,7 +64,7 @@ Future<UserCredential?> _connexionGoogleFirebase() async {
     final compte = await g.authenticate(scopeHint: const ['email', 'profile']);
     final idToken = compte.authentication.idToken;
     if (idToken == null) throw const ApiException('Connexion Google impossible. Réessayez.');
-    return FirebaseAuth.instance.signInWithCredential(GoogleAuthProvider.credential(idToken: idToken));
+    return await FirebaseAuth.instance.signInWithCredential(GoogleAuthProvider.credential(idToken: idToken));
   } on GoogleSignInException catch (e) {
     if (e.code == GoogleSignInExceptionCode.canceled || e.code == GoogleSignInExceptionCode.interrupted) return null;
     // Sélecteur natif indisponible : repli sur la page Google de Firebase.

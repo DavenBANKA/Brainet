@@ -622,10 +622,14 @@ router.post('/:studentId/groups/:groupId/feed', async (req, res) => {
     await assertSelf(req, studentId);
     await assertGroupFeedAccess(groupId, studentId, { write: true });
     const content = String(req.body?.content || '').trim().slice(0, 5000);
-    if (!content) return res.status(400).json({ error: 'Message vide.' });
-    const post = await organizationService.createGroupPost(groupId, studentId, 'student', content);
+    // Pièces jointes : photo, vidéo, message vocal (fichier déjà envoyé sur /api/upload).
+    const type = ['image', 'video', 'audio'].includes(req.body?.postType) ? req.body.postType : 'text';
+    const url = type === 'text' ? null : String(req.body?.resourceUrl || '').trim();
+    if (type !== 'text' && !/^(\/uploads\/|https:\/\/)[^\s]{1,900}$/.test(url)) return res.status(400).json({ error: 'Pièce jointe invalide.' });
+    if (!content && type === 'text') return res.status(400).json({ error: 'Message vide.' });
+    const post = await organizationService.createGroupPost(groupId, studentId, 'student', content, type, url);
     res.status(201).json(post);
-    pushMessageGroupe(groupId, studentId, content);
+    pushMessageGroupe(groupId, studentId, content || (type === 'image' ? '📷 Photo' : type === 'video' ? '🎬 Vidéo' : '🎤 Message vocal'));
   } catch (error) {
     res.status(error.status || 500).json({ error: error.message });
   }

@@ -1,6 +1,7 @@
 // Fil — encarts de recommandation : comptes à suivre et communautés à rejoindre,
 // glissés entre les publications (et sous l'état vide). Données : moteur
 // GET /api/social/search/suggestions et /suggestions/communities.
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/api.dart';
@@ -26,7 +27,7 @@ class CompteSuggere {
       nom: nom.isEmpty ? 'Membre' : nom,
       pseudo: '${m['username'] ?? ''}',
       raison: '${m['reason'] ?? 'Suggestion pour vous'}',
-      avatar: url.isEmpty ? null : NetworkImage(absolue(url)),
+      avatar: url.isEmpty ? null : CachedNetworkImageProvider(absolue(url)),
       certifie: m['is_verified'] == true,
     );
   }
@@ -43,7 +44,7 @@ class CommunauteSuggeree {
   int etat;
 
   factory CommunauteSuggeree.depuisApi(Map<String, dynamic> m, String Function(String) absolue) {
-    ImageProvider? img(dynamic u) => '${u ?? ''}'.isEmpty ? null : NetworkImage(absolue('$u'));
+    ImageProvider? img(dynamic u) => '${u ?? ''}'.isEmpty ? null : CachedNetworkImageProvider(absolue('$u'));
     return CommunauteSuggeree(
       id: '${m['id']}',
       nom: '${m['name'] ?? 'Communauté'}',

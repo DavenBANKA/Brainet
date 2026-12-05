@@ -17,6 +17,26 @@ import { gateNewFollow } from '../modules/member/follow.js';
 import { findStudent, keysOf } from '../modules/member/context.js';
 import { groupPostStatus } from '../modules/member/groups.js';
 
+
+/** Identifiants des collaborateurs d'une publication (extra.collaborators ou collab publié). */
+export function collaboratorIdsOf(post) {
+    const ids = [];
+    try {
+        const x = typeof post?.extra === 'string' ? JSON.parse(post.extra || '{}') : (post?.extra || {});
+        for (const c of Array.isArray(x?.collaborators) ? x.collaborators : []) {
+            const id = typeof c === 'string' ? c : c?.id;
+            if (id && !ids.includes(String(id))) ids.push(String(id));
+        }
+    } catch { /* extra illisible */ }
+    if (post?.media_type === 'collab') {
+        try {
+            const c = typeof post.media_url === 'string' ? JSON.parse(post.media_url) : post.media_url;
+            for (const k of c?.collaborators || []) if (k?.status === 'accepted' && k.id && !ids.includes(String(k.id))) ids.push(String(k.id));
+        } catch { /* contenu collab illisible */ }
+    }
+    return ids.filter((id) => id !== String(post?.author_id)).slice(0, 5);
+}
+
 export const socialService = {
     // === READ ===
 
@@ -305,6 +325,7 @@ export const socialService = {
 
         filteredPosts.forEach(post => {
             if (post.author_id) authorIds.add(post.author_id);
+            for (const c of collaboratorIdsOf(post)) authorIds.add(c);
             if ((!post.original_post || !post.original_post.id) && post.original_post_id) {
                 missedOriginalPostIds.add(post.original_post_id);
             }
@@ -349,6 +370,8 @@ export const socialService = {
                     author: originalAuthor,
                     group: originalGroup
                 } : null,
+                // Collaborateurs (identifiés à la publication) : nom, pseudo, avatar.
+                collaborators: collaboratorIdsOf(post).map((id) => authorsMap.get(id)).filter(Boolean),
                 is_liked: likedPostIds.has(post.id),
                 is_bookmarked: bookmarkedPostIds.has(post.id),
                 is_following: followsSet.has(post.author_id)

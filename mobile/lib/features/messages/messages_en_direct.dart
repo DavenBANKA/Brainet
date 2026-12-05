@@ -1,5 +1,6 @@
 // Messages (05) branchés sur l'API : hub, conversations, échange (texte, photo,
 // vocal, blocage, suppression), nouveau message, groupes privés et communautés.
+import 'package:cached_network_image/cached_network_image.dart';
 import '../appels/appels.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -75,7 +76,7 @@ String _initiales(String nom) => nom.split(RegExp(r'\s+')).where((w) => w.isNotE
 
 ImageProvider? _image(Session s, dynamic url) {
   final u = '${url ?? ''}'.trim();
-  return u.isEmpty ? null : NetworkImage(s.api.mediaUrl(u));
+  return u.isEmpty ? null : CachedNetworkImageProvider(s.api.mediaUrl(u));
 }
 
 String _apercuMedia(String? type, String contenu) => switch (type) {
@@ -369,7 +370,7 @@ List<MessageVue> messagesDepuisApi(Session s, List<Map<String, dynamic>> lignes,
     final anime = nouveaux.contains(id);
     final apercu = m['_apercu'];
     sortie.add(switch (m['media_type']) {
-      'image' => MessageVue.photo(apercu is ImageProvider ? apercu : NetworkImage(s.api.mediaUrl(contenu)), texte: '', heure: heure, moi: moi, id: id, statut: statut, progression: progres, anime: anime, hauteur: 220),
+      'image' => MessageVue.photo(apercu is ImageProvider ? apercu : CachedNetworkImageProvider(s.api.mediaUrl(contenu)), texte: '', heure: heure, moi: moi, id: id, statut: statut, progression: progres, anime: anime, hauteur: 220),
       'audio' => MessageVue.vocal(heure: heure, moi: moi, source: etatLocal == null ? s.api.mediaUrl(contenu) : null, id: id, statut: statut, progression: progres, anime: anime),
       'video' => MessageVue.photo(apercu is ImageProvider ? apercu : MemoryImage(_fondVideo), texte: '', heure: heure, moi: moi, id: id, statut: statut, progression: progres, anime: anime, hauteur: 200, video: s.api.mediaUrl(contenu)),
       'moment_reply' => MessageVue.texte(contenu, heure: heure, moi: moi, contexte: moi ? 'Vous avez répondu à son Moment' : 'A répondu à votre Moment', id: id, statut: statut, anime: anime),
@@ -1114,6 +1115,8 @@ class _EspaceEnDirectState extends State<EspaceEnDirect> with _OptionsGroupe {
   final _defilement = ScrollController();
   List<Map<String, dynamic>>? _posts;
   bool _erreur = false, _envoi = false, _echec = false, _lecture = false;
+  AudioRecorder? _micro;
+  bool _enregistre = false;
   Timer? _minuterie;
   StreamSubscription<EvenementTempsReel>? _direct;
 
@@ -1140,6 +1143,7 @@ class _EspaceEnDirectState extends State<EspaceEnDirect> with _OptionsGroupe {
     _direct?.cancel();
     _minuterie?.cancel();
     _finEcrit?.cancel();
+    _micro?.dispose();
     _champ.dispose();
     _defilement.dispose();
     super.dispose();
@@ -1168,6 +1172,75 @@ class _EspaceEnDirectState extends State<EspaceEnDirect> with _OptionsGroupe {
     } finally {
       _lecture = false;
     }
+  }
+
+  /// Pièce jointe dans un espace : photo, vidéo ou message vocal.
+  Future<void> _envoyerMedia(Uint8List octets, String nom, String type, {String? mime, String route = 'post'}) async {
+    setState(() => _envoi = true);
+    try {
+      final r = await _s.api.upload(octets, nom, mime: mime, type: route);
+      await _s.api.post('/api/students/${_s.id}/groups/$_id/feed', {'content': '', 'postType': type, 'resourceUrl': '${r['url']}'});
+      await _charger();
+    } catch (e) {
+      if (mounted) showError(context, e);
+    } finally {
+      if (mounted) setState(() => _envoi = false);
+    }
+  }
+
+  Future<void> _pieceEspace([String? direct]) async {
+    final choix = direct ?? await _panneau<String>(
+      context,
+      (c) => PanneauLignes(titre: 'Ajouter', lignes: [
+        LigneAction('Photo de la galerie', YannIcons.image, onTap: () => Navigator.pop(c, 'galerie')),
+        LigneAction('Prendre une photo', YannIcons.appareilPhoto, onTap: () => Navigator.pop(c, 'camera')),
+        LigneAction('Vidéo', YannIcons.video, onTap: () => Navigator.pop(c, 'video')),
+      ]),
+    );
+    if (choix == null) return;
+    try {
+      final p = ImagePicker();
+      final f = choix == 'video' ? await p.pickVideo(source: ImageSource.gallery) : await p.pickImage(source: choix == 'camera' ? ImageSource.camera : ImageSource.gallery, maxWidth: 2048, imageQuality: 82);
+      if (f == null || !mounted) return;
+      await _envoyerMedia(await f.readAsBytes(), f.name, choix == 'video' ? 'video' : 'image', mime: f.mimeType);
+    } catch (e) {
+      if (mounted) showError(context, e);
+    }
+  }
+
+  Future<void> _vocalEspace() async {
+    final micro = _micro ??= AudioRecorder();
+    try {
+      if (_enregistre) {
+        final chemin = await micro.stop();
+        if (!mounted) return;
+        setState(() => _enregistre = false);
+        if (chemin == null) return;
+        await _envoyerMedia(await XFile(chemin).readAsBytes(), kIsWeb ? 'message.webm' : 'message.m4a', 'audio', route: 'audio');
+        return;
+      }
+      if (!await micro.hasPermission()) {
+        if (mounted) showMessage(context, 'Autorisez le microphone pour enregistrer un message vocal.');
+        return;
+      }
+      final chemin = kIsWeb ? 'message.webm' : '${(await getTemporaryDirectory()).path}/yann-vocal-${DateTime.now().millisecondsSinceEpoch}.m4a';
+      await micro.start(RecordConfig(encoder: kIsWeb ? AudioEncoder.opus : AudioEncoder.aacLc), path: chemin);
+      if (mounted) setState(() => _enregistre = true);
+    } catch (e) {
+      if (mounted) showError(context, e);
+    }
+  }
+
+  void _ouvrirMediaEspace(MessageVue v) {
+    final video = v.video;
+    final image = v.image;
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => Scaffold(
+        backgroundColor: Colors.black,
+        appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white),
+        body: Center(child: video != null ? MediaView(source: video, type: 'video', active: true) : (image == null ? const SizedBox() : InteractiveViewer(child: Image(image: image)))),
+      ),
+    ));
   }
 
   Future<void> _envoyer() async {
@@ -1230,7 +1303,14 @@ class _EspaceEnDirectState extends State<EspaceEnDirect> with _OptionsGroupe {
       final nom = auteur['name'] != null ? '${auteur['name']}' : displayName(auteur);
       final heure = d == null ? '' : '${_deux(d.hour)}:${_deux(d.minute)}';
       final mien = moi.contains('${p['author_id']}');
-      final bulle = MessageVue.texte('${p['content'] ?? ''}', heure: heure, moi: mien, auteur: mien ? null : nom, id: '${p['id'] ?? ''}');
+      final url = '${p['resource_url'] ?? ''}';
+      final ident = '${p['id'] ?? ''}';
+      final bulle = switch (url.isEmpty ? 'text' : '${p['post_type'] ?? 'text'}') {
+        'image' => MessageVue.photo(CachedNetworkImageProvider(_s.api.mediaUrl(url)), texte: '${p['content'] ?? ''}', heure: heure, moi: mien, id: ident, hauteur: 220),
+        'video' => MessageVue.photo(MemoryImage(_fondVideo), texte: '${p['content'] ?? ''}', heure: heure, moi: mien, id: ident, hauteur: 200, video: _s.api.mediaUrl(url)),
+        'audio' => MessageVue.vocal(heure: heure, moi: mien, auteur: mien ? null : nom, source: _s.api.mediaUrl(url), id: ident),
+        _ => MessageVue.texte('${p['content'] ?? ''}', heure: heure, moi: mien, auteur: mien ? null : nom, id: ident),
+      };
       sortie.add(mien ? bulle : MessageVue.serie([bulle], avatar: _image(_s, auteur['avatar_url'] ?? auteur['logo_url']), initiales: _initiales(nom)));
     }
     return sortie;
@@ -1245,6 +1325,8 @@ class _EspaceEnDirectState extends State<EspaceEnDirect> with _OptionsGroupe {
       sousTitre: _ecrit != null ? '$_ecrit est en train d’écrire…' : (_membres(g).isEmpty ? null : _membres(g)),
       sousTitreActif: _ecrit != null,
       onAppuiLongMessage: (v) => _optionsGroupe(v.id, v.texte, v.moi),
+      onOuvrirMedia: _ouvrirMediaEspace,
+      enregistrement: _enregistre,
       groupe: true,
       appels: !_erreur,
       etat: _erreur ? EtatConversation.inaccessible : (posts != null && posts.isEmpty ? EtatConversation.vide : EtatConversation.echanges),
@@ -1262,7 +1344,11 @@ class _EspaceEnDirectState extends State<EspaceEnDirect> with _OptionsGroupe {
         'menu' => _menu(),
         'emoji' => _champ.text += '🙂',
         'appel' || 'video' => CentreAppels.lancer(context, groupeId: _id, video: a == 'video', nom: '${g['name'] ?? 'Groupe'}', avatar: '${g['avatar_url'] ?? ''}'),
-        _ => showMessage(context, 'Bientôt disponible dans les espaces.'),
+        'piece' || 'photo' || 'document' => _pieceEspace(),
+        'camera' => _pieceEspace('camera'),
+        'vocal' => _vocalEspace(),
+        'profil' => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => Scaffold(body: MembresEspaceEnDirect(groupeId: _id, nom: '${g['name'] ?? ''}')))),
+        _ => null,
       },
     );
   }

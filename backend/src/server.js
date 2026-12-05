@@ -78,7 +78,8 @@ import pushRoutes from './routes/pushRoutes.js';
 import publicRoutes from './routes/publicRoutes.js';
 
 // Static uploads
-app.use('/uploads', express.static('public/uploads'));
+// Fichiers envoyés : noms uniques, donc mis en cache longtemps (moins de données consommées).
+app.use('/uploads', express.static('public/uploads', { maxAge: '30d', immutable: true }));
 
 // SEO & Open Graph
 registerSeoRoutes(app);

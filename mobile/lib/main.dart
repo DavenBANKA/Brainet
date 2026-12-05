@@ -18,6 +18,7 @@ import 'features/settings.dart';
 import 'features/notification_target.dart';
 import 'core/push.dart';
 import 'features/appels/appels.dart';
+import 'features/fil/accueil_invite.dart';
 import 'core/notifications_tel.dart';
 import 'core/liens.dart';
 import 'core/raccourcis.dart';
@@ -192,6 +193,12 @@ class _YannAppState extends State<YannApp> with WidgetsBindingObserver {
 
   void sessionChanged() {
     final next = widget.session.user != null;
+    if (!signedIn && next) {
+      // Connexion depuis le fil invité : on referme l'écran de connexion empilé.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) navigator.currentState?.popUntil((route) => route.isFirst);
+      });
+    }
     if (signedIn && !next) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) navigator.currentState?.popUntil((route) => route.isFirst);
@@ -348,7 +355,7 @@ class _YannAppState extends State<YannApp> with WidgetsBindingObserver {
                 ),
               )
             : widget.session.user == null
-            ? const BienvenueScreen()
+            ? (widget.session.invite ? const AccueilInvite() : const BienvenueScreen())
             : widget.session.needsOnboarding
             ? const ParcoursAccueil()
             : const HomeScreen(),

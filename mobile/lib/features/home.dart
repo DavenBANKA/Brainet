@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../core/api.dart';
 import '../core/session.dart';
@@ -63,6 +64,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // #hashtag et @mention touchés dans un texte : recherche correspondante.
+    Tags.onHashtag = (h) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => Scaffold(body: ExplorerScreen(requete: '#$h', actif: true))));
+    Tags.onMention = (m) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => Scaffold(body: ExplorerScreen(requete: m, actif: true, categorie: CategorieRecherche.personnes))));
     final s = SessionScope.of(context);
     return Scaffold(
       body: KeyedSubtree(
@@ -102,7 +106,7 @@ class _HomeScreenState extends State<HomeScreen> {
         active: Destination.values[tab],
         onChoisir: (d) => setState(() => tab = d.index),
         initiales: initialesDe(s.name),
-        avatar: (s.user?['avatar_url'] as String?)?.isNotEmpty == true ? NetworkImage(s.api.mediaUrl(s.user!['avatar_url'])) : null,
+        avatar: (s.user?['avatar_url'] as String?)?.isNotEmpty == true ? CachedNetworkImageProvider(s.api.mediaUrl(s.user!['avatar_url'])) : null,
       ),
     );
   }

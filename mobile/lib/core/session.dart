@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../ui/lecteur_fil.dart' show economieDonnees;
 import 'suivis.dart';
 import 'traduction.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -85,6 +86,14 @@ class Session extends ChangeNotifier {
   late final TempsReel tempsReel = TempsReel(api);
   String role = 'student';
   bool loading = true;
+  /// Visiteur sans compte : fil public en lecture seule (choix gardé).
+  bool invite = false;
+  Future<void> setInvite(bool v) async {
+    invite = v;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('invite', v);
+    notifyListeners();
+  }
   String? startupError;
   ThemeMode themeMode = ThemeMode.dark;
   Session(
@@ -118,6 +127,8 @@ class Session extends ChangeNotifier {
     notifyListeners();
     try {
       final prefs = await SharedPreferences.getInstance();
+      invite = prefs.getBool('invite') ?? false;
+      economieDonnees.value = prefs.getBool('economie.donnees') ?? false;
       themeMode = ThemeMode.values.firstWhere(
         (e) => e.name == prefs.getString('theme'),
         orElse: () => ThemeMode.dark,

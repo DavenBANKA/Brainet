@@ -149,6 +149,7 @@ const entreesParametres = [
   EntreeParametre('Notifications', icone: YannIcons.cloche, precision: 'Activées', section: 'Préférences'),
   EntreeParametre('Apparence', icone: YannIcons.lune, precision: 'Sombre'),
   EntreeParametre('Langue', icone: YannIcons.langues, precision: 'Français'),
+  EntreeParametre('Économie de données', icone: YannIcons.telecharger),
   EntreeParametre('Favoris', icone: YannIcons.favori, section: 'Contenus'),
   EntreeParametre('Parrainage', icone: YannIcons.personnes, precision: '1 remise disponible', section: 'Yann'),
   EntreeParametre('Badge Yann', icone: YannIcons.badgeCoche, precision: 'Non actif'),

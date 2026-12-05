@@ -75,15 +75,22 @@ Future<void> publierCreation(
       'moment' => 'moment',
       _ => album ? 'album' : (parts.isEmpty ? 'text' : parts.first['mediaType'] ?? 'image'),
     };
-    await s.api.post(collaborateurs.isEmpty ? '/api/social/posts' : '/api/social/collab', {
+    // Même format que le site : collaborateurs, mémo et durée du Moment dans « extra ».
+    final hashtags = {for (final m in RegExp(r'#([\p{L}\p{N}_]{2,40})', unicode: true).allMatches(legende)) m.group(1)!.toLowerCase()}.toList();
+    await s.api.post('/api/social/posts', {
       'authorId': s.id,
       'authorType': s.role,
       'content': legende.trim(),
       'mediaType': type,
       'mediaUrl': album ? jsonEncode({'slides': parts, 'coverIndex': 0}) : (parts.isEmpty ? null : parts.first['mediaUrl']),
-      'location': ?lieu,
+      if (lieu != null && lieu.trim().isNotEmpty) 'location': lieu.trim(),
       'coverUrl': ?couverture,
-      if (collaborateurs.isNotEmpty) 'collaborators': [for (final p in collaborateurs) {'id': p.id, 'type': 'student', 'role': 'invité'}],
+      'extra': {
+        if (format == 'text') 'memo': true,
+        if (format == 'moment') 'expiresAt': DateTime.now().toUtc().add(const Duration(hours: 24)).toIso8601String(),
+        if (collaborateurs.isNotEmpty) 'collaborators': [for (final p in collaborateurs) p.id],
+        if (hashtags.isNotEmpty) 'hashtags': hashtags,
+      },
     });
   });
   await s.clearDraft('creation-en-cours');

@@ -1,4 +1,5 @@
 // 03A — section 17 : détail de publication (photo, Combiné, indisponible).
+import 'package:cached_network_image/cached_network_image.dart';
 import 'lecture_combine.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -58,7 +59,7 @@ List<PartieCombine> partiesDepuisApi(Object? source, String Function(String) abs
     out.add(PartieCombine(
       type: video ? 'Vidéo' : 'Post',
       titre: texte,
-      image: video ? (vignette.isEmpty ? null : NetworkImage(absolue(vignette))) : NetworkImage(absolue(url)),
+      image: video ? (vignette.isEmpty ? null : CachedNetworkImageProvider(absolue(vignette))) : CachedNetworkImageProvider(absolue(url)),
       video: video ? absolue(url) : null,
       compacte: images++ > 0,
     ));

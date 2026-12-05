@@ -1,6 +1,7 @@
 // 05 — sections 51, 52, 57, 58 branchées : paramètres d'un groupe privé ou d'une
 // communauté (PATCH /api/groups/:id), membres et rôles, demandes d'adhésion,
 // règles, transfert, archivage et suppression.
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/api.dart';
@@ -46,7 +47,7 @@ PersonneVue _personne(Session s, Map<String, dynamic> m, {String? mention}) {
     nom: nom,
     pseudo: pseudo.isEmpty ? '' : '@$pseudo',
     initiales: nom.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).take(2).map((w) => w[0].toUpperCase()).join(),
-    avatar: url.isEmpty ? null : NetworkImage(s.api.mediaUrl(url)),
+    avatar: url.isEmpty ? null : CachedNetworkImageProvider(s.api.mediaUrl(url)),
     mention: mention,
   );
 }
@@ -237,7 +238,7 @@ class _ReglagesEspaceEnDirectState extends State<ReglagesEspaceEnDirect> {
       ]);
     }
     final avatar = '${g['avatarUrl'] ?? ''}';
-    final ImageProvider? image = _image != null ? MemoryImage(_image!.octets) : (avatar.isEmpty ? null : NetworkImage(_s.api.mediaUrl(avatar)));
+    final ImageProvider? image = _image != null ? MemoryImage(_image!.octets) : (avatar.isEmpty ? null : CachedNetworkImageProvider(_s.api.mediaUrl(avatar)));
     Widget selecteur(String libelle, String valeur, Map<String, String> options, ValueChanged<String> f) => GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () async {

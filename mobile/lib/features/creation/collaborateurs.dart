@@ -1,6 +1,7 @@
 // 07A — section 67 : « Inviter des collaborateurs » (aucun, sélection,
 // sans résultat, non éligible, limite, invitation en attente/acceptée/refusée,
 // recherche, chargement, échec).
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/api.dart';
@@ -81,7 +82,7 @@ class _CollaborateursScreenState extends State<CollaborateursScreen> {
             nom: displayName(p),
             pseudo: '${p['username'] ?? ''}',
             initiales: initialesDe(displayName(p)),
-            avatar: '${p['avatar_url'] ?? ''}'.isEmpty ? null : NetworkImage(s.api.mediaUrl('${p['avatar_url']}')),
+            avatar: '${p['avatar_url'] ?? ''}'.isEmpty ? null : CachedNetworkImageProvider(s.api.mediaUrl('${p['avatar_url']}')),
           ),
       ];
       setState(() {

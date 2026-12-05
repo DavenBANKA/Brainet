@@ -1,4 +1,5 @@
 // 03A — section 18 : panneau « Commentaires » (partiel, développé, clavier, envoi, échec, vide).
+import 'package:cached_network_image/cached_network_image.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -71,7 +72,7 @@ CommentaireVue? commentaireDepuisApi(Object? brut, String Function(String) absol
     texte: '${c['content'] ?? ''}',
     moment: momentCourt(DateTime.tryParse('${c['created_at'] ?? ''}')?.toLocal() ?? DateTime.now()),
     initiales: initialesDe(nom.isEmpty ? pseudo : nom),
-    avatar: av is String && av.isNotEmpty ? NetworkImage(absolue(av)) : null,
+    avatar: av is String && av.isNotEmpty ? CachedNetworkImageProvider(absolue(av)) : null,
     jaime: n is num ? n.toInt() : int.tryParse('${n ?? 0}') ?? 0,
     aime: c['is_liked'] == true,
     parent: c['parent_id'] == null ? null : '${c['parent_id']}',

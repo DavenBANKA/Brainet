@@ -10,7 +10,7 @@ tokio = { version = "1", features = ["rt-multi-thread", "macros", "net"] }
 # `image` en Rust pur (aucune dépendance système) — formats d'entrée usuels du réseau social.
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "bmp"] }
 # Rasterisation SVG → PNG (OG images), Rust pur.
-resvg = "0.44"
+resvg = "0.50"
 # Encodage WebP avec perte (libwebp, compilée depuis ses sources).
 webp = "0.3"
 # Documents Office (archives ZIP).
